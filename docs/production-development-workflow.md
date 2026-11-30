@@ -24,3 +24,5 @@ The old production-derived authentication-function ambiguities were corrected an
 ## Git integration control
 
 On 30 November 2026, the production Vercel Git connection was disconnected with approval to prevent automatic deployments while aligning GitHub. Vercel reported project settings would be preserved but warned that branch-specific configuration may no longer apply. The existing production deployment and domains remained assigned. While disconnected, a reviewed Git commit must be deployed explicitly to the production project after approval, with the exact commit and deployment recorded. Never reconnect Git without first reviewing automatic production-domain assignment and approving the resulting deployment behaviour.
+
+GitHub main was reconciled by preserving both histories and taking the verified production source tree. The pre-documentation alignment merge was `7237ab16c0661ad19ef4a6adc9c271ae8c4faf9d`; the later documentation-only commit records the verified outcome. The previous Phase 4 deployment remains a CLI deployment and cannot retroactively gain a source-commit identity. `next-env.d.ts` is generated and ignored rather than committed.
