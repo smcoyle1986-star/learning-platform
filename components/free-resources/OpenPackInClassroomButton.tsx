@@ -4,7 +4,7 @@ import { Presentation } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/components/AuthProvider";
-import { writeLessonTray } from "@/lib/lessons/tray";
+import { writeLessonTray, writeLastSavedTray, setEditingLessonSetId, setLessonSourceTopic } from "@/lib/lessons/tray";
 import type { LessonCard } from "@/lib/lessons/types";
 
 type PackCard = Omit<LessonCard, "position">;
@@ -25,6 +25,7 @@ export function OpenPackInClassroomButton({
       cards.map((card, position) => ({ ...card, position })),
       user ? "account" : "guest",
     );
+    if (user) { writeLastSavedTray([]); setEditingLessonSetId(null); setLessonSourceTopic(null); }
     router.push("/flashcards/classroom?from=free-resource");
   }
 

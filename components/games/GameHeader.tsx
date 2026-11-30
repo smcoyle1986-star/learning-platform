@@ -6,19 +6,25 @@ import { Maximize2, Minimize2, Settings2, LogOut, Home, Menu, X, RotateCw } from
 
 import { usePathname, useRouter } from "next/navigation";
 import { useGameFlow } from "./GameFlowContext";
-import { topicsUrl } from "@/lib/games/topics";
-import { shouldInviteGuestOnExit } from "@/lib/games/guest-exit";
+import { findTopicForCards, getGameTopic, topicsUrl, type GameTopic } from "@/lib/games/topics";
 import Button from "@/components/ui/Button";
 import { gameAudio, type GameAudioKey, type GameAudioMode } from "@/lib/games/audio/game-audio";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase/client";
 import { trackFreeGameEvent } from "@/lib/games/free-analytics";
 import { GameFlowDialog } from "./GameFlowDialog";
+import GoogleOAuthButton from "@/components/auth/GoogleOAuthButton";
+import LessonCardPreview from "@/components/flashcards/LessonCardPreview";
+import { readGameTrayRaw } from "@/lib/games/session";
+import { lessonCardsEqual, readLastSavedTray, getEditingLessonSetId, getFlashcardEditIntent, getLessonSourceTopic } from "@/lib/lessons/tray";
+import { loadLessonsWithAccessFromServer } from "@/lib/lessons/repository";
+import { markExitPromptDismissed, storePendingExitLesson, wasExitPromptDismissed } from "@/lib/lessons/exit-pending";
+import type { LessonCard } from "@/lib/lessons/types";
 
 type GameHeaderProps = {
   title: string;
   onExit: () => void;
-  onGuestExit?: (destination: "/signup?from=guest-exit" | "/games") => void;
+  onGuestExit?: (destination: string) => void;
   hidden?: boolean;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
@@ -37,36 +43,10 @@ type LockableScreenOrientation = ScreenOrientation & {
   lock?: (orientation: "landscape") => Promise<void>;
 };
 
-const GUEST_EXIT_INVITATIONS = [
-  {
-    heading: "Make it your own!",
-    message: "Create a free account to play games with vocabulary from your own lessons.",
-  },
-  {
-    heading: "Bring your lessons to the game!",
-    message: "Sign up for free and use your own vocabulary in classroom games.",
-  },
-  {
-    heading: "Ready to play with your words?",
-    message: "Create a free account and turn your lessons into classroom games.",
-  },
-  {
-    heading: "Your vocabulary, your games!",
-    message: "Sign up for free to make classroom games with words your students are learning.",
-  },
-  {
-    heading: "Keep the fun going!",
-    message: "Create a free account to use your own lesson vocabulary in classroom games.",
-  },
-  {
-    heading: "Your words want to play too!",
-    message: "Sign up for free and bring your lesson vocabulary into the game.",
-  },
-  {
-    heading: "The game was fun. Your vocabulary could be the star!",
-    message: "Create a free account and play with words from your own lessons.",
-  },
-] as const;
+function readOriginalExitCards(): LessonCard[] {
+  try { const cards = JSON.parse(readGameTrayRaw() ?? "[]") as LessonCard[]; return Array.isArray(cards) ? cards : []; }
+  catch { return []; }
+}
 
 export default function GameHeader({
   title,
@@ -91,10 +71,12 @@ export default function GameHeader({
   const { user, loading } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [exitInvitationId, setExitInvitationId] = useState<string | null>(null);
-  const [exitInvitationMessageIndex, setExitInvitationMessageIndex] = useState<number | null>(null);
+  const [registeredExitCards, setRegisteredExitCards] = useState<LessonCard[] | null>(null);
+  const [registeredExitTopic, setRegisteredExitTopic] = useState<GameTopic | null>(null);
+  const [guestExitTopic, setGuestExitTopic] = useState<GameTopic | null>(null);
   const exitInvitationOpen = useRef(false);
   const exitInvitationNavigating = useRef(false);
-  const previousExitInvitationMessageIndex = useRef<number | null>(null);
+  const exitActionPending = useRef(false);
   const gameId = pathname.split("/")[2] ?? "";
 
   useEffect(() => {
@@ -192,35 +174,56 @@ export default function GameHeader({
   };
 
   const exitGame = async () => {
+    if (exitActionPending.current) return;
+    exitActionPending.current = true;
     setMobileMenuOpen(false);
-    if (shouldInviteGuestOnExit(pathname, user?.id ?? null)) {
-      let isGuest = !user;
-      if (isGuest && loading) {
-        try {
-          const { data } = await supabase.auth.getSession();
-          isGuest = !data.session?.user;
-        } catch {
-          // Keep the game open until authentication finishes; never guess that
-          // a still-loading signed-in user is a guest.
+    const cards = readOriginalExitCards();
+    if (user) {
+      const topic = flow?.topic ?? getGameTopic(getLessonSourceTopic()) ?? findTopicForCards(cards) ?? null;
+      if (cards.length && !lessonCardsEqual(cards, readLastSavedTray())) {
+        let alreadyOwned = false;
+        if (topic) {
+          try {
+            const owned = await loadLessonsWithAccessFromServer();
+            const isCanonicalSelection = findTopicForCards(cards)?.id === topic.id;
+            alreadyOwned = owned.some((lesson) => lessonCardsEqual(lesson.cards, cards) || (isCanonicalSelection && findTopicForCards(lesson.cards)?.id === topic.id));
+          } catch { /* If lesson identity lookup fails, preserve the save offer. */ }
+        }
+        if (!alreadyOwned && !wasExitPromptDismissed(cards, user.id)) {
+          setRegisteredExitCards(cards);
+          setRegisteredExitTopic(topic);
           return;
         }
       }
-      if (isGuest) {
-        if (exitInvitationOpen.current) return;
-        exitInvitationOpen.current = true;
-        exitInvitationNavigating.current = false;
-        const previousIndex = previousExitInvitationMessageIndex.current;
-        const randomIndex = Math.floor(Math.random() * (GUEST_EXIT_INVITATIONS.length - (previousIndex === null ? 0 : 1)));
-        const messageIndex = previousIndex === null || randomIndex < previousIndex ? randomIndex : randomIndex + 1;
-        previousExitInvitationMessageIndex.current = messageIndex;
-        setExitInvitationMessageIndex(messageIndex);
-        const invitationId = crypto.randomUUID();
-        setExitInvitationId(invitationId);
-        void trackFreeGameEvent({ eventType: "guest_exit_signup_modal_viewed", gameKey: gameId, source: flow?.topic ? "public_topic" : "free_games", eventInstanceId: invitationId });
-        return;
-      }
     }
-    if (flow && !window.confirm("Leave this game? Your current scores and progress will reset.")) return;
+    if (!user && cards.length) {
+      if (loading) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (data.session?.user) {
+            exitActionPending.current = false;
+            return;
+          }
+        } catch {
+          // Keep the game open until authentication finishes; never guess that
+          // a still-loading signed-in user is a guest.
+          exitActionPending.current = false;
+          return;
+        }
+      }
+      if (exitInvitationOpen.current) return;
+      exitInvitationOpen.current = true;
+      exitInvitationNavigating.current = false;
+      setGuestExitTopic(flow?.topic ?? findTopicForCards(cards) ?? null);
+      const invitationId = crypto.randomUUID();
+      setExitInvitationId(invitationId);
+      void trackFreeGameEvent({ eventType: "guest_exit_signup_modal_viewed", gameKey: gameId, source: flow?.topic ? "public_topic" : "free_games", eventInstanceId: invitationId });
+      return;
+    }
+    if (flow && !window.confirm("Leave this game? Your current scores and progress will reset.")) {
+      exitActionPending.current = false;
+      return;
+    }
     if (flow && document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     if (flow?.topic) router.push(`/games?source=topics&topic=${flow.topic.id}`);
     else onExit();
@@ -228,27 +231,64 @@ export default function GameHeader({
   const closeExitInvitation = () => {
     exitInvitationOpen.current = false;
     exitInvitationNavigating.current = false;
+    exitActionPending.current = false;
     setExitInvitationId(null);
+    setGuestExitTopic(null);
   };
-  const chooseExitDestination = async (destination: "/signup" | "/games") => {
+  const closeRegisteredExitPrompt = () => {
+    if (registeredExitCards) markExitPromptDismissed(registeredExitCards, user?.id ?? null);
+    setRegisteredExitCards(null);
+    setRegisteredExitTopic(null);
+    exitActionPending.current = false;
+  };
+  const leaveRegisteredExitPrompt = () => {
+    if (flow && !window.confirm("Leave this game? Your current scores and progress will reset.")) {
+      exitActionPending.current = false;
+      return;
+    }
+    if (registeredExitCards) markExitPromptDismissed(registeredExitCards, user?.id ?? null);
+    setRegisteredExitCards(null);
+    setRegisteredExitTopic(null);
+    if (registeredExitTopic) router.push("/games?source=topics&topic=" + registeredExitTopic.id);
+    else onExit();
+  };
+  const chooseExitDestination = async (destination: "/signup" | "/login" | "/games") => {
     if (!exitInvitationId || exitInvitationNavigating.current) return;
     exitInvitationNavigating.current = true;
     const tracked = trackFreeGameEvent({
-      eventType: destination === "/signup" ? "guest_exit_signup_clicked" : "guest_exit_free_games_clicked",
+      eventType: destination === "/games" ? "guest_exit_free_games_clicked" : "guest_exit_signup_clicked",
       gameKey: gameId,
       source: flow?.topic ? "public_topic" : "free_games",
       eventInstanceId: exitInvitationId,
     });
-    if (destination === "/signup") await Promise.race([
+    if (destination !== "/games") await Promise.race([
       tracked,
       new Promise((resolve) => window.setTimeout(resolve, 2500)),
     ]);
+    if (destination !== "/games") {
+      const cards = readOriginalExitCards();
+      if (cards.length) storePendingExitLesson(cards);
+    }
     setExitInvitationId(null);
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
-    const path = destination === "/signup" ? "/signup?from=guest-exit" : destination;
+    const topic = flow?.topic ?? getGameTopic(getLessonSourceTopic()) ?? findTopicForCards(readOriginalExitCards());
+    const saveName = topic ? "&save_exit_name=" + encodeURIComponent(topic.title + " lesson") : "";
+    const nextPath = readOriginalExitCards().length ? "/flashcards?save_exit=1" + saveName : "/flashcards?onboarding=1";
+    const path = destination === "/signup" ? "/signup?from=guest-exit&next=" + encodeURIComponent(nextPath)
+      : destination === "/login" ? "/login?next=" + encodeURIComponent(nextPath) + "&from=guest-exit" : destination;
     if (onGuestExit) onGuestExit(path);
     else if (destination === "/games") onExit();
     else router.push(path);
+  };
+  const prepareGoogleExitSignup = async () => {
+    if (!exitInvitationId) return false;
+    const tracked = trackFreeGameEvent({ eventType: "guest_exit_signup_clicked", gameKey: gameId, source: flow?.topic ? "public_topic" : "free_games", eventInstanceId: exitInvitationId });
+    await Promise.race([tracked, new Promise((resolve) => window.setTimeout(resolve, 2500))]);
+    try {
+      const cards = readOriginalExitCards();
+      if (cards.length) storePendingExitLesson(cards);
+    } catch {}
+    return true;
   };
   const ExitIcon = exitLabel === "Back to home" ? Home : LogOut;
 
@@ -379,10 +419,21 @@ export default function GameHeader({
         )}
       </div>
     </header>
-    {exitInvitationId && exitInvitationMessageIndex !== null && <GameFlowDialog title={GUEST_EXIT_INVITATIONS[exitInvitationMessageIndex].heading} onClose={closeExitInvitation}>
-      <p className="text-base leading-7 text-[#5c665c]">{GUEST_EXIT_INVITATIONS[exitInvitationMessageIndex].message}</p>
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+    {registeredExitCards && <GameFlowDialog compact title="Take this lesson with you" onClose={closeRegisteredExitPrompt}>
+      <p className="text-base leading-7 text-[#5c665c]">{registeredExitTopic ? `Save this ${registeredExitTopic.title} lesson to use again in your next class.` : "Save these flashcards to use again in your next class."}</p>
+      <LessonCardPreview cards={registeredExitCards} />
+      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" onClick={leaveRegisteredExitPrompt} className="btn btn-secondary min-h-12 px-5 py-3">Leave without saving</button>
+        <button type="button" onClick={async () => { const id = getEditingLessonSetId(); const editing = Boolean(id && getFlashcardEditIntent() === id); storePendingExitLesson(registeredExitCards); setRegisteredExitCards(null); setRegisteredExitTopic(null); if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); const name = editing || !registeredExitTopic ? "" : "&save_exit_name=" + encodeURIComponent(registeredExitTopic.title + " lesson"); router.push("/flashcards?save_exit=1" + name + (editing ? "&edit_lesson=1" : "")); }} className="btn btn-primary min-h-12 px-5 py-3">Save this lesson</button>
+      </div>
+    </GameFlowDialog>}
+    {exitInvitationId && <GameFlowDialog compact title="Take this lesson with you" onClose={closeExitInvitation}>
+      <p className="text-base leading-7 text-[#5c665c]">{guestExitTopic ? `Save this ${guestExitTopic.title} lesson to use again in your next class.` : "Save these flashcards to use again in your next class."}</p>
+      {readOriginalExitCards().length ? <LessonCardPreview cards={readOriginalExitCards()} /> : null}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <GoogleOAuthButton nextPath={readOriginalExitCards().length ? "/flashcards?save_exit=1" + (guestExitTopic ? "&save_exit_name=" + encodeURIComponent(guestExitTopic.title + " lesson") : "") : "/flashcards?onboarding=1"} guestExitContext onStart={prepareGoogleExitSignup} className="sm:flex-1" />
         <button type="button" onClick={() => void chooseExitDestination("/signup")} className="btn btn-primary min-h-12 w-full justify-center px-5 py-3 text-center sm:flex-1">Create Free Account</button>
+        <button type="button" onClick={() => void chooseExitDestination("/login")} className="btn btn-secondary min-h-12 w-full justify-center px-5 py-3 text-center sm:flex-1">Log in</button>
         <button type="button" onClick={() => void chooseExitDestination("/games")} className="btn btn-secondary min-h-12 w-full justify-center px-5 py-3 text-center sm:flex-1">Back to Free Games</button>
       </div>
     </GameFlowDialog>}

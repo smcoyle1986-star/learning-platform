@@ -1,202 +1,107 @@
 "use client";
-
+import { createPortal } from "react-dom";
 import type { User } from "@supabase/supabase-js";
-import { BookOpen, EyeOff, Images, Search, Sparkles, X } from "lucide-react";
-import { useEffect, useState } from "react";
-
+import { useCallback, useEffect, useRef, useState } from "react";
 import { clearPendingEmailConfirmation } from "@/lib/auth/pending-confirmation";
-import { supabase } from "@/lib/supabase/client";
 import { trackAnalyticsEvent } from "@/lib/analytics/client";
 
-type OnboardingStage = "welcome" | "guide" | null;
-
-type NewUserOnboardingProps = {
-  user: User | null;
-  authLoading: boolean;
-  daysRemaining: number;
+type Step = "search" | "select" | "build" | "save" | "classroom";
+type Props = { user: User | null; authLoading: boolean; daysRemaining: number; resultCount: number; trayCount: number; selectionCount: number; trayReady: boolean; saved: boolean; saveDialogOpen: boolean; successDialogOpen: boolean };
+const tips: Record<Step, { selector: string; title: string; text: string }> = {
+  search: { selector: '[data-quick-start="search"]', title: "1/5: Find flashcards", text: "Choose a word type or search for a topic to find cards for your lesson." },
+  select: { selector: '[data-quick-start="results"]', title: "2/5: Select a flashcard", text: "Choose a card to add it to your lesson tray." },
+  build: { selector: '[data-quick-start="tray"]', title: "3/5: Build your lesson", text: "Add the cards you want. They stay together in your lesson tray." },
+  save: { selector: '[data-quick-start="save"]', title: "4/5: Save your lesson", text: "Save your selection to My Lessons so you can use it again." },
+  classroom: { selector: '[data-quick-start="classroom"]', title: "5/5: Teach your lesson", text: "Open Classroom Mode to teach. Your dashboard checklist can help you earn seven extra Premium days at your own pace." },
 };
-
-const ONBOARDING_STARTED_KEY = "classendo_onboarding_started_at";
-const TUTORIAL_DISMISSED_KEY = "flashcards_tutorial_dismissed_at";
-
-function ModalShell({
-  children,
-  labelledBy,
-  onClose,
-}: {
-  children: React.ReactNode;
-  labelledBy: string;
-  onClose: () => void;
-}) {
-  return (
-    <div className="fixed inset-0 z-[160] flex items-center justify-center overflow-y-auto bg-[#1f2a1f]/55 px-4 py-8" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
-      <div className="relative w-full max-w-xl rounded-[2rem] border border-white/70 bg-[#fffef9] p-6 shadow-[0_28px_80px_rgba(31,42,31,0.3)] sm:p-8">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-2 text-[#61705d] transition hover:bg-[#eef2e9]"
-          aria-label="Close"
-        >
-          <X aria-hidden="true" className="h-5 w-5" />
-        </button>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export default function NewUserOnboarding({ user, authLoading, daysRemaining }: NewUserOnboardingProps) {
-  const [stage, setStage] = useState<OnboardingStage>(null);
-  const [savingPreference, setSavingPreference] = useState(false);
-  const [preferenceError, setPreferenceError] = useState("");
-  const [emailJustVerified, setEmailJustVerified] = useState(false);
-
-  const sessionKey = user ? `classendo_flashcards_tutorial_hidden:${user.id}` : "";
-  const metadata = user?.user_metadata ?? {};
-  const tutorialPermanentlyDismissed = Boolean(metadata[TUTORIAL_DISMISSED_KEY]);
-  const onboardingStarted = Boolean(metadata[ONBOARDING_STARTED_KEY]);
-
+export default function NewUserOnboarding({ user, authLoading, resultCount, trayCount, selectionCount, trayReady, saved, saveDialogOpen, successDialogOpen }: Props) {
+  const [step, setStep] = useState<Step | null>(null);
+  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  const initialSelections = useRef(0);
+  const highlights = useRef<Animation[]>([]);
+  const [saveSlot, setSaveSlot] = useState<HTMLElement | null>(null);
+  const getTarget = useCallback(() => document.querySelector<HTMLElement>(step === "save" && saveDialogOpen ? '[data-quick-start="save-confirm"]' : step === "classroom" && successDialogOpen ? '[data-quick-start="classroom-success"]' : step ? tips[step].selector : "[data-guide-no-target]"), [step, saveDialogOpen, successDialogOpen]);
   useEffect(() => {
-    if (authLoading || !user) return;
-
+    if (!saveDialogOpen) return;
+    const timer = window.setTimeout(() => setSaveSlot(document.querySelector<HTMLElement>('[data-quick-start-slot="save"]')), 0);
+    return () => window.clearTimeout(timer);
+  }, [saveDialogOpen]);
+  useEffect(() => () => { highlights.current.forEach((animation) => animation.cancel()); highlights.current = []; }, [step]);
+  const showTarget = () => {
+    const target = getTarget();
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    highlights.current.forEach((animation) => animation.cancel());
+    const targets = step === "search"
+      ? [target, ...Array.from(target.querySelectorAll<HTMLElement>('[data-dropdown-btn], input'))]
+      : [target];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gold = "0 0 0 4px rgba(202, 151, 28, 0.98), 0 0 16px 4px rgba(218, 166, 37, 0.65)";
+    const faint = "0 0 0 3px rgba(202, 151, 28, 0.35), 0 0 5px 1px rgba(218, 166, 37, 0.2)";
+    highlights.current = targets.map((element) => element.animate(
+      reducedMotion ? [{ boxShadow: gold }, { boxShadow: gold }] : [{ boxShadow: gold }, { boxShadow: faint }, { boxShadow: gold }],
+      { duration: reducedMotion ? 3000 : 1000, iterations: reducedMotion ? 1 : 3 },
+    ));
+  };
+  const trackTour = (eventType: "onboarding_started" | "onboarding_completed") => {
+    void trackAnalyticsEvent({ eventType, itemKey: "flashcards-tour", itemLabel: "Flashcards onboarding", category: "onboarding" });
+  };
+  const start = () => { initialSelections.current = selectionCount; setStep("search"); trackTour("onboarding_started"); };
+  useEffect(() => {
+    if (authLoading || !user || !trayReady) return;
     const url = new URL(window.location.href);
-    const isFreshSignup = url.searchParams.get("onboarding") === "1";
-    let stageTimer: number | null = null;
-
-    if (isFreshSignup) {
-      clearPendingEmailConfirmation();
-      const didVerifyEmail = url.searchParams.get("email_verified") === "1";
-      url.searchParams.delete("onboarding");
-      url.searchParams.delete("email_confirmed");
-      url.searchParams.delete("email_verified");
-      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-      stageTimer = window.setTimeout(() => {
-        setEmailJustVerified(didVerifyEmail);
-        setStage("welcome");
-        void trackAnalyticsEvent({
-          eventType: "onboarding_started",
-          itemKey: "flashcards-tour",
-          itemLabel: "Flashcards onboarding",
-          category: "onboarding",
-        });
-      }, 0);
-      return () => {
-        if (stageTimer !== null) window.clearTimeout(stageTimer);
-      };
-    }
-
-    const hiddenForSession = window.sessionStorage.getItem(`classendo_flashcards_tutorial_hidden:${user.id}`) === "1";
-    if (onboardingStarted && !tutorialPermanentlyDismissed && !hiddenForSession) {
-      stageTimer = window.setTimeout(() => setStage("guide"), 0);
-    }
-
-    return () => {
-      if (stageTimer !== null) window.clearTimeout(stageTimer);
+    if (url.searchParams.get("onboarding") !== "1") return;
+    clearPendingEmailConfirmation();
+    url.searchParams.delete("onboarding"); url.searchParams.delete("email_verified"); url.searchParams.delete("email_confirmed");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    const timer = window.setTimeout(() => { initialSelections.current = selectionCount; setStep("search"); trackTour("onboarding_started"); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [authLoading, user, selectionCount, trayReady]);
+  useEffect(() => {
+    let next: Step | null = null;
+    if (step === "search" && resultCount > 0) next = "select";
+    if (step === "select" && selectionCount > initialSelections.current) next = "build";
+    if (step === "save" && saved) next = "classroom";
+    if (!next) return;
+    const timer = window.setTimeout(() => setStep(next), 0);
+    return () => window.clearTimeout(timer);
+  }, [step, resultCount, selectionCount, saved]);
+  useEffect(() => {
+    if (!step) return;
+    const target = getTarget();
+    if (!target) return;
+    target.classList.add("ring-2", "ring-[#85a775]", "ring-offset-2");
+    const update = () => {
+      const r = target.getBoundingClientRect();
+      const width = Math.min(320, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
+      // Prefer the space below the target, then above it, so the tooltip does
+      // not cover the control the teacher needs to use on a small screen.
+      const tipHeight = Math.min(180, window.innerHeight - 24);
+      const below = r.bottom + 8;
+      const top = below + tipHeight <= window.innerHeight - 12
+        ? Math.max(12, below)
+        : Math.max(12, Math.min(r.top - tipHeight - 8, window.innerHeight - tipHeight - 12));
+      setPosition({ top, left });
     };
-  }, [authLoading, onboardingStarted, tutorialPermanentlyDismissed, user]);
-
-  const closeWelcome = () => {
-    setStage(tutorialPermanentlyDismissed ? null : "guide");
-  };
-
-  const closeGuideForSession = () => {
-    if (sessionKey) window.sessionStorage.setItem(sessionKey, "1");
-    void trackAnalyticsEvent({
-      eventType: "onboarding_completed",
-      itemKey: "flashcards-tour",
-      itemLabel: "Flashcards onboarding",
-      category: "onboarding",
-    });
-    setStage(null);
-  };
-
-  const dismissGuidePermanently = async () => {
-    if (!user || savingPreference) return;
-    setSavingPreference(true);
-    setPreferenceError("");
-
-    const { error } = await supabase.auth.updateUser({
-      data: {
-        ...user.user_metadata,
-        [TUTORIAL_DISMISSED_KEY]: new Date().toISOString(),
-      },
-    });
-
-    if (error) {
-      setPreferenceError("We could not save that preference. Please try again.");
-      setSavingPreference(false);
-      return;
-    }
-
-    if (sessionKey) window.sessionStorage.setItem(sessionKey, "1");
-    setSavingPreference(false);
-    setStage(null);
-  };
-
-  if (stage === "welcome") {
-    return (
-      <ModalShell labelledBy="premium-welcome-title" onClose={closeWelcome}>
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f8e7a1] text-[#8b6719]">
-          <Sparkles aria-hidden="true" className="h-6 w-6" />
-        </div>
-        <p className="mt-5 text-sm font-semibold uppercase tracking-[0.18em] text-[#7a8e6d]">Welcome to Classendo</p>
-        <h2 id="premium-welcome-title" className="mt-2 pr-8 text-3xl font-semibold tracking-tight text-[#2f3a2f]">
-          {emailJustVerified ? "Your 14-day Premium trial is ready" : "Your Classendo account is ready"}
-        </h2>
-        <p className="mt-4 text-base leading-7 text-[#5c665c]">
-          {emailJustVerified
-            ? <>You now have full Premium access for {daysRemaining} {daysRemaining === 1 ? "day" : "days"}, with no payment details required. When the trial ends, your account automatically moves to Basic unless you choose Premium.</>
-            : <>You can start building and teaching with Basic straight away. Verify your email from the reminder at the top of the page to activate your 14-day Premium welcome trial.</>}
-        </p>
-        <button type="button" onClick={closeWelcome} className="btn btn-primary mt-7 w-full px-5 py-3 sm:w-auto">
-          Show me how Flashcards works
-        </button>
-      </ModalShell>
-    );
-  }
-
-  if (stage === "guide") {
-    return (
-      <ModalShell labelledBy="flashcards-guide-title" onClose={closeGuideForSession}>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#7a8e6d]">A quick tour</p>
-        <h2 id="flashcards-guide-title" className="mt-2 pr-8 text-3xl font-semibold tracking-tight text-[#2f3a2f]">
-          Build your first lesson in three steps
-        </h2>
-
-        <ol className="mt-6 space-y-4">
-          <li className="flex gap-4 rounded-2xl bg-[#f5f7f1] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#607b55] shadow-sm"><Search aria-hidden="true" className="h-5 w-5" /></span>
-            <div><p className="font-semibold text-[#2f3a2f]">1. Choose and search</p><p className="mt-1 text-sm leading-6 text-[#647064]">Select a word type or theme, then search for the vocabulary you need.</p></div>
-          </li>
-          <li className="flex gap-4 rounded-2xl bg-[#f5f7f1] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#607b55] shadow-sm"><Images aria-hidden="true" className="h-5 w-5" /></span>
-            <div><p className="font-semibold text-[#2f3a2f]">2. Explore Premium image variations</p><p className="mt-1 text-sm leading-6 text-[#647064]">Use the carousel arrows to see the same vocabulary from useful teaching perspectives—for example one item or several, the word in context, or an action performed by a boy, girl, or group. Premium images keep their badge so they are easy to recognise.</p></div>
-          </li>
-          <li className="flex gap-4 rounded-2xl bg-[#f5f7f1] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#607b55] shadow-sm"><BookOpen aria-hidden="true" className="h-5 w-5" /></span>
-            <div><p className="font-semibold text-[#2f3a2f]">3. Add, save, and teach</p><p className="mt-1 text-sm leading-6 text-[#647064]">Click your preferred image to add it to the lesson tray, then save the set, open Classroom mode, or reuse the cards in worksheets, printables, games, and lesson plans.</p></div>
-          </li>
-        </ol>
-
-        {preferenceError ? <p className="mt-4 text-sm font-medium text-[#a45d49]">{preferenceError}</p> : null}
-
-        <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={() => void dismissGuidePermanently()}
-            disabled={savingPreference}
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[#667260] transition hover:bg-[#eef2e9] disabled:opacity-60"
-          >
-            <EyeOff aria-hidden="true" className="h-4 w-4" />
-            {savingPreference ? "Saving…" : "Don’t show this again"}
-          </button>
-          <button type="button" onClick={closeGuideForSession} className="btn btn-primary px-5 py-3">
-            Start building flashcards
-          </button>
-        </div>
-      </ModalShell>
-    );
-  }
-
-  return null;
+    const onClassroomLaunch = () => {
+      if (step !== "classroom" || !user) return;
+      try { sessionStorage.setItem("classendo-guide-classroom-complete", JSON.stringify({ userId: user.id, at: Date.now() })); } catch { /* Storage is optional. */ }
+      trackTour("onboarding_completed");
+    };
+    if (step === "classroom") target.addEventListener("click", onClassroomLaunch);
+    const frame = window.requestAnimationFrame(update);
+    window.addEventListener("resize", update); window.addEventListener("scroll", update, true);
+    return () => { target.removeEventListener("click", onClassroomLaunch); window.cancelAnimationFrame(frame); window.removeEventListener("resize", update); window.removeEventListener("scroll", update, true); target.classList.remove("ring-2", "ring-[#85a775]", "ring-offset-2"); };
+  }, [step, trayCount, resultCount, user, getTarget]);
+  if (!user) return null;
+  const inSaveDialog = step === "save" && saveDialogOpen && saveSlot;
+  const tip = step && (position || inSaveDialog) ? <aside role="status" aria-live="polite" className={`${inSaveDialog ? "mb-4" : "fixed z-[90] w-[min(320px,calc(100vw-24px))]"} rounded-2xl border border-[#cbdcc3] bg-[#fffef9] p-4 text-sm text-[#31472e] shadow-xl`} style={inSaveDialog ? undefined : position ?? undefined}>
+    <p className="font-semibold">{tips[step].title}</p><p className="mt-1 leading-5">{tips[step].text}</p>
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><button type="button" className="text-xs underline" onClick={() => setStep(null)}>Skip guide</button><div className="flex gap-3"><button type="button" className="text-xs underline" onClick={showTarget}>Show me</button>{step === "build" && <button type="button" className="text-xs font-semibold underline" onClick={() => setStep("save")}>Done adding cards</button>}</div></div>
+  </aside> : null;
+  return <>
+    <div className="mx-auto max-w-7xl px-4 pt-2 text-right md:px-6"><button type="button" className="text-xs font-medium text-[#607b55] underline underline-offset-4" onClick={start}>Quick Start Guide</button></div>
+    {inSaveDialog ? createPortal(tip, saveSlot) : !saveDialogOpen && tip}
+  </>;
 }

@@ -73,30 +73,16 @@ export function normalizeLesson(raw: unknown): LessonRecord {
   };
 }
 
-async function replaceLessonCards(
-  supabase: SupabaseClient,
-  lessonId: string,
-  cards: LessonCard[]
-) {
-  const { error: deleteError } = await supabase.from("cards").delete().eq("lesson_set_id", lessonId);
-  if (deleteError) throw deleteError;
-
-  if (cards.length === 0) return;
-
-  const rows = cards.map((card, index) => ({
-    lesson_set_id: lessonId,
-    front: card.word,
-    back: card.creator_image_id ? null : card.image ?? card.back ?? null,
-    creator_image_id: card.creator_image_id ?? null,
-    content_type:
-      typeof card.type === "string" && LESSON_CONTENT_TYPES.includes(card.type as LessonContentType)
-        ? card.type
-        : null,
-    position: index,
-  }));
-
-  const { error: insertError } = await supabase.from("cards").insert(rows);
-  if (insertError) throw insertError;
+export function serializeLessonCards(cards: LessonCard[]) {
+  return cards.map((raw) => {
+    const card = normalizeLessonCard(raw);
+    return {
+      front: card.word,
+      back: card.creator_image_id ? null : card.image ?? card.back ?? null,
+      creator_image_id: card.creator_image_id ?? null,
+      content_type: typeof card.type === "string" && LESSON_CONTENT_TYPES.includes(card.type as LessonContentType) ? card.type : null,
+    };
+  });
 }
 
 export async function loadLessonMetadata(
@@ -107,7 +93,7 @@ export async function loadLessonMetadata(
     .from("lesson_sets")
     .select("name,is_public")
     .eq("id", lessonId)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
   return data;
@@ -135,68 +121,33 @@ export async function saveLesson(
   supabase: SupabaseClient,
   input: SaveLessonInput
 ) {
-  const trimmedName = input.name.trim();
-  if (!trimmedName) throw new Error("Lesson name is required");
-
+  const name = input.name.trim();
+  if (!name) throw new Error("Lesson name is required");
   const normalizedCards = input.cards.map(normalizeLessonCard);
-
-  if (input.lessonId) {
-    const { data: updatedLesson, error: updateError } = await supabase
-      .from("lesson_sets")
-      .update({
-        name: trimmedName,
-        last_used: new Date().toISOString(),
-        is_public: input.isPublic,
-      })
-      .eq("id", input.lessonId)
-      .eq("user_id", input.userId)
-      .select("id")
-      .maybeSingle();
-
-    if (updateError) {
-      if (isLessonNameUniqueViolation(updateError)) {
-        throw new LessonNameConflictError(
-          await findExistingLessonIdByName(supabase, input.userId, trimmedName)
-        );
-      }
-      throw updateError;
-    }
-    if (!updatedLesson) throw new Error("Lesson not found or does not belong to this account.");
-
-    await replaceLessonCards(supabase, input.lessonId, normalizedCards);
-
-    const metadata = await loadLessonById(supabase, input.lessonId);
-    if (!metadata) throw new Error("Lesson was saved but could not be reloaded.");
-    return metadata;
-  }
-
-  const { data, error } = await supabase
-    .from("lesson_sets")
-    .insert({
-      name: trimmedName,
-      user_id: input.userId,
-      last_used: new Date().toISOString(),
-      is_public: input.isPublic,
-    })
-    .select("id")
-    .single();
-
+  const { data, error } = await supabase.rpc("save_lesson_atomic", {
+    p_user_id: input.userId,
+    p_lesson_id: input.lessonId ?? null,
+    p_name: name,
+    p_is_public: input.isPublic,
+    p_cards: serializeLessonCards(normalizedCards),
+  });
   if (error) {
     if (isLessonNameUniqueViolation(error)) {
-      throw new LessonNameConflictError(
-        await findExistingLessonIdByName(supabase, input.userId, trimmedName)
-      );
+      throw new LessonNameConflictError(await findExistingLessonIdByName(supabase, input.userId, name));
     }
     throw error;
   }
-  if (!data?.id) throw new Error("Failed to create lesson");
-
-  const lessonId = String(data.id);
-  await replaceLessonCards(supabase, lessonId, normalizedCards);
-
-  const saved = await loadLessonById(supabase, lessonId);
-  if (!saved) throw new Error("Lesson was created but could not be reloaded.");
-  return saved;
+  if (!data) throw new Error("The lesson save did not return an identity.");
+  const lessonId = String(data);
+  // The transaction already committed. A read failure must not falsely report a
+  // failed save and cause a retry to create a duplicate lesson.
+  try {
+    const saved = await loadLessonById(supabase, lessonId);
+    if (saved) return saved;
+  } catch (error) {
+    console.warn("Saved lesson could not be reloaded:", error);
+  }
+  return normalizeLesson({ id: lessonId, name, is_public: input.isPublic, cards: normalizedCards });
 }
 
 export async function saveLessonFromClient(
@@ -243,6 +194,7 @@ export async function saveLessonFromClient(
     );
   }
 
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("classendo-activation-updated"));
   return normalizeLesson(payload);
 }
 

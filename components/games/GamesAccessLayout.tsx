@@ -4,17 +4,20 @@ import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
-import { GAME_NAMES, getGameTopic, topicsUrl, customGameUrl } from "@/lib/games/topics";
+import { GAME_NAMES, getGameTopic, findTopicForCards, topicsUrl, customGameUrl } from "@/lib/games/topics";
+import { readLessonTray } from "@/lib/lessons/tray";
 import { GameFlowContext } from "./GameFlowContext";
 import { trackFreeGameEvent } from "@/lib/games/free-analytics";
 import { hasAnalyticsConsent } from "@/lib/privacy/consent";
 import { getAnalyticsSessionKey } from "@/lib/analytics/client";
+import { recordActivationUse } from "@/lib/activation/client";
 
 function MeaningfulInteractionTracker({ gameId, topicId, topicLabel, topicCategory }: { gameId: string; topicId?: string; topicLabel?: string; topicCategory?: string }) {
   useEffect(() => {
     const ignored = /^(help|how to play|settings|pause|resume|exit|close|back|change game|change topic|fullscreen|sound|mute|restart|play again|start|start game|start round|begin|finish|done)(\b|$)/i;
+    let activationActions = 0;
+    let activationReported = false;
     const onPointerUp = (event: PointerEvent) => {
-      if (!hasAnalyticsConsent()) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
       const action = target.closest("button, canvas");
@@ -23,6 +26,12 @@ function MeaningfulInteractionTracker({ gameId, topicId, topicLabel, topicCatego
         const label = (action.getAttribute("aria-label") || action.textContent || "").trim().replace(/\s+/g, " ");
         if (!label || ignored.test(label)) return;
       }
+      // A saved lesson can launch as a topic when its content exactly matches that topic.
+      if ((!topicId || findTopicForCards(readLessonTray())?.id === topicId) && !activationReported && ++activationActions >= 3) {
+        activationReported = true;
+        void recordActivationUse("game", gameId).catch(() => { activationReported = false; });
+      }
+      if (!hasAnalyticsConsent()) return;
       try {
         const contextKey = `classendo-free-game-actions:${getAnalyticsSessionKey()}:${gameId}:${topicId ?? "tray"}`;
         const count = Number(window.sessionStorage.getItem(contextKey) ?? "0") + 1;

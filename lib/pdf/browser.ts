@@ -21,6 +21,10 @@ function findLocalChromiumExecutable() {
 }
 
 export async function launchPdfBrowser() {
+  // Chromium is a separate process and is not covered by the Node staging egress guard.
+  if (process.env.CLASSENDO_ENV === "staging") {
+    throw new Error("PDF export is disabled in staging until browser egress is isolated");
+  }
   const localExecutablePath = findLocalChromiumExecutable();
   if (localExecutablePath) {
     return chromium.launch({

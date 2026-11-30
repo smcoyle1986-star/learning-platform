@@ -22,6 +22,8 @@ import EmailVerificationNotice from "@/components/auth/EmailVerificationNotice";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
+const isStaging = process.env.NEXT_PUBLIC_CLASSENDO_ENV === "staging";
+
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 const comicNeue = Comic_Neue({
   subsets: ["latin"],
@@ -60,8 +62,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${comicNeue.variable}`}>
       <body>
-        {/* Base Google Ads tag; the root layout preserves it across navigation. */}
-        <Script id="google-ads-init" strategy="afterInteractive">
+        {/* Do not load production advertising in the isolated staging environment. */}
+        {!isStaging && <><Script id="google-ads-init" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
@@ -73,10 +75,10 @@ export default function RootLayout({
           id="google-ads-script"
           src="https://www.googletagmanager.com/gtag/js?id=AW-18437580530"
           strategy="afterInteractive"
-        />
+        /></>}
         <AuthProvider>
           <BillingAccessProvider>
-            <AnalyticsEventTracker />
+            {!isStaging && <AnalyticsEventTracker />}
             <PremiumTrialExperience />
             <BrandMenuProvider>
             <BrandMenuDrawer />
@@ -105,8 +107,7 @@ export default function RootLayout({
             </BrandMenuProvider>
           </BillingAccessProvider>
         </AuthProvider>
-        <Analytics />
-        <SpeedInsights />
+        {!isStaging && <><Analytics /><SpeedInsights /></>}
       </body>
     </html>
   );

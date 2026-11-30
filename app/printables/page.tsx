@@ -449,6 +449,7 @@ function PrintablesPageContent() {
       <GuestFlashcardPrompt
         open={guestPromptOpen}
         onClose={() => setGuestPromptOpen(false)}
+        cards={cards}
         title="Create a free account for more print options"
         description="Guests can print the default layout from a temporary 6-card lesson. Create a free account to keep the lesson tray and build larger, reusable sets."
         nextPath="/printables"

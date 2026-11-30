@@ -9,11 +9,14 @@ import {
   X,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import type { LessonCard } from "@/lib/lessons/types";
+import LessonCardPreview from "@/components/flashcards/LessonCardPreview";
 
 type SaveLessonDialogsProps = {
   showSaveModal: boolean;
   lessonName: string;
   lessonCardCount: number;
+  lessonCards?: LessonCard[];
   isPublic: boolean;
   isSaving: boolean;
   nameError?: string;
@@ -21,6 +24,7 @@ type SaveLessonDialogsProps = {
   onTogglePublic: () => void;
   onCancelSave: () => void;
   onSaveLesson: () => void;
+  onSaveCopy?: () => void;
   showReplaceConfirm: boolean;
   onCancelReplace: () => void;
   onReplaceLesson: () => void;
@@ -53,7 +57,7 @@ function ModalShell({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="relative w-full max-w-lg rounded-[2rem] border border-[#dfe5d9] bg-white p-6 shadow-[0_24px_70px_rgba(47,58,47,0.22)] sm:p-7"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-[#dfe5d9] bg-white p-6 shadow-[0_24px_70px_rgba(47,58,47,0.22)] sm:p-7"
       >
         <button
           type="button"
@@ -88,6 +92,7 @@ export default function SaveLessonDialogs({
   showSaveModal,
   lessonName,
   lessonCardCount,
+  lessonCards = [],
   isPublic,
   isSaving,
   nameError,
@@ -95,6 +100,7 @@ export default function SaveLessonDialogs({
   onTogglePublic,
   onCancelSave,
   onSaveLesson,
+  onSaveCopy,
   showReplaceConfirm,
   onCancelReplace,
   onReplaceLesson,
@@ -119,6 +125,7 @@ export default function SaveLessonDialogs({
             description={`Save this ${lessonCardCount}-card lesson so it is ready to reuse across Classendo.`}
             id="save-lesson-title"
           />
+          <LessonCardPreview cards={lessonCards} />
 
           <form
             className="mt-6"
@@ -127,6 +134,7 @@ export default function SaveLessonDialogs({
               if (!isSaving) onSaveLesson();
             }}
           >
+            <div data-quick-start-slot="save" />
             <label htmlFor="lesson-save-name" className="text-sm font-semibold text-[#384638]">
               Lesson name
             </label>
@@ -178,7 +186,8 @@ export default function SaveLessonDialogs({
               <button type="button" onClick={onCancelSave} disabled={isSaving} className="btn btn-secondary px-5 py-2.5 disabled:opacity-50">
                 Cancel
               </button>
-              <button type="submit" disabled={isSaving || !lessonName.trim()} className="btn btn-primary px-5 py-2.5 disabled:cursor-not-allowed disabled:opacity-55">
+              {onSaveCopy ? <button type="button" onClick={onSaveCopy} disabled={isSaving || !lessonName.trim()} className="btn btn-secondary px-5 py-2.5 disabled:opacity-50">Save a copy</button> : null}
+              <button data-quick-start="save-confirm" type="submit" disabled={isSaving || !lessonName.trim()} className="btn btn-primary px-5 py-2.5 disabled:cursor-not-allowed disabled:opacity-55">
                 <Save size={16} />
                 {isSaving ? "Saving…" : "Save to My Lessons"}
               </button>
@@ -258,7 +267,7 @@ export default function SaveLessonDialogs({
             <button type="button" onClick={onGoDashboardAfterSave} className="btn btn-secondary px-5 py-2.5">
               <LayoutDashboard size={16} /> Open My Lessons
             </button>
-            <button type="button" onClick={onGoClassroomAfterSave} className="btn btn-primary px-5 py-2.5">
+            <button data-quick-start="classroom-success" type="button" onClick={onGoClassroomAfterSave} className="btn btn-primary px-5 py-2.5">
               <Presentation size={16} /> Go to Classroom
             </button>
           </div>

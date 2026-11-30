@@ -60,6 +60,9 @@ export async function POST(request: NextRequest) {
       draft: (body.draft ?? {}) as WorksheetDraft,
     });
 
+    const { error: activationError } = await supabase.rpc("classendo_sync_activation", { p_user_id: user.id });
+    if (activationError) console.error("Activation progress update failed:", activationError);
+
     // Saving is durable; metadata intentionally excludes the worksheet name
     // and teacher-entered content.
     const { error: analyticsError } = await supabase.from("analytics_events").insert({

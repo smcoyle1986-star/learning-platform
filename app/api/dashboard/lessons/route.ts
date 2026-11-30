@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import { getBillingAccessForUser } from "@/lib/billing/access";
-import { loadLessonSetsWithAccess } from "@/lib/billing/lesson-set-access";
+import { normalizeLesson } from "@/lib/lessons/repository";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 
@@ -12,6 +12,14 @@ const allowedSizes = new Set([12, 24, 36]);
 const sorts: Record<string, string> = { recent: "last_used", newest: "created_at", oldest: "created_at", name: "name", popular: "use_count", cards: "created_at" };
 const filters = ["all", "favorites", "public", "private", "locked", "archive"] as const;
 type Filter = typeof filters[number];
+type LessonPageMetadata = {
+  lesson_id: string;
+  card_count: number | null;
+  contains_premium_images: boolean;
+  basic_conversion_available: boolean;
+  basic_version_available: boolean;
+  premium_images_need_conversion: boolean;
+};
 function applyFilter(query: any, filter: Filter) {
   if (filter === "archive") return query.not("archived_at", "is", null);
   if (filter !== "all") query = query.is("archived_at", null);
@@ -36,7 +44,7 @@ function sortRows(rows: any[], sort: string) {
 async function getOwnedSets(db: any, userId: string) {
   const rows: any[] = [];
   for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await db.from("lesson_sets").select(fields).eq("user_id", userId).range(offset, offset + 999);
+    const { data, error } = await db.from("lesson_sets").select(fields).eq("user_id", userId).order("id", { ascending: true }).range(offset, offset + 999);
     if (error) throw error;
     rows.push(...(data ?? []));
     if ((data ?? []).length < 1000) return rows;
@@ -45,7 +53,7 @@ async function getOwnedSets(db: any, userId: string) {
 async function getLockedLessonIds(db: any, userId: string) {
   const ids = new Set<string>();
   for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await db.rpc("dashboard_locked_lesson_ids", { p_user_id: userId }).range(offset, offset + 999);
+    const { data, error } = await db.rpc("dashboard_locked_lesson_ids", { p_user_id: userId }).order("lesson_id", { ascending: true }).range(offset, offset + 999);
     if (error) throw error;
     for (const row of data ?? []) ids.add(String(row.lesson_id ?? row));
     if ((data ?? []).length < 1000) return ids;
@@ -53,10 +61,10 @@ async function getLockedLessonIds(db: any, userId: string) {
 }
 async function getCardRows(db: any, ids: string[], columns: string) {
   const rows: any[] = [];
-  for (let start = 0; start < ids.length; start += 300) {
-    const batch = ids.slice(start, start + 300);
+  for (let start = 0; start < ids.length; start += 50) {
+    const batch = ids.slice(start, start + 50);
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await db.from("cards").select(columns).in("lesson_set_id", batch).range(offset, offset + 999);
+      const { data, error } = await db.from("cards").select(columns).in("lesson_set_id", batch).order("id", { ascending: true }).range(offset, offset + 999);
       if (error) throw error;
       rows.push(...(data ?? []));
       if ((data ?? []).length < 1000) break;
@@ -78,12 +86,26 @@ export async function GET(request: NextRequest) {
     const db = getSupabaseAdmin();
     const access = await getBillingAccessForUser(db, user.id);
     const lockedIds = !access.isPremium && filter === "locked" ? await getLockedLessonIds(db, user.id) : new Set<string>();
-    let lockedCount = lockedIds.size;
-    if (!access.isPremium && filter !== "locked") {
-      const { data, error } = await db.rpc("dashboard_locked_lesson_count", { p_user_id: user.id });
-      if (error) throw error;
-      lockedCount = Number(data ?? 0);
+    // The standard page and the library counts are independent database reads.
+    let standardPage: PromiseLike<any> | null = null;
+    if (!search && sort !== "cards" && filter !== "locked") {
+      let pageQuery: any = db.from("lesson_sets").select(fields, { count: "exact" }).eq("user_id", user.id);
+      pageQuery = applyFilter(pageQuery, filter).order(sorts[sort] ?? "last_used", { ascending: sort === "oldest", nullsFirst: false }).order("id", { ascending: true });
+      standardPage = pageQuery.range((page - 1) * pageSize, page * pageSize - 1);
     }
+    const [countsResult, prefetchedPage] = await Promise.all([
+      db.rpc("dashboard_lesson_library_counts", {
+        p_user_id: user.id,
+        p_include_locked: !access.isPremium && filter !== "locked",
+      }),
+      standardPage,
+    ]);
+    const { data: countsData, error: countsError } = countsResult;
+    if (countsError) throw countsError;
+    const counts = (countsData ?? {}) as Partial<Record<Filter, number>>;
+    const lockedCount = filter === "locked" && !access.isPremium
+      ? lockedIds.size
+      : Number(counts.locked ?? 0);
     let rows: any[] = [];
     let total = 0;
     const indexedCardCounts = new Map<string, number>();
@@ -123,20 +145,15 @@ export async function GET(request: NextRequest) {
       total = rows.length;
       rows = rows.slice((page - 1) * pageSize, page * pageSize);
     } else {
-      const base = () => db.from("lesson_sets").select("id", { count: "exact", head: true }).eq("user_id", user.id);
-      const countResults = await Promise.all(filters.map(async (key) => {
-        if (key === "locked") return [key, lockedCount] as const;
-        let query: any = base();
-        query = applyFilter(query, key);
-        const result = await query;
-        if (result.error) throw result.error;
-        return [key, result.count ?? 0] as const;
-      }));
-      countByFilter = Object.fromEntries(countResults) as Record<Filter, number>;
-      let query: any = db.from("lesson_sets").select(fields, { count: "exact" }).eq("user_id", user.id);
-      query = applyFilter(query, filter);
-      if (filter === "locked") query = query.in("id", Array.from(lockedIds.size ? lockedIds : ["00000000-0000-0000-0000-000000000000"]));
-      if (sort === "cards") {
+      countByFilter = {
+        all: Number(counts.all ?? 0),
+        favorites: Number(counts.favorites ?? 0),
+        public: Number(counts.public ?? 0),
+        private: Number(counts.private ?? 0),
+        locked: lockedCount,
+        archive: Number(counts.archive ?? 0),
+      };
+      if (sort === "cards" || filter === "locked") {
         const candidates = await getOwnedSets(db, user.id);
         const eligible = candidates.filter((row: any) => {
           if (filter === "archive" ? !row.archived_at : Boolean(row.archived_at)) return false;
@@ -147,18 +164,18 @@ export async function GET(request: NextRequest) {
           return true;
         });
         const ids = eligible.map((row: any) => String(row.id));
-        for (const card of await getCardRows(db, ids, "lesson_set_id")) {
-          const id = String(card.lesson_set_id);
-          indexedCardCounts.set(id, (indexedCardCounts.get(id) ?? 0) + 1);
+        if (sort === "cards") {
+          for (const card of await getCardRows(db, ids, "lesson_set_id")) {
+            const id = String(card.lesson_set_id);
+            indexedCardCounts.set(id, (indexedCardCounts.get(id) ?? 0) + 1);
+          }
         }
-        rows = eligible.map((row: any) => ({ ...row, cardCount: indexedCardCounts.get(String(row.id)) ?? 0 }));
-        rows.sort((a, b) => b.cardCount - a.cardCount);
+        rows = sortRows(eligible.map((row: any) => ({ ...row, cardCount: indexedCardCounts.get(String(row.id)) ?? 0 })), sort);
         total = rows.length;
         rows = rows.slice((page - 1) * pageSize, page * pageSize);
       } else {
-        const field = sorts[sort] ?? "last_used";
-        query = query.order(field, { ascending: sort === "oldest", nullsFirst: false });
-        const result = await query.range((page - 1) * pageSize, page * pageSize - 1);
+        const result = prefetchedPage;
+        if (!result) throw new Error("Dashboard lesson page was not loaded.");
         if (result.error) throw result.error;
         rows = result.data ?? [];
         total = result.count ?? 0;
@@ -166,15 +183,39 @@ export async function GET(request: NextRequest) {
     }
 
     const ids = rows.map((row) => String(row.id));
-    const accessible = ids.length ? await loadLessonSetsWithAccess(db, user.id, access, ids) : [];
-    const cardCounts = new Map(indexedCardCounts);
-    if (!search && sort !== "cards") {
-      for (const card of await getCardRows(db, ids, "lesson_set_id")) cardCounts.set(String(card.lesson_set_id), (cardCounts.get(String(card.lesson_set_id)) ?? 0) + 1);
-    }
-    const byId = new Map(accessible.map((item) => [item.id, item]));
+    const metadataResult = ids.length
+      ? await db.rpc("dashboard_lesson_page_metadata", {
+          p_user_id: user.id,
+          p_lesson_ids: ids,
+          p_include_card_count: !search && sort !== "cards",
+        })
+      : { data: [] as LessonPageMetadata[], error: null };
+    if (metadataResult.error) throw metadataResult.error;
+    const metadataById = new Map<string, LessonPageMetadata>(
+      ((metadataResult.data ?? []) as LessonPageMetadata[]).map((metadata) => [String(metadata.lesson_id), metadata]),
+    );
     const items = rows.map((row) => {
-      const full = byId.get(String(row.id));
-      return { ...full, cards: [], cardCount: cardCounts.get(String(row.id)) ?? 0 };
+      const metadata = metadataById.get(String(row.id));
+      const containsPremiumImages = Boolean(metadata?.contains_premium_images);
+      const premiumImagesNeedConversion = Boolean(metadata?.premium_images_need_conversion);
+      const lockReasons: Array<"set_limit" | "premium_images"> = [];
+      if (!access.isPremium && !Boolean(row.basic_active)) lockReasons.push("set_limit");
+      if (!access.isPremium && premiumImagesNeedConversion) lockReasons.push("premium_images");
+      const cardCount = search || sort === "cards"
+        ? indexedCardCounts.get(String(row.id)) ?? 0
+        : Number(metadata?.card_count ?? 0);
+      return {
+        ...normalizeLesson({
+          ...row,
+          cards: [],
+          contains_premium_images: containsPremiumImages,
+          basic_conversion_available: Boolean(metadata?.basic_conversion_available),
+          basic_version_available: Boolean(metadata?.basic_version_available),
+          is_locked: lockReasons.length > 0,
+          lockReasons,
+        }),
+        cardCount,
+      };
     });
     return privateJson({ items, total, counts: countByFilter, page, pageSize });
   } catch (error) {
@@ -182,3 +223,4 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load lessons." }, { status: 500 });
   }
 }
+

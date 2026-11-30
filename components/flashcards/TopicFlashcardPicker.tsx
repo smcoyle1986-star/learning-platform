@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase/client";
-import { readLessonTray, writeLessonTray } from "@/lib/lessons/tray";
+import { readLessonTray, writeLessonTray, writeLastSavedTray, setEditingLessonSetId, setLessonSourceTopic } from "@/lib/lessons/tray";
 import type { LessonCard } from "@/lib/lessons/types";
 import type { Topic } from "@/lib/seo/topics";
 
@@ -91,6 +91,9 @@ export default function TopicFlashcardPicker({ topics }: TopicFlashcardPickerPro
       if (cards.length !== topic.vocabulary.length) throw new Error("This topic is not complete yet.");
 
       writeLessonTray(cards, "account");
+      writeLastSavedTray([]);
+      setEditingLessonSetId(null);
+      setLessonSourceTopic(topic.slug);
       setMessage(`${cards.length} ${topic.shortTitle.toLowerCase()} cards are ready in your tray. Open Interactive Classroom when you are ready to teach.`);
     } catch (error) {
       console.error("Could not load topic cards:", error);

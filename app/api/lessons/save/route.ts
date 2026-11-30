@@ -96,6 +96,9 @@ export async function POST(request: NextRequest) {
       cards: cards as LessonCard[],
     });
 
+    const { error: activationError } = await supabase.rpc("classendo_sync_activation", { p_user_id: user.id });
+    if (activationError) console.error("Activation progress update failed:", activationError);
+
     // Saving is a durable product action. Store no lesson name or card content.
     const { error: analyticsError } = await supabase.from("analytics_events").insert({
       event_type: body.lessonId ? "lesson_set_saved" : "lesson_set_created",

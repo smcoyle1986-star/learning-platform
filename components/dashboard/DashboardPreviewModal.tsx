@@ -4,11 +4,17 @@ import { resolveLessonImageUrl } from "@/lib/lessons/image";
 type DashboardPreviewModalProps = {
   lesson: LessonRecord | null;
   onClose: () => void;
+  onSave?: () => void;
+  saveLabel?: string;
+  saveDisabled?: boolean;
 };
 
 export default function DashboardPreviewModal({
   lesson,
   onClose,
+  onSave,
+  saveLabel = "Save now",
+  saveDisabled = false,
 }: DashboardPreviewModalProps) {
   if (!lesson) return null;
 
@@ -31,7 +37,7 @@ export default function DashboardPreviewModal({
               key={`${card.id}-${index}`}
               className="border rounded-lg p-3 text-sm bg-[var(--color-bg-soft)]"
             >
-              {card.image ? (
+              {card.image && card.image !== "/placeholder.png" ? (
                 <div className="mb-2 w-full h-24 rounded-md bg-white border border-black/5 overflow-hidden flex items-center justify-center">
                   <img
                     src={resolveLessonImageUrl(card.image)}
@@ -44,6 +50,7 @@ export default function DashboardPreviewModal({
             </div>
           ))}
         </div>
+        {onSave ? <div className="mt-5 flex justify-end"><button type="button" className="btn btn-primary" onClick={onSave} disabled={saveDisabled}>{saveLabel}</button></div> : null}
       </div>
     </div>
   );

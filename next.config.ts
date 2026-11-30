@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { checkStagingWhenSelected, STAGING_SUPABASE_ORIGIN } from "./lib/staging/config";
+
+const isStaging = checkStagingWhenSelected(process.env);
 
 const chromiumRuntimeFiles = [
   "./node_modules/@sparticuz/chromium/bin/**/*",
@@ -7,6 +10,19 @@ const chromiumRuntimeFiles = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(isStaging ? {
+    async headers() {
+      const policy = [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com/gsi/client https://challenges.cloudflare.com/turnstile/",
+        "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+        `img-src 'self' data: blob: ${STAGING_SUPABASE_ORIGIN}`,
+        `connect-src 'self' ${STAGING_SUPABASE_ORIGIN} wss://abtlfkrxdxbhgkjgqxiu.supabase.co https://accounts.google.com/gsi/ https://challenges.cloudflare.com/turnstile/`,
+        "font-src 'self' data:", "frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+      ].join('; ');
+      return [{ source: '/:path*', headers: [{ key: 'Content-Security-Policy', value: policy }] }];
+    },
+  } : {}),
   // Allow the local desktop preview to hydrate when it is opened with either
   // localhost or 127.0.0.1. Without this, Next rejects the browser's chunk
   // requests from the alternate local origin and every client-side control

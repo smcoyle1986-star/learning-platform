@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { readLessonTray, writeLessonTray, setEditingLessonSetId } from "@/lib/lessons/tray";
-import { gameUrl, type GameTopic } from "@/lib/games/topics";
+import { readLessonTray, writeLessonTray, setEditingLessonSetId, setLessonSourceTopic, writeLastSavedTray } from "@/lib/lessons/tray";
+import { findTopicForCards, gameUrl, type GameTopic } from "@/lib/games/topics";
 import { GAME_SOURCE_KEY } from "@/lib/games/session";
 import { trackFreeGameEvent } from "@/lib/games/free-analytics";
 import { GameFlowDialog } from "./GameFlowDialog";
@@ -13,7 +13,15 @@ export function useTopicLaunch(gameId: string) {
   const [pending, setPending] = useState<GameTopic | null>(null);
   function start(topic: GameTopic) {
     void trackFreeGameEvent({ eventType: "topic_selected", gameKey: gameId, topicId: topic.id, topicLabel: topic.title, topicCategory: topic.category, source: "public_topic" });
-    if (user) { writeLessonTray(topic.cards); setEditingLessonSetId(null); }
+    if (user) {
+      const current = readLessonTray();
+      if (findTopicForCards(current)?.id !== topic.id) {
+        writeLessonTray(topic.cards);
+        setEditingLessonSetId(null);
+        writeLastSavedTray([]);
+      }
+      setLessonSourceTopic(topic.id);
+    }
     try { sessionStorage.setItem(GAME_SOURCE_KEY, "topics"); } catch {}
     setPending(null);
     router.push(gameUrl(gameId, topic.id));
@@ -21,7 +29,7 @@ export function useTopicLaunch(gameId: string) {
   function launch(topic: GameTopic) {
     if (loading) return;
     const tray = user ? readLessonTray() : [];
-    const sameCards = tray.length === topic.cards.length && tray.every((card) => topic.cards.some((item) => item.id === card.id && item.image === card.image));
+    const sameCards = findTopicForCards(tray)?.id === topic.id;
     if (tray.length && !sameCards) setPending(topic);
     else start(topic);
   }

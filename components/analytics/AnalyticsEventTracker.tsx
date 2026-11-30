@@ -12,7 +12,7 @@ import {
   type SignupAttribution,
 } from "@/lib/analytics/attribution";
 import { trackConversion } from "@/lib/analytics/vercel";
-import { clearLessonTray } from "@/lib/lessons/tray";
+import { clearLessonTray, setEditingLessonSetId, setLessonSourceTopic, writeLastSavedTray } from "@/lib/lessons/tray";
 import { COOKIE_CONSENT_EVENT, type CookieConsent } from "@/lib/privacy/consent";
 
 const WORKSHEET_KEYS: Record<string, string> = {
@@ -150,6 +150,9 @@ export function AnalyticsEventTracker() {
         // resolving when the visitor arrives on Flashcards.
         clearLessonTray("guest");
         clearLessonTray("account");
+        writeLastSavedTray([]);
+        setEditingLessonSetId(null);
+        setLessonSourceTopic(null);
         return;
       }
 

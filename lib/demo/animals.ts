@@ -10,7 +10,7 @@ const animalWords = ["dog", "cat", "bird", "fish", "rabbit", "elephant", "lion",
 export const ANIMALS_DEMO_CARDS: LessonCard[] = animalWords.map((word, position) => ({
   id: `animals-demo-${word}`,
   word,
-  image: `${imageBase}/${word}/${word}_1.png`,
+  image: process.env.NEXT_PUBLIC_CLASSENDO_ENV === "staging" ? "/placeholder.png" : `${imageBase}/${word}/${word}_1.png`,
   type: "noun",
   position,
 }));

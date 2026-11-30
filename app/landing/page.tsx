@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import HeaderAuth from "@/components/HeaderAuth";
 import LandingCarousel from "@/components/landing/LandingCarousel";
 import PageHeader from "@/components/navigation/PageHeader";
+import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import { LANDING_HERO_DESCRIPTION, LANDING_HERO_TITLE } from "@/lib/landing/content";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
@@ -41,7 +42,7 @@ function QuickLinkCard({
 function LandingPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const { access, refresh: refreshBillingAccess } = useBillingAccess();
 
   const [loading, setLoading] = useState(true);
@@ -225,6 +226,8 @@ function LandingPageContent() {
         rightSlot={<HeaderAuth />}
         className="mx-auto max-w-7xl border-b-0 bg-transparent backdrop-blur-none"
       />
+
+      {user && <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6"><ActivationChecklist key={user.id} userId={user.id} /></div>}
 
       <section className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:py-20 lg:grid-cols-2 lg:items-center">
         <div>

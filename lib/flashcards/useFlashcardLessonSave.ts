@@ -9,15 +9,17 @@ import {
   loadLessonMetadata,
   saveLessonFromClient,
 } from "@/lib/lessons/repository";
-import { writeLastSavedTray } from "@/lib/lessons/tray";
+import { lessonCardsEqual, setEditingLessonSetId as persistEditingLessonSetId, writeLastSavedTray } from "@/lib/lessons/tray";
 import { LessonCard } from "@/lib/lessons/types";
 
 export function useFlashcardLessonSave(params: {
   supabase: SupabaseClient;
   user: User | null;
   lessonTray: LessonCard[];
+  editMode: boolean;
+  onMissingLesson: () => void;
 }) {
-  const { supabase, user, lessonTray } = params;
+  const { supabase, user, lessonTray, editMode, onMissingLesson } = params;
 
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [lessonName, setLessonName] = useState("");
@@ -40,20 +42,21 @@ export function useFlashcardLessonSave(params: {
   }, [showSaveModal, editingLessonSetId]);
 
   useEffect(() => {
-    const hasChanges =
-      lessonTray.length !== lastSavedTray.length ||
-      lessonTray.some((card) => !lastSavedTray.find((saved) => saved.id === card.id));
+    const hasChanges = !editingLessonSetId || !lessonCardsEqual(lessonTray, lastSavedTray);
 
     setHasUnsavedChanges(hasChanges);
-  }, [lessonTray, lastSavedTray]);
+  }, [lessonTray, lastSavedTray, editingLessonSetId]);
 
   useEffect(() => {
     if (!editingLessonSetId) return;
 
+    let active = true;
     (async () => {
       try {
         const data = await loadLessonMetadata(supabase, editingLessonSetId);
-        if (data?.name) {
+        if (!active) return;
+        if (!data) { setEditingLessonSetId(null); setLastSavedTray([]); onMissingLesson(); return; }
+        if (data.name) {
           setLessonName(data.name);
           setIsPublic(Boolean(data.is_public ?? false));
         }
@@ -61,9 +64,12 @@ export function useFlashcardLessonSave(params: {
         console.error("Failed to load lesson_set name/is_public for editing:", error);
       }
     })();
-  }, [editingLessonSetId, supabase]);
+    return () => { active = false; };
+  }, [editingLessonSetId, supabase, onMissingLesson]);
 
-  function markSaved() {
+  function markSaved(lessonId: string) {
+    setEditingLessonSetId(lessonId);
+    persistEditingLessonSetId(lessonId);
     setLastSavedTray([...lessonTray]);
     writeLastSavedTray(lessonTray);
     setShowSavedIndicator(true);
@@ -71,12 +77,9 @@ export function useFlashcardLessonSave(params: {
   }
 
   function finishSave() {
-    setLessonName("");
     setNameError("");
     setExistingLessonId(null);
     setShowSaveModal(false);
-    setIsPublic(false);
-    setEditingLessonSetId(null);
   }
 
   function isDashboardSaveLimitError(error: unknown) {
@@ -88,7 +91,7 @@ export function useFlashcardLessonSave(params: {
     return error instanceof Error ? error.message : "Save failed. Please try again.";
   }
 
-  async function handleSaveLesson() {
+  async function handleSaveLesson(saveAsCopy = false) {
     if (isSaving) return;
     if (!lessonName.trim()) {
       setNameError("Lesson name is required");
@@ -104,24 +107,33 @@ export function useFlashcardLessonSave(params: {
 
       const trimmedName = lessonName.trim();
 
-      if (!editingLessonSetId) {
+      const updateId = editMode && !saveAsCopy ? editingLessonSetId : null;
+      if (updateId && !(await loadLessonMetadata(supabase, updateId))) {
+        setEditingLessonSetId(null);
+        setLastSavedTray([]);
+        onMissingLesson();
+        setNameError("The original lesson was deleted. Save this selection as a new lesson.");
+        return;
+      }
+      if (!updateId) {
         const existingId = await findExistingLessonIdByName(supabase, user.id, trimmedName);
         if (existingId) {
+          if (saveAsCopy && existingId === editingLessonSetId) { setNameError("Choose a different name for your copy."); return; }
           setExistingLessonId(existingId);
           setShowReplaceConfirm(true);
           return;
         }
       }
 
-      await saveLessonFromClient(supabase, {
-        lessonId: editingLessonSetId,
+      const saved = await saveLessonFromClient(supabase, {
+        lessonId: updateId,
         userId: user.id,
         name: trimmedName,
         isPublic,
         cards: lessonTray,
       });
 
-      markSaved();
+      markSaved(saved.id);
       finishSave();
       setShowSaveSuccessModal(true);
     } catch (error: unknown) {
@@ -161,7 +173,7 @@ export function useFlashcardLessonSave(params: {
         return;
       }
 
-      await saveLessonFromClient(supabase, {
+      const saved = await saveLessonFromClient(supabase, {
         lessonId: existingLessonId,
         userId: user.id,
         name: lessonName.trim(),
@@ -171,7 +183,7 @@ export function useFlashcardLessonSave(params: {
 
       setShowReplaceConfirm(false);
       setExistingLessonId(null);
-      markSaved();
+      markSaved(saved.id);
       finishSave();
       setShowSaveSuccessModal(true);
     } catch (error: unknown) {

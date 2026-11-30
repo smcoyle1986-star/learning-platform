@@ -31,6 +31,7 @@ import {
   WorksheetType,
 } from "@/lib/worksheets/types";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
+import { recordWorksheetCreation } from "@/lib/activation/client";
 import { getFeaturedWeeklyWorksheetType } from "@/lib/billing/featured";
 import { hydrateCreatorLessonCards } from "@/lib/creator/client";
 import { DemoTutorial } from "@/components/demo/DemoTutorial";
@@ -220,6 +221,9 @@ export default function WorksheetsPageContent({
     }
     setDraft(nextDraft);
     setWorksheetName(nextDraft.title);
+    if (!isDemo && user && access && canAccessWorksheetType(type) && cards.length) {
+      void recordWorksheetCreation(type, cards).catch(() => {});
+    }
   }
 
   function updateDraft<K extends keyof WorksheetDraft>(key: K, value: WorksheetDraft[K]) {

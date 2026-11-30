@@ -7,8 +7,9 @@ import { PAGE_CONTENT } from "@/lib/seo/page-content";
 import LessonPlanSection from "@/components/lessons/LessonPlanSection";
 import { useAuth } from "@/components/AuthProvider";
 import { loadLessonsWithAccessFromServer } from "@/lib/lessons/repository";
+import { findTopicForCards } from "@/lib/games/topics";
 import { LessonCard, LessonRecord } from "@/lib/lessons/types";
-import { subscribeToLessonTray, writeLessonTray } from "@/lib/lessons/tray";
+import { subscribeToLessonTray, writeLessonTray, writeLastSavedTray, setEditingLessonSetId, setLessonSourceTopic } from "@/lib/lessons/tray";
 import {
   DEFAULT_LESSON_PLAN_PREFERENCES,
   EMPTY_LESSON_PLAN_DRAFT,
@@ -229,12 +230,14 @@ export default function LessonsPage() {
   function openLessonInPrintables() {
     if (!selectedLesson) return;
     writeLessonTray(selectedLesson.cards, storageScope);
+    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     window.location.href = "/printables?from=lessons";
   }
 
   function openLessonInFlashcards() {
     if (!selectedLesson) return;
     writeLessonTray(selectedLesson.cards, storageScope);
+    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     window.location.href = isGuest
       ? "/flashcards"
       : `/flashcards?lesson_set_id=${selectedLesson.id}`;
@@ -243,6 +246,7 @@ export default function LessonsPage() {
   function openLessonInClassroom() {
     if (!selectedLesson) return;
     writeLessonTray(selectedLesson.cards, storageScope);
+    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     window.location.href = "/flashcards/classroom?from=lessons";
   }
 

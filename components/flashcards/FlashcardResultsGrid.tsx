@@ -46,7 +46,7 @@ export default function FlashcardResultsGrid({
 
   return (
     <section data-testid="flashcard-results-grid" className="mt-6 grid grid-cols-2 gap-3 px-4 sm:mt-10 sm:grid-cols-3 sm:gap-6 sm:px-6 md:grid-cols-4 lg:grid-cols-5 xl:px-0">
-      {results.map((card) => {
+      {results.map((card, index) => {
         const key = getCarouselKey(card);
         const availableImages = getCardImages(card);
         const images = allowImageVariations
@@ -77,6 +77,7 @@ export default function FlashcardResultsGrid({
         return (
           <div
             key={card.id}
+            data-quick-start={index === 0 ? "results" : undefined}
             onClick={() => !isLockedPremium && onAddToLessonTray(card)}
             className={`group relative rounded-2xl bg-white p-3 shadow-sm transition sm:p-4 ${
               isLockedPremium ? "cursor-default" : "cursor-pointer hover:shadow-md"

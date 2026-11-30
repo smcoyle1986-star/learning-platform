@@ -5,6 +5,8 @@
 /node_modules/
 /tmp/
 /migration/
-/scripts/
+/scripts/*
+!/scripts/check-critical-features.mjs
 /supabase/
 *.log
+/docs/

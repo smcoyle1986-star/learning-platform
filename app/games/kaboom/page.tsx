@@ -822,7 +822,7 @@ export default function KaBoomPage() {
     };
   });
 
-  const leaveKaboomGame = (destination: "/signup" | "/signup?from=guest-exit" | "/games") => {
+  const leaveKaboomGame = (destination: string) => {
     try {
       const toWrite = gameTrayRef.current;
       if (Array.isArray(toWrite) && toWrite.length > 0) writeGameTrayRaw(JSON.stringify(toWrite), flow?.topic?.id);

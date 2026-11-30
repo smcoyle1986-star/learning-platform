@@ -1,9 +1,15 @@
 import data from "./topics.json";
+import { lessonCardContentKey } from "@/lib/lessons/tray";
 import type { LessonCard, LessonContentType } from "@/lib/lessons/types";
 
 export type GameTopic = { id: string; title: string; category: LessonContentType; cards: (LessonCard & { partOfSpeech: string })[] };
 // Curated from Classendo's public catalog. Stable IDs keep phonics and noun homonyms distinct.
-export const GAME_TOPICS = data as GameTopic[];
+const stagingImages: Record<string, string> = Object.fromEntries(
+  ["car", "bus", "truck", "scooter"].map((word) => [word, `https://abtlfkrxdxbhgkjgqxiu.supabase.co/storage/v1/object/public/vocab-images/fixtures/transport/${word}.png`])
+);
+export const GAME_TOPICS = process.env.NEXT_PUBLIC_CLASSENDO_ENV === "staging"
+  ? (data as GameTopic[]).map((topic) => ({ ...topic, cards: topic.cards.map((card) => ({ ...card, image: stagingImages[card.word.toLowerCase()] ?? "/placeholder.png" })) }))
+  : data as GameTopic[];
 export const TOPICS_PAGE_SIZE = 8;
 export const TOPIC_FILTERS = [
   { id: "all", label: "All topics" }, { id: "noun", label: "Nouns" },
@@ -27,6 +33,11 @@ export function customGameUrl(game: string, topic?: string | null) {
 }
 
 export function findTopicForCards(cards: LessonCard[]) {
-  return GAME_TOPICS.find((topic) => cards.length === topic.cards.length &&
-    topic.cards.every((expected) => cards.some((card) => card.id === expected.id && card.word === expected.word && card.image === expected.image && card.type === expected.type)));
+  // A multiset preserves duplicate counts while allowing harmless game ordering changes.
+  const key = (items: LessonCard[]) => items.map(lessonCardContentKey).sort();
+  const actual = key(cards);
+  return GAME_TOPICS.find((topic) => {
+    if (topic.cards.length !== cards.length) return false;
+    return key(topic.cards).every((value, index) => value === actual[index]);
+  });
 }

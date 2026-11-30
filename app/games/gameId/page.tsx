@@ -1,6 +1,7 @@
 "use client";
 import { useGameFlow } from "@/components/games/GameFlowContext";
 
+import { isCurrentAccountTrayStorageKey } from "@/lib/lessons/tray";
 import { readGameTrayRaw, writeGameTrayRaw } from "@/lib/games/session";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -141,7 +142,7 @@ export default function GamePage() {
   // Also listen for storage changes (other tabs), visibility/focus, and a custom event
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === LESSON_TRAY_KEY) syncFromLocalStorage();
+      if (e.key === LESSON_TRAY_KEY || isCurrentAccountTrayStorageKey(e.key)) syncFromLocalStorage();
     };
     const onVisibility = () => {
       if (!document.hidden) syncFromLocalStorage();

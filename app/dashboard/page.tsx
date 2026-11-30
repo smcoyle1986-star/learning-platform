@@ -7,7 +7,10 @@ import { useAuth } from "@/components/AuthProvider";
 import PageHeader from "@/components/navigation/PageHeader";
 import { PAGE_CONTENT } from "@/lib/seo/page-content";
 import { supabase } from "@/lib/supabase/client";
+import { findTopicForCards } from "@/lib/games/topics";
 import DashboardLessonCard from "@/components/dashboard/DashboardLessonCard";
+import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
+import SuggestedLessonPacks from "@/components/dashboard/SuggestedLessonPacks";
 import DashboardWorksheetCard from "@/components/dashboard/DashboardWorksheetCard";
 import DashboardWorksheetPreviewModal from "@/components/dashboard/DashboardWorksheetPreviewModal";
 import DashboardPreviewModal from "@/components/dashboard/DashboardPreviewModal";
@@ -21,7 +24,10 @@ import {
 } from "@/lib/lessons/repository";
 import {
   setEditingLessonSetId as persistEditingLessonSetId,
+  getEditingLessonSetId,
+  setFlashcardEditIntent,
   writeLastSavedTray,
+  setLessonSourceTopic,
   writeLessonTray,
 } from "@/lib/lessons/tray";
 import { LessonRecord } from "@/lib/lessons/types";
@@ -53,8 +59,13 @@ export default function DashboardPage() {
   const { access } = useBillingAccess();
 
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
+  const [packSavedLesson, setPackSavedLesson] = useState<LessonRecord | null>(null);
   const [recentLessons, setRecentLessons] = useState<LessonRecord[]>([]);
   const [lessonTotal, setLessonTotal] = useState(0);
+  const [lessonLibraryLoaded, setLessonLibraryLoaded] = useState(false);
+  const [lessonLoadState, setLessonLoadState] = useState<"loading" | "success" | "error">("loading");
+  const [worksheetLoadState, setWorksheetLoadState] = useState<"loading" | "success" | "error">("loading");
+  const [worksheetLibraryLoaded, setWorksheetLibraryLoaded] = useState(false);
   const [filterCounts, setFilterCounts] = useState<Record<LessonFilter, number>>({ all: 0, favorites: 0, public: 0, private: 0, locked: 0, archive: 0 });
   const [worksheets, setWorksheets] = useState<SavedWorksheetRecord[]>([]);
   const [worksheetTotal, setWorksheetTotal] = useState(0);
@@ -119,22 +130,38 @@ export default function DashboardPage() {
     if (!user?.id) { setLessons([]); setLessonTotal(0); return; }
     const requestVersion = ++lessonRequestVersion.current;
     const params = new URLSearchParams({ page: String(currentPage), pageSize: String(pageSize), search: searchQuery, filter: lessonFilter, sort: lessonSort });
-    const payload = await dashboardFetch(`/api/dashboard/lessons?${params}`);
+    setLessonLoadState("loading");
+    let payload;
+    try { payload = await dashboardFetch(`/api/dashboard/lessons?${params}`); }
+    catch (error) {
+      if (requestVersion === lessonRequestVersion.current) setLessonLoadState("error");
+      throw error;
+    }
     if (requestVersion !== lessonRequestVersion.current) return;
+    setLessonLoadState("success");
     setLessons(payload.items ?? []);
     if (currentPage === 1 && pageSize === 12 && lessonFilter === "all" && !searchQuery && lessonSort === "recent") {
       setRecentLessons(payload.items ?? []);
     }
     setLessonTotal(Number(payload.total ?? 0));
     setFilterCounts(payload.counts ?? { all: 0, favorites: 0, public: 0, private: 0, locked: 0, archive: 0 });
+    setLessonLibraryLoaded(true);
   }, [user?.id, currentPage, pageSize, searchQuery, lessonFilter, lessonSort, dashboardFetch]);
 
   const refreshWorksheets = useCallback(async () => {
     if (!user?.id) { setWorksheets([]); setWorksheetTotal(0); return; }
     const requestVersion = ++worksheetRequestVersion.current;
     const params = new URLSearchParams({ page: String(worksheetPage), pageSize: String(worksheetPageSize), search: worksheetSearchQuery, filter: worksheetFilter, sort: worksheetSort });
-    const payload = await dashboardFetch(`/api/dashboard/worksheets?${params}`);
+    setWorksheetLoadState("loading");
+    let payload;
+    try { payload = await dashboardFetch(`/api/dashboard/worksheets?${params}`); }
+    catch (error) {
+      if (requestVersion === worksheetRequestVersion.current) setWorksheetLoadState("error");
+      throw error;
+    }
     if (requestVersion !== worksheetRequestVersion.current) return;
+    setWorksheetLoadState("success");
+    setWorksheetLibraryLoaded(true);
     setWorksheets(payload.items ?? []);
     setWorksheetTotal(Number(payload.total ?? 0));
     setWorksheetFilterCounts(payload.counts ?? { all: 0, favorites: 0, public: 0, private: 0, archive: 0 });
@@ -172,6 +199,11 @@ export default function DashboardPage() {
     lessonRequestVersion.current++;
     worksheetRequestVersion.current++;
     setLessons([]);
+    setLessonLibraryLoaded(false);
+    setLessonLoadState("loading");
+    setWorksheetLoadState("loading");
+    setWorksheetLibraryLoaded(false);
+    setPackSavedLesson(null);
     setRecentLessons([]);
     setWorksheets([]);
     setLessonTotal(0);
@@ -179,16 +211,20 @@ export default function DashboardPage() {
   }, [user?.id]);
 
   useEffect(() => {
-    let mounted = true;
+    if (!user?.id) return;
     const timer = window.setTimeout(() => {
-      Promise.all([refreshLessons(), refreshWorksheets()]).catch((error) => {
-        console.error("Unexpected error loading dashboard library:", error);
-        if (mounted) { setLessons([]); setWorksheets([]); }
-      });
-    }, searchQuery || worksheetSearchQuery ? 250 : 0);
-    if (!user?.id) { setLessons([]); setWorksheets([]); setRecentLessons([]); setLessonTotal(0); setWorksheetTotal(0); }
-    return () => { mounted = false; window.clearTimeout(timer); };
-  }, [refreshLessons, refreshWorksheets, user?.id, searchQuery, worksheetSearchQuery]);
+      void refreshLessons().catch((error) => console.error("Could not load saved lessons:", error));
+    }, searchQuery ? 250 : 0);
+    return () => window.clearTimeout(timer);
+  }, [refreshLessons, user?.id, searchQuery]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const timer = window.setTimeout(() => {
+      void refreshWorksheets().catch((error) => console.error("Could not load saved worksheets:", error));
+    }, worksheetSearchQuery ? 250 : 0);
+    return () => window.clearTimeout(timer);
+  }, [refreshWorksheets, user?.id, worksheetSearchQuery]);
   const recentlyUsed = useMemo(() => recentLessons.filter((lesson) => !lesson.archivedAt).slice(0, RECENT_LIMIT), [recentLessons]);
   const totalPages = Math.max(1, Math.ceil(lessonTotal / pageSize));
   const pagedLessons = lessons;
@@ -296,6 +332,9 @@ export default function DashboardPage() {
     }
 
     writeLessonTray(cardsToCopy);
+    writeLastSavedTray(cardsToCopy);
+    persistEditingLessonSetId(full.id);
+    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
 
     window.location.href = "/flashcards/classroom?from=dashboard";
   };
@@ -312,6 +351,7 @@ export default function DashboardPage() {
     writeLessonTray(cards);
     writeLastSavedTray(cards);
     persistEditingLessonSetId(full.id);
+    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
     window.location.href = `/teacher/editor?lesson_set_id=${full.id}`;
   };
 
@@ -325,6 +365,9 @@ export default function DashboardPage() {
     }
 
     writeLessonTray(cardsToCopy);
+    writeLastSavedTray(cardsToCopy);
+    persistEditingLessonSetId(full.id);
+    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
     setLessons((current) =>
       current.map((item) =>
         item.id === lesson.id
@@ -363,6 +406,11 @@ export default function DashboardPage() {
     setIsDeleting(true);
     try {
       await deleteLesson(supabase, lessonSetPendingDelete);
+      if (getEditingLessonSetId() === lessonSetPendingDelete) {
+        persistEditingLessonSetId(null);
+        setFlashcardEditIntent(null);
+        writeLastSavedTray([]);
+      }
       setLessons((current) =>
         current.filter((lesson) => String(lesson.id) !== String(lessonSetPendingDelete))
       );
@@ -434,6 +482,9 @@ export default function DashboardPage() {
     }
 
     writeLessonTray(cards);
+    writeLastSavedTray(cards);
+    persistEditingLessonSetId(full.id);
+    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
     window.location.href = "/printables?from=dashboard";
   };
 
@@ -447,6 +498,9 @@ export default function DashboardPage() {
     }
 
     writeLessonTray(cards);
+    writeLastSavedTray(cards);
+    persistEditingLessonSetId(full.id);
+    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
     window.location.href = "/worksheets";
   };
 
@@ -460,12 +514,19 @@ export default function DashboardPage() {
     }
 
     writeLessonTray(cards);
-    window.location.href = "/flashcards";
+    writeLastSavedTray(cards);
+    persistEditingLessonSetId(full.id);
+    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
+    setFlashcardEditIntent(full.id);
+    window.location.href = "/flashcards?edit_lesson=1";
   };
 
   const openSavedWorksheet = async (worksheet: SavedWorksheetRecord) => {
     const full = await getWorksheetDetails(worksheet);
     writeLessonTray(full.cards);
+    writeLastSavedTray([]);
+    persistEditingLessonSetId(null);
+    setLessonSourceTopic(null);
     setWorksheets((current) => current.map((item) => item.id === worksheet.id
       ? { ...item, useCount: (item.useCount ?? 0) + 1, lastUsed: new Date().toISOString() }
       : item));
@@ -611,6 +672,7 @@ export default function DashboardPage() {
 
       <PageHeader
         title="My Lessons"
+        afterHeader={user && <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6"><ActivationChecklist key={user.id} userId={user.id} dashboard /></div>}
         description={PAGE_CONTENT.dashboard.description}
         secondaryItems={[
           { label: "Flashcards", href: "/flashcards" },
@@ -641,11 +703,17 @@ export default function DashboardPage() {
         {conversionMessage ? (
           <div className="rounded-2xl border border-[#d5e2cf] bg-[#f4f8f1] px-5 py-4 text-sm text-[#496143]">{conversionMessage}</div>
         ) : null}
+        {user && lessonLibraryLoaded && filterCounts.all + filterCounts.archive === 0 ? <SuggestedLessonPacks key={user.id} userId={user.id} empty onSaved={async (lesson) => { setPackSavedLesson(lesson); await refreshLessons(); }} onTeach={enterClassroom} /> : null}
+        {packSavedLesson ? <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#e7f3e3] p-4 text-sm text-[#355c32]"><span>“{packSavedLesson.name}” is saved to My Lessons.</span><button type="button" className="btn btn-primary" onClick={() => void enterClassroom(packSavedLesson)}>Teach this lesson</button></div> : null}
         {/* RECENTLY USED */}
         <section id="saved-lessons">
           <h2 className="text-xl font-semibold mb-4">Recently Used</h2>
 
-          {recentlyUsed.length === 0 ? (
+          {lessonLoadState === "loading" && !lessonLibraryLoaded ? (
+            <p role="status" className="text-sm text-[var(--color-text-muted)]">Loading recent lessons…</p>
+          ) : lessonLoadState === "error" && !lessonLibraryLoaded ? (
+            <p className="text-sm text-[var(--color-text-muted)]">Recent lessons could not be loaded.</p>
+          ) : recentlyUsed.length === 0 ? (
             <p className="text-sm text-[var(--color-text-muted)]">
               No recent lessons yet.
             </p>
@@ -701,7 +769,15 @@ export default function DashboardPage() {
             </div>
           ) : null}
 
-          {filterCounts.all + filterCounts.archive === 0 ? (
+          {lessonLoadState === "loading" && lessonLibraryLoaded ? <p role="status" className="mb-4 text-sm text-[var(--color-text-muted)]">Updating saved lessons…</p> : null}
+          {lessonLoadState === "loading" && !lessonLibraryLoaded ? (
+            <div role="status" aria-label="Loading saved lessons" className="grid grid-cols-1 gap-6 p-1 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((item) => <div key={item} aria-hidden="true" className="rounded-2xl border border-[#e4e9e1] bg-white p-5 shadow-sm motion-safe:animate-pulse"><div className="h-5 w-3/5 rounded bg-[#e8ece5]" /><div className="mt-3 h-3 w-2/5 rounded bg-[#eff1ec]" /><div className="mt-6 flex gap-2"><div className="h-9 w-28 rounded-full bg-[#e8ece5]" /><div className="h-9 w-20 rounded-full bg-[#eff1ec]" /></div></div>)}
+              <span className="sr-only">Loading saved lessons…</span>
+            </div>
+          ) : lessonLoadState === "error" ? (
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700">Could not load your saved lessons. <button type="button" className="font-semibold underline" onClick={() => void refreshLessons().catch(() => {})}>Try again</button></div>
+          ) : filterCounts.all + filterCounts.archive === 0 ? (
             <div className="text-center py-20 text-[var(--color-text-muted)]">
               <p className="text-lg mb-3">You haven’t saved any lessons yet.</p>
               <Link
@@ -817,6 +893,7 @@ export default function DashboardPage() {
           )}
         </section>
 
+        {user && lessonLibraryLoaded && filterCounts.all + filterCounts.archive > 0 ? <SuggestedLessonPacks key={user.id} userId={user.id} empty={false} onSaved={async (lesson) => { setPackSavedLesson(lesson); await refreshLessons(); }} onTeach={enterClassroom} /> : null}
         <section id="saved-worksheets">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -838,7 +915,12 @@ export default function DashboardPage() {
             </div>
           ) : null}
 
-          {worksheetFilterCounts.all + worksheetFilterCounts.archive === 0 ? (
+          {worksheetLoadState === "loading" && worksheetLibraryLoaded ? <p role="status" className="mb-4 text-sm text-[var(--color-text-muted)]">Updating saved worksheets…</p> : null}
+          {worksheetLoadState === "loading" && !worksheetLibraryLoaded ? (
+            <p role="status" className="text-sm text-[var(--color-text-muted)]">Loading saved worksheets…</p>
+          ) : worksheetLoadState === "error" ? (
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700">Could not load your saved worksheets. <button type="button" className="font-semibold underline" onClick={() => void refreshWorksheets().catch(() => {})}>Try again</button></div>
+          ) : worksheetFilterCounts.all + worksheetFilterCounts.archive === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#d7ddd1] py-14 text-center text-sm text-[var(--color-text-muted)]">
               No saved worksheets yet. Create one from the Worksheets page.
             </div>

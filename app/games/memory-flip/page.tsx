@@ -203,6 +203,7 @@ export default function MemoryFlipPage() {
   const [locked, setLocked] = useState(false);
   const [matchedPair, setMatchedPair] = useState<{ a: number; b: number } | null>(null);
   const [winnerModalOpen, setWinnerModalOpen] = useState(false);
+  const [scoreAwarding, setScoreAwarding] = useState(false);
 
   // Generator / overlays
   const [showGenerator, setShowGenerator] = useState(false);
@@ -261,6 +262,7 @@ export default function MemoryFlipPage() {
     setLocked(false);
     setMatchedPair(null);
     setWinnerModalOpen(false);
+    setScoreAwarding(false);
     completionShownRef.current = false;
     setShowGenerator(false);
     setGeneratorValue(null);
@@ -276,10 +278,10 @@ export default function MemoryFlipPage() {
 
   const allCardsMatched = cards.length > 0 && cards.every((card) => card.matched);
   useEffect(() => {
-    if (!allCardsMatched || matchedPair || showGenerator || showBomb || completionShownRef.current) return;
+    if (!allCardsMatched || matchedPair || showGenerator || showBomb || scoreAwarding || completionShownRef.current) return;
     completionShownRef.current = true;
     setWinnerModalOpen(true);
-  }, [allCardsMatched, matchedPair, showBomb, showGenerator]);
+  }, [allCardsMatched, matchedPair, showBomb, showGenerator, scoreAwarding]);
 
   // Flip / match
   function flipCard(index: number) {
@@ -350,6 +352,7 @@ export default function MemoryFlipPage() {
   }
 
   async function onGreenO() {
+    setScoreAwarding(true);
     // Close the matched-pair modal first so the enlarged cards disappear and the grid shows
     setMatchedPair(null);
 
@@ -373,7 +376,10 @@ export default function MemoryFlipPage() {
           step++;
           const val = Math.round(prev - ((prev - target) * (step / steps)));
           setTeams((prevArr) => prevArr.map((t, i) => (i === idx ? { ...t, score: val } : t)));
-          if (step >= steps) clearInterval(timer);
+          if (step >= steps) {
+            clearInterval(timer);
+            setScoreAwarding(false);
+          }
         }, 60);
       } else {
         setShowGenerator(true);
@@ -432,7 +438,10 @@ export default function MemoryFlipPage() {
           step++;
           const val = Math.round(prev + ((target - prev) * (step / stepsAnim)));
           setTeams((prevArr) => prevArr.map((t, i) => (i === idx ? { ...t, score: val } : t)));
-          if (step >= stepsAnim) clearInterval(timer);
+          if (step >= stepsAnim) {
+            clearInterval(timer);
+            setScoreAwarding(false);
+          }
         }, 60);
 
         generatorAdvanceTimeoutRef.current = window.setTimeout(() => {

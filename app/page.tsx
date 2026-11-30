@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Play } from "lucide-react";
 
 import LandingCarousel from "@/components/landing/LandingCarousel";
+import ActivationChecklistSlot from "@/components/dashboard/ActivationChecklistSlot";
 import LandingHomepageSections from "@/components/landing/LandingHomepageSections";
 import { LANDING_HERO_DESCRIPTION, LANDING_HERO_TITLE } from "@/lib/landing/content";
 
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#f7f6f2] text-[#2f3a2f]">
+      <ActivationChecklistSlot />
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-12 md:py-24">
         <div>
           <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-[#6d8160]">

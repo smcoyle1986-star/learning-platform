@@ -16,7 +16,7 @@ import type { CommunityLibraryKind } from "@/lib/community/types";
 import { useCommunitySets } from "@/lib/community/useCommunitySets";
 import { useCommunityWorksheets } from "@/lib/community/useCommunityWorksheets";
 import type { LessonCard } from "@/lib/lessons/types";
-import { writeLessonTray } from "@/lib/lessons/tray";
+import { writeLessonTray, writeLastSavedTray, setEditingLessonSetId, setLessonSourceTopic } from "@/lib/lessons/tray";
 import { PAGE_CONTENT } from "@/lib/seo/page-content";
 import { supabase } from "@/lib/supabase/client";
 import SignedInFeatureGate from "@/components/auth/SignedInFeatureGate";
@@ -50,6 +50,9 @@ export default function CommunityPage() {
         return;
       }
       writeLessonTray(cards);
+      writeLastSavedTray([]);
+      setEditingLessonSetId(null);
+      setLessonSourceTopic(null);
       setSelectedSetId(setItem.id);
       lessons.setToast({ message: `“${setItem.name}” is ready to use from the lesson tray.` });
     } catch (error) {

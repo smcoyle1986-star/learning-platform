@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, Gamepad2, HelpCircle, Play, Sparkles, X } from "lucide-react";
 import { GameHowToModal } from "@/components/games/GameHowToModal";
 import PageHeader from "@/components/navigation/PageHeader";
+import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import { GAME_NAMES, getGameTopic, findTopicForCards, topicsUrl, gameUrl } from "@/lib/games/topics";
 import { GameFlowDialog } from "@/components/games/GameFlowDialog";
 import { useTopicLaunch } from "@/components/games/useTopicLaunch";
@@ -279,6 +280,7 @@ export default function GamesLandingPage() {
 
       {/* Header */}
       <PageHeader
+        afterHeader={user && <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6"><ActivationChecklist key={user.id} userId={user.id} /></div>}
         title="Free ESL Classroom Games for Teachers"
         description="Teacher-led games to play together with your class. Put Classendo on your classroom screen, choose a game and ready-made topic, and play together. No student accounts. No signup required."
         primaryItems={user ? [{ label: "Classroom", href: "/flashcards/classroom", tone: "classroom" }] : []}

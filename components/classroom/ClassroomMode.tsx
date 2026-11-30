@@ -16,9 +16,15 @@ import { useAuth } from "@/components/AuthProvider";
 import { resolveLessonImageUrl } from "@/lib/lessons/image";
 import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
 import { getResponsiveImageUrl } from "@/lib/images/storage";
-import { readLessonTray, writeLessonTray } from "@/lib/lessons/tray";
+import { getEditingLessonSetId, getFlashcardEditIntent, getLessonSourceTopic, lessonCardsEqual, readLastSavedTray, readLessonTray } from "@/lib/lessons/tray";
+import { recordActivationUse } from "@/lib/activation/client";
 import { DemoNextStep, DemoTutorial } from "@/components/demo/DemoTutorial";
 import { ANIMALS_DEMO_CARDS, isAnimalsDemoSearch } from "@/lib/demo/animals";
+import ContextualLessonExitPrompt from "@/components/flashcards/ContextualLessonExitPrompt";
+import type { LessonCard } from "@/lib/lessons/types";
+import { markExitPromptDismissed, storePendingExitLesson, wasExitPromptDismissed } from "@/lib/lessons/exit-pending";
+import { useRouter } from "next/navigation";
+import { findTopicForCards, getGameTopic } from "@/lib/games/topics";
 
 
 type Card = {
@@ -35,6 +41,7 @@ const studentDisplayStyle = {
 
 export default function ClassroomMode({ demo = false, tutorialStart = true }: { demo?: boolean; tutorialStart?: boolean }) {
   const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [isDemo, setIsDemo] = useState(() =>
     demo || (typeof window !== "undefined" && isAnimalsDemoSearch(window.location.search))
   );
@@ -53,7 +60,11 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchCurrentX, setTouchCurrentX] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [guideCompleted, setGuideCompleted] = useState(false);
+  const [classroomExitPromptOpen, setClassroomExitPromptOpen] = useState(false);
+  const classroomExitPendingRef = useRef(false);
 
+  const guideCompletionRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
   const mobileHeaderRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -72,6 +83,18 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
   const [demoGamePromptDismissed, setDemoGamePromptDismissed] = useState(false);
   const demoSeenCardIds = useRef(new Set<string>(demo ? [ANIMALS_DEMO_CARDS[0].id] : []));
   const demoInitializedRef = useRef(demo);
+
+  useEffect(() => {
+    if (!guideCompleted || !guideCompletionRef.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gold = "0 0 0 4px rgba(202, 151, 28, 0.98), 0 0 16px 4px rgba(218, 166, 37, 0.65)";
+    const faint = "0 0 0 3px rgba(202, 151, 28, 0.35), 0 0 5px 1px rgba(218, 166, 37, 0.2)";
+    const animation = guideCompletionRef.current.animate(
+      reduced ? [{ boxShadow: gold }, { boxShadow: gold }] : [{ boxShadow: gold }, { boxShadow: faint }, { boxShadow: gold }],
+      { duration: reduced ? 3000 : 1000, iterations: reduced ? 1 : 3 },
+    );
+    return () => animation.cancel();
+  }, [guideCompleted]);
 
   const formatWord = (word: string) => word.replace(/_/g, " ");
 
@@ -97,7 +120,7 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
       window.location.href = "/demo/animals";
       return;
     }
-    writeLessonTray(cards, user ? "account" : "guest");
+    // Classroom shuffle is presentation state; the source lesson remains unchanged.
 
     // ✅ Check where we came from
     const params = new URLSearchParams(window.location.search);
@@ -112,6 +135,47 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
       window.location.href = "/flashcards";
     }
   };
+  const requestClassroomExit = () => {
+    if (isDemo) { handleExit(); return; }
+    if (classroomExitPendingRef.current) return;
+    const sourceCards = readLessonTray(user ? "account" : "guest") as LessonCard[];
+    const hasChanges = sourceCards.length > 0 && (!user || !lessonCardsEqual(sourceCards, readLastSavedTray()));
+    if (hasChanges && (!user || !wasExitPromptDismissed(sourceCards, user.id))) {
+      classroomExitPendingRef.current = true;
+      setClassroomExitPromptOpen(true);
+      return;
+    }
+    handleExit();
+  };
+  const declineClassroomExitPrompt = () => {
+    if (user) markExitPromptDismissed(classroomExitCards, user.id);
+    setClassroomExitPromptOpen(false);
+    classroomExitPendingRef.current = false;
+    handleExit();
+  };
+  const saveClassroomExitLesson = () => {
+    setClassroomExitPromptOpen(false);
+    storePendingExitLesson(classroomExitCards);
+    const id = getEditingLessonSetId();
+    const editing = Boolean(id && getFlashcardEditIntent() === id);
+    const name = classroomExitTopic ? `&save_exit_name=${encodeURIComponent(`${classroomExitTopic.title} lesson`)}` : "";
+    router.push("/flashcards?save_exit=1" + name + (editing ? "&edit_lesson=1" : ""));
+  };
+  const classroomExitCards = readLessonTray(user ? "account" : "guest") as LessonCard[];
+  const classroomExitTopic = findTopicForCards(classroomExitCards) ?? getGameTopic(getLessonSourceTopic());
+
+  useEffect(() => {
+    if (authLoading || !trayReady || isDemo) return;
+    try {
+      const key = "classendo-guide-classroom-complete";
+      const raw = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      if (!raw || !user || cards.length === 0 || new URLSearchParams(window.location.search).get("from") !== "flashcards") return;
+      const pending = JSON.parse(raw) as { userId?: string; at?: number };
+      if (pending.userId !== user.id || typeof pending.at !== "number" || Date.now() - pending.at > 60_000 || pending.at > Date.now()) return;
+      window.setTimeout(() => setGuideCompleted(true), 0);
+    } catch { /* Ignore unavailable or invalid session storage. */ }
+  }, [authLoading, trayReady, isDemo, user, cards.length]);
 
   useEffect(() => {
     setIsDemo(demo || isAnimalsDemoSearch(window.location.search));
@@ -203,6 +267,7 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
   }, [cards.length]);
 
   const nextCard = () => {
+    if (user && !isDemo && cards.length > 1) void recordActivationUse("classroom").catch(() => {});
     setFade(false);
     setTimeout(() => {
       setDirection("next");
@@ -354,7 +419,7 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
         </p>
 
         <button
-          onClick={handleExit}
+          onClick={requestClassroomExit}
           className="btn btn-primary px-6 py-3 text-base font-semibold hover:scale-[1.03]"
         >
           Go Back
@@ -396,6 +461,11 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
 
   return (
     <div data-demo-immersive={isDemo || undefined} className={`${isDemo ? "min-h-[100dvh] overflow-hidden" : "min-h-screen"} bg-[var(--color-bg-main)] flex flex-col justify-between`}>
+      {guideCompleted && <div ref={guideCompletionRef} role="status" className="fixed left-1/2 top-1/2 z-[80] w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#cbdcc3] bg-[#fffef9] p-6 text-center text-sm text-[#31472e] shadow-xl">
+        <p className="font-semibold">Quick Start complete!</p>
+        <p className="mt-1">Your lesson is ready to teach in Classroom Mode.</p>
+        <button type="button" className="mt-2 underline" onClick={() => setGuideCompleted(false)}>Close</button>
+      </div>}
       <div
         ref={mobileHeaderRef}
         className="sticky top-0 z-50 border-b border-black/5 bg-[var(--color-bg-main)]/95 px-4 py-3 backdrop-blur md:hidden"
@@ -487,7 +557,7 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
               <button onClick={toggleFullscreen} className="btn btn-secondary px-3 py-2.5 text-sm">
                 <Maximize size={17} /> Full screen
               </button>
-              <button onClick={handleExit} className="btn btn-secondary px-3 py-2.5 text-sm">
+              <button onClick={requestClassroomExit} className="btn btn-secondary px-3 py-2.5 text-sm">
                 {isDemo ? <Home size={17} /> : <X size={17} />} {isDemo ? "Back to home" : "Exit"}
               </button>
             </div>
@@ -610,7 +680,7 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
           </button>
 
           <button
-            onClick={handleExit}
+            onClick={requestClassroomExit}
             className="btn btn-secondary px-4 py-2 flex items-center gap-2"
           >
             {isDemo ? <Home size={18} /> : <X size={18} />}
@@ -747,6 +817,17 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
       {isDemo && demoNextStepVisible ? (
         <DemoNextStep href="/demo/animals/connect-four">Next: Play Connect Four →</DemoNextStep>
       ) : null}
+      <ContextualLessonExitPrompt
+        open={classroomExitPromptOpen}
+        cards={classroomExitCards}
+        registered={Boolean(user)}
+        onClose={declineClassroomExitPrompt}
+        onSave={saveClassroomExitLesson}
+        onPrepareSignup={() => storePendingExitLesson(classroomExitCards)}
+        title="Take this lesson with you"
+        description={classroomExitTopic ? `Save this ${classroomExitTopic.title} lesson to use again in your next class.` : "Save these flashcards to use again in your next class."}
+        saveName={classroomExitTopic ? `${classroomExitTopic.title} lesson` : undefined}
+      />
     </div>
   );
 }

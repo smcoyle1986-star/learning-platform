@@ -26,25 +26,45 @@ type RawCard = {
 
 const CARD_QUERY_PAGE_SIZE = 1000;
 
+/** Keep encoded PostgREST filters well below common proxy URL limits. */
+export function chunkImagePaths(paths: string[], maxEncodedLength = 1800) {
+  const chunks: string[][] = [];
+  let batch: string[] = [];
+  let size = 0;
+  for (const path of paths) {
+    const length = encodeURIComponent(path).length + 6;
+    if (length > maxEncodedLength) throw new Error("An image path is too long to check safely.");
+    if (size + length > maxEncodedLength) { chunks.push(batch); batch = []; size = 0; }
+    batch.push(path); size += length;
+  }
+  if (batch.length) chunks.push(batch);
+  return chunks;
+}
+
+
 async function loadAllOwnedCards(
   supabase: SupabaseClient,
   lessonIds: string[],
 ) {
   const cards: RawCard[] = [];
 
-  for (let from = 0; ; from += CARD_QUERY_PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from("cards")
-      .select("id,lesson_set_id,front,back,creator_image_id,content_type,position,basic_back_override")
-      .in("lesson_set_id", lessonIds)
-      .order("lesson_set_id", { ascending: true })
-      .order("position", { ascending: true })
-      .range(from, from + CARD_QUERY_PAGE_SIZE - 1);
-    if (error) throw error;
-
-    const page = (data ?? []) as RawCard[];
-    cards.push(...page);
-    if (page.length < CARD_QUERY_PAGE_SIZE) break;
+  // Bound URL size even when a teacher has hundreds or thousands of lessons.
+  for (let start = 0; start < lessonIds.length; start += 50) {
+    const ids = lessonIds.slice(start, start + 50);
+    for (let from = 0; ; from += CARD_QUERY_PAGE_SIZE) {
+      const { data, error } = await supabase
+        .from("cards")
+        .select("id,lesson_set_id,front,back,creator_image_id,content_type,position,basic_back_override")
+        .in("lesson_set_id", ids)
+        .order("lesson_set_id", { ascending: true })
+        .order("position", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, from + CARD_QUERY_PAGE_SIZE - 1);
+      if (error) throw error;
+      const page = (data ?? []) as RawCard[];
+      cards.push(...page);
+      if (page.length < CARD_QUERY_PAGE_SIZE) break;
+    }
   }
 
   return cards;
@@ -77,22 +97,32 @@ function publicImageUrl(supabase: SupabaseClient, imagePath: string) {
 }
 
 async function loadOwnedSetsAndImages(supabase: SupabaseClient, userId: string, requestedLessonIds?: string[]) {
-  let setsQuery = supabase
-    .from("lesson_sets")
-    .select("id,name,created_at,last_used,is_public,use_count,basic_active,basic_locked_at,is_favorite,archived_at")
-    .eq("user_id", userId);
-  if (requestedLessonIds) setsQuery = setsQuery.in("id", requestedLessonIds);
-  const { data: sets, error: setsError } = await setsQuery.order("last_used", { ascending: false });
-  if (setsError) throw setsError;
+  const sets: Array<Record<string, unknown>> = [];
+  for (let from = 0; ; from += CARD_QUERY_PAGE_SIZE) {
+    let setsQuery = supabase
+      .from("lesson_sets")
+      .select("id,name,created_at,last_used,is_public,use_count,basic_active,basic_locked_at,is_favorite,archived_at")
+      .eq("user_id", userId);
+    if (requestedLessonIds) setsQuery = setsQuery.in("id", requestedLessonIds);
+    const { data, error } = await setsQuery.order("last_used", { ascending: false }).order("id", { ascending: true }).range(from, from + CARD_QUERY_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as Array<Record<string, unknown>>;
+    sets.push(...page);
+    if (page.length < CARD_QUERY_PAGE_SIZE) break;
+  }
 
   const lessonIds = (sets ?? []).map((row) => String(row.id));
   if (!lessonIds.length) return { sets: [], cards: [] as RawCard[], images: [] as VocabImageRow[] };
   const cards = await loadAllOwnedCards(supabase, lessonIds);
   let images: VocabImageRow[] = [];
   if (!requestedLessonIds) {
-    const result = await supabase.from("vocab_images").select("noun_id,lemma,category,image_path,is_default,is_premium");
-    if (result.error) throw result.error;
-    images = (result.data ?? []) as VocabImageRow[];
+    for (let from = 0; ; from += CARD_QUERY_PAGE_SIZE) {
+      const result = await supabase.from("vocab_images").select("noun_id,lemma,category,image_path,is_default,is_premium").order("id", { ascending: true }).range(from, from + CARD_QUERY_PAGE_SIZE - 1);
+      if (result.error) throw result.error;
+      const page = (result.data ?? []) as VocabImageRow[];
+      images.push(...page);
+      if (page.length < CARD_QUERY_PAGE_SIZE) break;
+    }
   } else {
     // A dashboard page only needs image variants referenced by its visible sets.
     const paths = Array.from(new Set(cards.flatMap((card) => {
@@ -103,15 +133,21 @@ async function loadOwnedSetsAndImages(supabase: SupabaseClient, userId: string, 
       return [raw.replace(/^\/+/, ""), decodeURIComponent(pathname).replace(/^\/+/, "")];
     })));
     if (paths.length) {
-      const referenced = await supabase.from("vocab_images").select("noun_id,lemma,category,image_path,is_default,is_premium").in("image_path", paths);
-      if (referenced.error) throw referenced.error;
-      images = (referenced.data ?? []) as VocabImageRow[];
+      for (const batch of chunkImagePaths(paths)) {
+        const referenced = await supabase.from("vocab_images").select("noun_id,lemma,category,image_path,is_default,is_premium").in("image_path", batch);
+        if (referenced.error) throw referenced.error;
+        images.push(...((referenced.data ?? []) as VocabImageRow[]));
+      }
       const nounIds = Array.from(new Set(images.map((image) => image.noun_id).filter((id): id is string => Boolean(id))));
       if (nounIds.length) {
-        const variants = await supabase.from("vocab_images").select("noun_id,lemma,category,image_path,is_default,is_premium").in("noun_id", nounIds);
-        if (variants.error) throw variants.error;
         const seen = new Set(images.map((image) => image.image_path));
-        images.push(...((variants.data ?? []) as VocabImageRow[]).filter((image) => image.image_path && !seen.has(image.image_path)));
+        for (let start = 0; start < nounIds.length; start += 50) {
+          const variants = await supabase.from("vocab_images").select("noun_id,lemma,category,image_path,is_default,is_premium").in("noun_id", nounIds.slice(start, start + 50));
+          if (variants.error) throw variants.error;
+          for (const image of (variants.data ?? []) as VocabImageRow[]) {
+            if (image.image_path && !seen.has(image.image_path)) { images.push(image); seen.add(image.image_path); }
+          }
+        }
       }
       if (images.some((image) => image.is_premium && !image.noun_id)) {
         const fallback = await supabase.from("vocab_images").select("noun_id,lemma,category,image_path,is_default,is_premium");

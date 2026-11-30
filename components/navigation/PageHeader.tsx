@@ -18,6 +18,7 @@ type PageHeaderProps = {
   primaryItems?: PageHeaderItem[];
   secondaryItems?: PageHeaderItem[];
   rightSlot?: ReactNode;
+  afterHeader?: ReactNode;
   sticky?: boolean;
   className?: string;
   showMoreLessonTools?: boolean;
@@ -69,6 +70,7 @@ export default function PageHeader({
   primaryItems = [],
   secondaryItems: _secondaryItems = [],
   rightSlot,
+  afterHeader,
   sticky = true,
   className = "",
   showMoreLessonTools = true,
@@ -142,6 +144,7 @@ export default function PageHeader({
         {primaryItems.length > 0 && showMoreLessonTools && isLessonToolsOpen ? <LessonToolsPanel /> : null}
         </div>
       </header>
+      {afterHeader}
       {description ? (
         <section className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-6 md:pt-5" aria-label={title ? `About ${title}` : "About this page"}>
           <p className="max-w-3xl text-sm leading-6 text-[var(--color-text-muted)] md:text-base">

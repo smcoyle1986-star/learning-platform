@@ -9,9 +9,12 @@ import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageIma
 
 type LessonTrayBarProps = {
   editingLessonSetId: string | null;
+  editMode: boolean;
+  onStopEditing: () => void;
   lessonName: string;
   lessonTray: TrayItem[];
   showSavedIndicator: boolean;
+  hasUnsavedChanges: boolean;
   isGuest?: boolean;
   guestLimit?: number;
   formatWord: (word: string) => string;
@@ -36,9 +39,12 @@ type LessonTrayBarProps = {
 
 export default function LessonTrayBar({
   editingLessonSetId,
+  editMode,
+  onStopEditing,
   lessonName,
   lessonTray,
   showSavedIndicator,
+  hasUnsavedChanges,
   isGuest = false,
   guestLimit = 6,
   formatWord,
@@ -61,12 +67,12 @@ export default function LessonTrayBar({
   onClearTray,
 }: LessonTrayBarProps) {
   return (
-    <section data-testid="lesson-tray" className="sticky top-0 z-40 bg-[var(--color-bg-main)] border-b border-black/5">
+    <section data-quick-start="tray" data-testid="lesson-tray" className="sticky top-0 z-40 bg-[var(--color-bg-main)] border-b border-black/5">
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 md:px-6">
-        {editingLessonSetId && (
+        {editMode && editingLessonSetId && (
           <div className="text-[11px] leading-tight text-[var(--color-text-muted)]">
             <span className="font-medium mr-2">Editing:</span>
-            <span className="font-semibold">{lessonName || "Untitled Lesson"}</span>
+            <span className="font-semibold">{lessonName || "Untitled Lesson"}</span> <button type="button" onClick={onStopEditing} className="ml-2 underline">Stop editing</button>
           </div>
         )}
         {isGuest ? (
@@ -130,6 +136,7 @@ export default function LessonTrayBar({
           {lessonTray.length > 0 && (
             <>
               <button
+                data-quick-start="classroom"
                 onClick={onGoClassroom}
                 className="btn btn-primary w-full px-4 py-2.5 text-sm shadow-[0_8px_18px_rgba(126,167,106,0.2)] sm:w-auto"
                 title="Present these cards full-screen in Interactive Classroom"
@@ -137,7 +144,7 @@ export default function LessonTrayBar({
                 <Presentation size={17} />
                 Present {lessonTray.length} card{lessonTray.length === 1 ? "" : "s"} in Classroom
               </button>
-              <button onClick={isGuest ? onGuestSave : onOpenSaveModal} className="btn btn-primary px-3 py-2 text-sm sm:py-1 sm:text-xs">
+              <button data-quick-start="save" onClick={isGuest ? onGuestSave : onOpenSaveModal} className="btn btn-primary px-3 py-2 text-sm sm:py-1 sm:text-xs">
                 {isGuest ? "Sign up to save" : "Save to My Lessons"}
               </button>
 
@@ -189,6 +196,7 @@ export default function LessonTrayBar({
             </>
           )}
 
+          {!isGuest && lessonTray.length > 0 && !showSavedIndicator ? <span className="text-xs text-[var(--color-text-muted)]" role="status">{!editingLessonSetId ? "Not saved yet" : hasUnsavedChanges ? "Unsaved changes" : "Saved"}</span> : null}
           {showSavedIndicator && (
             <span className="text-xs text-[var(--color-accent)] font-medium animate-pulse">
               Saved!

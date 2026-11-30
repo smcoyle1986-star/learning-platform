@@ -1,0 +1,24 @@
+--- production-schema-export
++++ proposed-staging
+@@ -1,4 +1,4 @@
+-CREATE FUNCTION public.complete_classendo_google_signup(p_user_id uuid, p_username text, p_country_region text, p_user_type text, p_legal_version text, p_signup_attribution jsonb DEFAULT NULL::jsonb) RETURNS TABLE(completed boolean, trial_started boolean, signup_conversion_id uuid)
++CREATE OR REPLACE FUNCTION public.complete_classendo_google_signup(p_user_id uuid, p_username text, p_country_region text, p_user_type text, p_legal_version text, p_signup_attribution jsonb DEFAULT NULL::jsonb) RETURNS TABLE(completed boolean, trial_started boolean, signup_conversion_id uuid)
+     LANGUAGE plpgsql SECURITY DEFINER
+     SET search_path TO ''
+     AS $_$
+@@ -121,11 +121,11 @@
+   end if;
+ 
+   if conversion_eligible then
+-    update public.classendo_email_verifications set
+-      signup_conversion_id = coalesce(signup_conversion_id, intent.conversion_id),
++    update public.classendo_email_verifications as verification set
++      signup_conversion_id = coalesce(verification.signup_conversion_id, intent.conversion_id),
+       signup_conversion_claimed_at = now(), updated_at = now()
+-      where user_id = p_user_id and signup_conversion_claimed_at is null
+-      returning signup_conversion_id into conversion_receipt;
++      where verification.user_id = p_user_id and verification.signup_conversion_claimed_at is null
++      returning verification.signup_conversion_id into conversion_receipt;
+   end if;
+   update public.classendo_google_signup_intents set completed_at = now() where user_id = p_user_id;
+   return query select true, trial_granted, conversion_receipt;

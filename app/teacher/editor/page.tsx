@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
 import PageHeader from "@/components/navigation/PageHeader";
 import { PAGE_CONTENT } from "@/lib/seo/page-content";
 import LessonTrayScroller from "@/components/shared/LessonTrayScroller";
@@ -18,6 +19,8 @@ import {
 } from "@/lib/lessons/repository";
 import {
   clearLessonTray,
+  getEditingLessonSetId,
+  lessonCardsEqual,
   normalizeLessonCard,
   readLastSavedTray,
   readLessonTray,
@@ -38,25 +41,13 @@ import { LessonCard } from "@/lib/lessons/types";
  * No other UI or flows were changed beyond adding the toggle and wiring it to saves/updates.
  */
 
-function areCardsEqual(left: LessonCard[], right: LessonCard[]) {
-  if (left.length !== right.length) return false;
-
-  return left.every((card, index) => {
-    const other = right[index];
-    if (!other) return false;
-
-    return (
-      String(card.id) === String(other.id) &&
-      String(card.word ?? "") === String(other.word ?? "") &&
-      String(card.image ?? card.back ?? "") === String(other.image ?? other.back ?? "") &&
-      String(card.type ?? "") === String(other.type ?? "")
-    );
-  });
-}
+const areCardsEqual = lessonCardsEqual;
 
 export default function TeacherLessonTrayEditor() {
+  const { user, loading: authLoading } = useAuth();
   const [trayCards, setTrayCards] = useState<LessonCard[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadedTrayOwner, setLoadedTrayOwner] = useState<string | null>(null);
 
   // Save modal & name state (mirrors Flashcards)
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -96,6 +87,8 @@ export default function TeacherLessonTrayEditor() {
   }, [editingLessonSetId]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) { setTrayCards([]); setLastSavedTray([]); setEditingLessonSetId(null); setLoadedTrayOwner(null); setLoading(false); return; }
     let active = true;
 
     const initializeEditor = async () => {
@@ -105,30 +98,38 @@ export default function TeacherLessonTrayEditor() {
           params.get("lesson_set_id") ||
           params.get("lessonSetId") ||
           params.get("id") ||
-          null;
+          getEditingLessonSetId();
         if (active) setEditingLessonSetId(idFromQuery);
 
         let nextTray = readLessonTray();
-        if (idFromQuery && nextTray.length === 0) {
+        if (idFromQuery && (getEditingLessonSetId() !== idFromQuery || nextTray.length === 0)) {
+          const { data: owned, error } = await supabase.from("lesson_sets").select("id").eq("id", idFromQuery).eq("user_id", user.id).maybeSingle();
+          if (error || !owned) throw new Error("Lesson not found or does not belong to this account.");
           const savedLesson = await loadLessonById(supabase, idFromQuery);
-          nextTray = savedLesson?.cards ?? [];
+          if (!savedLesson) throw new Error("Could not load the saved lesson.");
+          if (!active) return;
+          nextTray = savedLesson.cards;
+          writeLastSavedTray(nextTray);
+          persistEditingLessonSetId(idFromQuery);
         }
         if (!active) return;
 
-        // The tray as it enters the Editor is the reset/unsaved-change baseline.
-        // This is important for both Dashboard edits and unsaved Flashcards trays.
-        const baseline = nextTray;
+        // Only a confirmed saved snapshot is a saved-state baseline.
+        const baseline = idFromQuery ? readLastSavedTray() : [];
         setTrayCards(nextTray);
         setLastSavedTray(baseline);
+        setLoadedTrayOwner(user.id);
         if (nextTray.length > 0) {
           writeLessonTray(nextTray);
-          writeLastSavedTray(nextTray);
         }
       } catch (err) {
         console.error("Failed to load lesson tray:", err);
         if (active) {
-          setTrayCards([]);
-          setLastSavedTray([]);
+          setTrayCards(readLessonTray());
+          setLastSavedTray(readLastSavedTray());
+          setEditingLessonSetId(getEditingLessonSetId());
+          setLoadedTrayOwner(user.id);
+          setNameError("Could not open that saved lesson. Your current tray was preserved.");
         }
       } finally {
         if (active) setLoading(false);
@@ -139,13 +140,14 @@ export default function TeacherLessonTrayEditor() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authLoading, user]);
 
   useEffect(() => {
     const syncTrayFromStorage = () => {
       try {
         const nextTray = readLessonTray();
         const nextSavedTray = readLastSavedTray();
+        setEditingLessonSetId(getEditingLessonSetId());
         setTrayCards((current) => (areCardsEqual(current, nextTray) ? current : nextTray));
         setLastSavedTray((current) =>
           areCardsEqual(current, nextSavedTray) ? current : nextSavedTray
@@ -166,14 +168,14 @@ export default function TeacherLessonTrayEditor() {
 
   // persist lesson tray to localStorage so other pages can pick it up
   useEffect(() => {
-    if (loading) return;
+    if (loading || !user || loadedTrayOwner !== user.id) return;
     writeLessonTray(trayCards);
-  }, [loading, trayCards]);
+  }, [loading, trayCards, user, loadedTrayOwner]);
 
   // track unsaved changes similar to Flashcards (visual only; no blocking)
   useEffect(() => {
-    setHasUnsavedChanges(!areCardsEqual(trayCards, lastSavedTray));
-  }, [trayCards, lastSavedTray]);
+    setHasUnsavedChanges(!editingLessonSetId || !areCardsEqual(trayCards, lastSavedTray));
+  }, [trayCards, lastSavedTray, editingLessonSetId]);
 
   // navigation without guard (no popup)
   function navigateDirect(href: string) {
@@ -201,7 +203,7 @@ export default function TeacherLessonTrayEditor() {
      Save logic (copied/adapted from Flashcards)
      ------------------------------- */
 
-  async function handleSaveLesson() {
+  async function handleSaveLesson(saveAsCopy = false) {
     if (isSaving) return;
     setNameError("");
     if (!lessonName.trim()) {
@@ -221,9 +223,10 @@ export default function TeacherLessonTrayEditor() {
       }
 
       const trimmedName = lessonName.trim();
-      if (!editingLessonSetId) {
+      if (!editingLessonSetId || saveAsCopy) {
         const existingId = await findExistingLessonIdByName(supabase, user.id, trimmedName);
         if (existingId) {
+          if (saveAsCopy && existingId === editingLessonSetId) { setNameError("Choose a different name for your copy."); return; }
           setExistingLessonId(existingId);
           setShowReplaceConfirm(true);
           return;
@@ -231,7 +234,7 @@ export default function TeacherLessonTrayEditor() {
       }
 
       const savedLesson = await saveLessonFromClient(supabase, {
-        lessonId: editingLessonSetId,
+        lessonId: saveAsCopy ? null : editingLessonSetId,
         userId: user.id,
         name: trimmedName,
         isPublic,
@@ -467,7 +470,7 @@ export default function TeacherLessonTrayEditor() {
             )}
 
             {showSavedIndicator && <span className="text-sm text-green-600 font-medium animate-pulse">Saved!</span>}
-            <div className="ml-auto text-sm text-gray-500">{hasUnsavedChanges ? "Unsaved changes" : "All changes saved"}</div>
+            <div className="ml-auto text-sm text-gray-500">{!editingLessonSetId ? "Not saved yet" : hasUnsavedChanges ? "Unsaved changes" : "All changes saved"}</div>
           </div>
         </div>
       </section>
@@ -518,6 +521,7 @@ export default function TeacherLessonTrayEditor() {
         showSaveModal={showSaveModal}
         lessonName={lessonName}
         lessonCardCount={trayCards.length}
+        lessonCards={trayCards}
         isPublic={isPublic}
         isSaving={isSaving}
         nameError={nameError}
@@ -527,7 +531,8 @@ export default function TeacherLessonTrayEditor() {
           setNameError("");
           setShowSaveModal(false);
         }}
-        onSaveLesson={handleSaveLesson}
+        onSaveLesson={() => void handleSaveLesson()}
+        onSaveCopy={editingLessonSetId ? () => void handleSaveLesson(true) : undefined}
         showReplaceConfirm={showReplaceConfirm}
         onCancelReplace={() => setShowReplaceConfirm(false)}
         onReplaceLesson={replaceLesson}
