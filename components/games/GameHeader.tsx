@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import BrandButton from "@/components/BrandButton";
-import { Maximize2, Minimize2, Settings2, LogOut, Home, Menu, X, RotateCw } from "lucide-react";
+import { Maximize2, Minimize2, Settings2, LogOut, Home, Menu, X, RotateCw, LoaderCircle } from "lucide-react";
 
 import { usePathname, useRouter } from "next/navigation";
 import { useGameFlow } from "./GameFlowContext";
@@ -17,7 +17,7 @@ import GoogleOAuthButton from "@/components/auth/GoogleOAuthButton";
 import LessonCardPreview from "@/components/flashcards/LessonCardPreview";
 import { readGameTrayRaw } from "@/lib/games/session";
 import { lessonCardsEqual, readLastSavedTray, getEditingLessonSetId, getFlashcardEditIntent, getLessonSourceTopic } from "@/lib/lessons/tray";
-import { loadLessonsWithAccessFromServer } from "@/lib/lessons/repository";
+import { checkLessonOwnershipFromServer } from "@/lib/lessons/repository";
 import { markExitPromptDismissed, storePendingExitLesson, wasExitPromptDismissed } from "@/lib/lessons/exit-pending";
 import type { LessonCard } from "@/lib/lessons/types";
 
@@ -74,6 +74,7 @@ export default function GameHeader({
   const [registeredExitCards, setRegisteredExitCards] = useState<LessonCard[] | null>(null);
   const [registeredExitTopic, setRegisteredExitTopic] = useState<GameTopic | null>(null);
   const [guestExitTopic, setGuestExitTopic] = useState<GameTopic | null>(null);
+  const [exitCheckPending, setExitCheckPending] = useState(false);
   const exitInvitationOpen = useRef(false);
   const exitInvitationNavigating = useRef(false);
   const exitActionPending = useRef(false);
@@ -184,10 +185,10 @@ export default function GameHeader({
         let alreadyOwned = false;
         if (topic) {
           try {
-            const owned = await loadLessonsWithAccessFromServer();
-            const isCanonicalSelection = findTopicForCards(cards)?.id === topic.id;
-            alreadyOwned = owned.some((lesson) => lessonCardsEqual(lesson.cards, cards) || (isCanonicalSelection && findTopicForCards(lesson.cards)?.id === topic.id));
+            setExitCheckPending(true);
+            alreadyOwned = await checkLessonOwnershipFromServer(cards, topic.id);
           } catch { /* If lesson identity lookup fails, preserve the save offer. */ }
+          finally { setExitCheckPending(false); }
         }
         if (!alreadyOwned && !wasExitPromptDismissed(cards, user.id)) {
           setRegisteredExitCards(cards);
@@ -295,6 +296,10 @@ export default function GameHeader({
   if (hidden) return null;
 
   return <>
+    {exitCheckPending && <div role="status" aria-live="polite" className="fixed inset-x-0 top-20 z-[120] mx-auto flex w-fit items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-[#2f3a2f] shadow-lg ring-1 ring-black/10">
+      <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
+      Checking your saved lessons…
+    </div>}
     <header data-game-header data-game-fullscreen={isFullscreen ? "true" : undefined} className="fixed top-0 left-0 right-0 z-50 border-b border-black/5 bg-[var(--color-bg-main)]/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         {hideBrand ? <div className="hidden w-36 sm:block" aria-hidden="true" /> : <BrandButton className="hidden text-3xl font-extrabold text-blue-700 sm:block" />}

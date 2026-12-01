@@ -3,6 +3,24 @@ import { SupabaseClient } from "@supabase/supabase-js";
 import { LESSON_CONTENT_TYPES, LessonCard, LessonRecord, SaveLessonInput, type LessonContentType } from "@/lib/lessons/types";
 import { normalizeLessonCard } from "@/lib/lessons/tray";
 
+export async function checkLessonOwnershipFromServer(cards: LessonCard[], topicId: string | null) {
+  const { data: { session } } = await import("@/lib/supabase/client").then(({ supabase }) => supabase.auth.getSession());
+  const response = await fetch("/api/lessons/ownership", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+    },
+    body: JSON.stringify({ cards, topicId }),
+    cache: "no-store",
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || typeof payload?.alreadyOwned !== "boolean") {
+    throw new Error(String(payload?.error ?? "Could not check saved lesson ownership."));
+  }
+  return payload.alreadyOwned as boolean;
+}
+
 const LESSON_NAME_CONFLICT_CODE = "LESSON_NAME_CONFLICT";
 
 export class LessonNameConflictError extends Error {
