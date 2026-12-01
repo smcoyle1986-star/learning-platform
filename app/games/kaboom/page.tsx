@@ -1264,7 +1264,7 @@ export default function KaBoomPage() {
                 />
               )}
               {modalText && (
-              <div className="game-question-modal__text max-w-[90%] text-5xl md:text-6xl font-extrabold text-center leading-none tracking-tight">
+              <div className="game-question-modal__text text-5xl md:text-6xl font-extrabold text-center leading-none tracking-tight">
                   {modalText}
                 </div>
               )}

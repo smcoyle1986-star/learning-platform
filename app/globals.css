@@ -112,17 +112,31 @@ body.classendo-game-page [data-game-settings-modal] > div {
 }
 
 body.classendo-game-page .game-question-modal__text {
-  max-width: min(94%, 56rem);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: min(100%, 56rem);
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-wrap: wrap;
   font-size: clamp(1.15rem, min(7.2vw, 9dvh), 5.5rem);
   line-height: 1.05;
 }
 
 body.classendo-game-page .game-question-modal[data-display-mode="text"] .game-question-modal__text {
-  max-width: 96%;
+  max-width: 100%;
   font-size: clamp(3.5rem, min(16vw, 24dvh), 12rem);
   line-height: 0.95;
+}
+
+body.classendo-game-page .four-corners-reveal-word > div {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-wrap: wrap;
 }
 
 body.classendo-game-page .game-question-modal[data-display-mode="image"] .game-question-modal__image {
@@ -208,7 +222,6 @@ body.classendo-game-page .four-corners-reveal-word {
 
 body.classendo-game-page .four-corners-reveal-word > div {
   font-size: clamp(1rem, min(5.2vw, 5dvh), 2.25rem);
-  overflow-wrap: anywhere;
 }
 
 body.classendo-game-page .four-corners-reveal-next {
@@ -854,13 +867,13 @@ body.classendo-demo-immersive [aria-controls="site-information-drawer"] {
   }
 
   body.classendo-game-page .game-question-modal__text {
-    max-width: 94%;
+    max-width: 100%;
     font-size: clamp(1.15rem, min(7.2vw, 9dvh), 5.5rem);
     line-height: 1.05;
   }
 
   body.classendo-game-page .game-question-modal[data-display-mode="text"] .game-question-modal__text {
-    max-width: 96%;
+    max-width: 100%;
     font-size: clamp(3.5rem, min(16vw, 24dvh), 12rem);
     line-height: 0.95;
   }
