@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import BrandButton from "@/components/BrandButton";
-import { Maximize2, Minimize2, Settings2, LogOut, Home, Menu, X, RotateCw, LoaderCircle } from "lucide-react";
+import { Maximize2, Minimize2, Settings2, LogOut, Home, Menu, X, RotateCw } from "lucide-react";
 
 import { usePathname, useRouter } from "next/navigation";
 import { useGameFlow } from "./GameFlowContext";
@@ -17,7 +17,7 @@ import GoogleOAuthButton from "@/components/auth/GoogleOAuthButton";
 import LessonCardPreview from "@/components/flashcards/LessonCardPreview";
 import { readGameTrayRaw } from "@/lib/games/session";
 import { lessonCardsEqual, readLastSavedTray, getEditingLessonSetId, getFlashcardEditIntent, getLessonSourceTopic } from "@/lib/lessons/tray";
-import { checkLessonOwnershipFromServer } from "@/lib/lessons/repository";
+import { getCachedLessonOwnership, prefetchLessonOwnership } from "@/lib/lessons/ownership";
 import { markExitPromptDismissed, storePendingExitLesson, wasExitPromptDismissed } from "@/lib/lessons/exit-pending";
 import type { LessonCard } from "@/lib/lessons/types";
 
@@ -74,11 +74,42 @@ export default function GameHeader({
   const [registeredExitCards, setRegisteredExitCards] = useState<LessonCard[] | null>(null);
   const [registeredExitTopic, setRegisteredExitTopic] = useState<GameTopic | null>(null);
   const [guestExitTopic, setGuestExitTopic] = useState<GameTopic | null>(null);
-  const [exitCheckPending, setExitCheckPending] = useState(false);
   const exitInvitationOpen = useRef(false);
   const exitInvitationNavigating = useRef(false);
   const exitActionPending = useRef(false);
   const gameId = pathname.split("/")[2] ?? "";
+  const flowTopicId = flow?.topic?.id ?? null;
+
+  useEffect(() => {
+    if (!user?.id || hidden) return;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    const schedule = () => {
+      if (idleId !== null) idleWindow.cancelIdleCallback?.(idleId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      const start = () => {
+        const cards = readOriginalExitCards();
+        if (!cards.length || lessonCardsEqual(cards, readLastSavedTray()) || wasExitPromptDismissed(cards, user.id)) return;
+        const topicId = flowTopicId ?? getGameTopic(getLessonSourceTopic())?.id ?? findTopicForCards(cards)?.id ?? null;
+        void prefetchLessonOwnership(user.id, cards, topicId);
+      };
+      if (idleWindow.requestIdleCallback) idleId = idleWindow.requestIdleCallback(start, { timeout: 800 });
+      else timeoutId = window.setTimeout(start, 0);
+    };
+    schedule();
+    window.addEventListener("lesson-tray-updated", schedule);
+    window.addEventListener("classendo-lessons-changed", schedule);
+    return () => {
+      if (idleId !== null) idleWindow.cancelIdleCallback?.(idleId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      window.removeEventListener("lesson-tray-updated", schedule);
+      window.removeEventListener("classendo-lessons-changed", schedule);
+    };
+  }, [flowTopicId, hidden, pathname, user?.id]);
 
   useEffect(() => {
     if (!trackGameKey) return;
@@ -182,15 +213,9 @@ export default function GameHeader({
     if (user) {
       const topic = flow?.topic ?? getGameTopic(getLessonSourceTopic()) ?? findTopicForCards(cards) ?? null;
       if (cards.length && !lessonCardsEqual(cards, readLastSavedTray())) {
-        let alreadyOwned = false;
-        if (topic) {
-          try {
-            setExitCheckPending(true);
-            alreadyOwned = await checkLessonOwnershipFromServer(cards, topic.id);
-          } catch { /* If lesson identity lookup fails, preserve the save offer. */ }
-          finally { setExitCheckPending(false); }
-        }
-        if (!alreadyOwned && !wasExitPromptDismissed(cards, user.id)) {
+        const dismissed = wasExitPromptDismissed(cards, user.id);
+        const alreadyOwned = dismissed ? undefined : getCachedLessonOwnership(user.id, cards, topic?.id ?? null);
+        if (alreadyOwned === false && !dismissed) {
           setRegisteredExitCards(cards);
           setRegisteredExitTopic(topic);
           return;
@@ -296,10 +321,6 @@ export default function GameHeader({
   if (hidden) return null;
 
   return <>
-    {exitCheckPending && <div role="status" aria-live="polite" className="fixed inset-x-0 top-20 z-[120] mx-auto flex w-fit items-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-[#2f3a2f] shadow-lg ring-1 ring-black/10">
-      <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-      Checking your saved lessons…
-    </div>}
     <header data-game-header data-game-fullscreen={isFullscreen ? "true" : undefined} className="fixed top-0 left-0 right-0 z-50 border-b border-black/5 bg-[var(--color-bg-main)]/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         {hideBrand ? <div className="hidden w-36 sm:block" aria-hidden="true" /> : <BrandButton className="hidden text-3xl font-extrabold text-blue-700 sm:block" />}

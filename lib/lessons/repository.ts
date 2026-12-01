@@ -213,6 +213,7 @@ export async function saveLessonFromClient(
   }
 
   if (typeof window !== "undefined") window.dispatchEvent(new Event("classendo-activation-updated"));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("classendo-lessons-changed"));
   return normalizeLesson(payload);
 }
 
@@ -342,6 +343,7 @@ export async function deleteLesson(
 ) {
   const { error } = await supabase.from("lesson_sets").delete().eq("id", lessonId);
   if (error) throw error;
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("classendo-lessons-changed"));
 }
 
 export async function recordLessonUsage(

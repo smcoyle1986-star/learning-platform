@@ -1,10 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase, supabaseReady } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { fetchProfileByUserId, type UserProfile } from "@/lib/auth/profile";
 import { adoptGuestLessonTray, switchLessonTrayOwner } from "@/lib/lessons/tray";
+import { clearLessonOwnershipCacheForAccount } from "@/lib/lessons/ownership";
 
 type AuthContextType = {
   user: User | null;
@@ -22,11 +23,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const previousUserId = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
     const syncProfile = async (nextUser: User | null) => {
+      const nextUserId = nextUser?.id ?? null;
+      if (previousUserId.current !== nextUserId) {
+        clearLessonOwnershipCacheForAccount(previousUserId.current);
+        previousUserId.current = nextUserId;
+      }
       try {
         switchLessonTrayOwner(nextUser?.id ?? null);
       } catch (error) {
