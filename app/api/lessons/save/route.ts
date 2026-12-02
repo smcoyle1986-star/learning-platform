@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { assertCanCreateLessonSet, getBillingAccessForUser } from "@/lib/billing/access";
 import { loadLessonSetsWithAccess } from "@/lib/billing/lesson-set-access";
@@ -100,14 +100,10 @@ export async function POST(request: NextRequest) {
     if (activationError) console.error("Activation progress update failed:", activationError);
 
     // Saving is a durable product action. Store no lesson name or card content.
-    const { error: analyticsError } = await supabase.from("analytics_events").insert({
-      event_type: body.lessonId ? "lesson_set_saved" : "lesson_set_created",
-      user_id: user.id,
-      item_key: savedLesson.id,
-      item_label: "Lesson set",
-      category: "lesson",
+    after(async () => {
+      const { error } = await supabase.from("analytics_events").insert({ event_type:body.lessonId ? "lesson_set_saved" : "lesson_set_created", user_id:user.id, item_key:savedLesson.id, item_label:"Lesson set", category:"lesson" });
+      if (error) console.error("Lesson save analytics failed:", error.code);
     });
-    if (analyticsError) console.error("Lesson save analytics failed:", analyticsError);
 
     return NextResponse.json(savedLesson);
   } catch (error: unknown) {

@@ -1,108 +1,41 @@
 "use client";
 
-import {
-  Activity,
-  BarChart3,
-  ChartNoAxesCombined,
-  BookOpenText,
-  CreditCard,
-  Images,
-  LayoutDashboard,
-  Library,
-  LockKeyhole,
-  MessageSquareText,
-  Settings,
-  ShieldAlert,
-  Users,
-} from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BarChart3, BookOpenText, CircleDollarSign, LayoutDashboard, Library, Menu, Settings, Users, X } from "lucide-react";
 
-const primaryItems = [
-  { label: "Dashboard", href: "/admin", icon: LayoutDashboard, available: true },
-  { label: "Users", href: "/admin/users", icon: Users, available: true },
-  { label: "Subscriptions", href: "/admin/subscriptions", icon: CreditCard, available: true },
-  { label: "Feedback", href: "/admin/feedback", icon: MessageSquareText, available: true },
-  { label: "Community", href: "/admin/community", icon: ShieldAlert, available: true },
-  { label: "Creator", href: "/admin/creator", icon: Images, available: false },
-  { label: "Content", href: "/admin/content", icon: Library, available: true },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart3, available: true },
-  { label: "Activity", href: "/admin/activity", icon: Activity, available: true },
-  { label: "Free Analytics", href: "/admin/free-analytics", icon: ChartNoAxesCombined, available: true },
-  { label: "Settings", href: "/admin/settings", icon: Settings, available: true },
+const groups = [
+  { title: "Business analytics", items: [
+    { label: "Overview", href: "/admin", icon: LayoutDashboard },
+    { label: "Acquisition", href: "/admin/acquisition", icon: BarChart3 },
+    { label: "Product Use", href: "/admin/product-use", icon: BarChart3 },
+    { label: "Resources", href: "/admin/resources", icon: Library },
+    { label: "Revenue", href: "/admin/revenue", icon: CircleDollarSign },
+  ] },
+  { title: "Management", items: [
+    { label: "Users", href: "/admin/users", icon: Users },
+    { label: "Operations", href: "/admin/operations", icon: Settings },
+  ] },
 ] as const;
-
+const operationRoutes = ["/admin/feedback", "/admin/community", "/admin/content", "/admin/activity", "/admin/settings", "/admin/security"];
 export function AdminNavigation() {
   const pathname = usePathname();
-
-  return (
-    <nav aria-label="Administrator navigation">
-      <p className="px-3 text-[0.68rem] font-bold uppercase tracking-[0.2em] text-[#899287]">
-        Workspace
-      </p>
-      <ul className="mt-3 flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
-        {primaryItems.map((item) => {
+  const [open, setOpen] = useState(false);
+  return <nav aria-label="Administrator navigation">
+    <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="admin-navigation-links" className="flex w-full items-center justify-between rounded-xl border border-[#dce4d7] px-4 py-3 text-sm font-semibold text-[#47633c] lg:hidden">
+      <span>Administration menu</span>{open ? <X aria-hidden="true" size={18} /> : <Menu aria-hidden="true" size={18} />}
+    </button>
+    <div id="admin-navigation-links" className={`${open ? "block" : "hidden"} lg:block`}>
+      {groups.map(group => <section key={group.title} className="mt-5 first:mt-4 lg:first:mt-0">
+        <p className="px-3 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-[#899287]">{group.title}</p>
+        <ul className="mt-2 space-y-1">{group.items.map(item => {
+          const active = item.href === "/admin" ? pathname === item.href : pathname.startsWith(item.href) || (item.href === "/admin/operations" && operationRoutes.some(route => pathname.startsWith(route))) || (item.href === "/admin/revenue" && pathname.startsWith("/admin/subscriptions")) || (item.href === "/admin/product-use" && ["/admin/analytics", "/admin/free-analytics"].some(route => pathname.startsWith(route)));
           const Icon = item.icon;
-          const active =
-            item.href === "/admin"
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
-          const className = `flex min-w-max items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-            active
-              ? "bg-[#e7f0e0] text-[#47633c]"
-              : "text-[#677167] hover:bg-[#f0f3ed] hover:text-[#364136]"
-          }`;
-
-          return (
-            <li key={item.href}>
-              {item.available ? (
-                <Link
-                  href={item.href}
-                  className={className}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <Icon aria-hidden="true" className="h-[1.1rem] w-[1.1rem]" />
-                  <span>{item.label}</span>
-                </Link>
-              ) : (
-                <span
-                  className={`${className} cursor-not-allowed opacity-55`}
-                  aria-disabled="true"
-                  title={`${item.label} is planned for a later phase`}
-                >
-                  <Icon aria-hidden="true" className="h-[1.1rem] w-[1.1rem]" />
-                  <span>{item.label}</span>
-                  <span className="ml-auto rounded-full bg-[#e8ebe5] px-2 py-0.5 text-[0.62rem] uppercase tracking-wide text-[#7b8479]">
-                    Soon
-                  </span>
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="mt-5 border-t border-[#e2e6df] pt-5 lg:mt-7">
-        <Link
-          href="/admin/security"
-          className={`flex min-w-max items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-            pathname === "/admin/security"
-              ? "bg-[#e7f0e0] text-[#47633c]"
-              : "text-[#677167] hover:bg-[#f0f3ed] hover:text-[#364136]"
-          }`}
-          aria-current={pathname === "/admin/security" ? "page" : undefined}
-        >
-          <LockKeyhole aria-hidden="true" className="h-[1.1rem] w-[1.1rem]" />
-          Owner security
-        </Link>
-        <Link
-          href="/"
-          className="mt-1 flex min-w-max items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#677167] transition hover:bg-[#f0f3ed] hover:text-[#364136]"
-        >
-          <BookOpenText aria-hidden="true" className="h-[1.1rem] w-[1.1rem]" />
-          Back to Classendo
-        </Link>
-      </div>
-    </nav>
-  );
+          return <li key={item.href}><Link onClick={() => setOpen(false)} href={item.href} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${active ? "bg-[#e7f0e0] text-[#47633c]" : "text-[#677167] hover:bg-[#f0f3ed]"}`}><Icon aria-hidden="true" size={18} />{item.label}</Link></li>;
+        })}</ul>
+      </section>)}
+      <Link href="/" className="mt-5 flex items-center gap-3 border-t border-[#e2e6df] px-3 py-4 text-sm font-semibold text-[#677167]"><BookOpenText aria-hidden="true" size={18} />Back to Classendo</Link>
+    </div>
+  </nav>;
 }

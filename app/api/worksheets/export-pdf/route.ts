@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { canAccessWorksheetType, getBillingAccessForUser } from "@/lib/billing/access";
 import { getRequestUser } from "@/lib/server/request-auth";
@@ -6,6 +6,8 @@ import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 import { createWorksheetPdfBuffer, buildWorksheetPdfFileName } from "@/lib/worksheets/pdf";
 import { WorksheetDraft } from "@/lib/worksheets/types";
 import { LessonCard } from "@/lib/lessons/types";
+import { writeObservation } from "@/lib/activation/observation-write";
+import { pdfObservationKey } from "@/lib/activation/pdf-observation";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -14,6 +16,8 @@ type ExportPdfBody = {
   cards?: LessonCard[];
   draft?: WorksheetDraft;
   includeTeacherCopy?: boolean;
+  analyticsConsent?: boolean;
+  analyticsEventId?: string | null;
 };
 
 const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
@@ -67,6 +71,12 @@ export async function POST(request: NextRequest) {
     const pdf = await createWorksheetPdfBuffer(cards, draft, {
       includeTeacherCopy: Boolean(body.includeTeacherCopy),
     });
+    const eventKey=pdfObservationKey(body.analyticsConsent,body.analyticsEventId);
+    if(eventKey) {
+      after(async()=>{
+        await writeObservation(()=>getSupabaseAdmin().from("analytics_events").insert({event_type:"worksheet_pdf_exported",user_id:user.id,item_key:draft.type,item_label:"Worksheet PDF",category:"worksheet",event_key:eventKey}));
+      });
+    }
     const title = draft.title?.trim() || "Bullseye";
     return new Response(new Uint8Array(pdf), {
       status: 200,

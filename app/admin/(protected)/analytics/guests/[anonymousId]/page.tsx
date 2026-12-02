@@ -18,7 +18,7 @@ export default async function GuestJourneyPage({ params }: { params: Promise<{ a
     <dl className="mt-5 grid gap-3 sm:grid-cols-3">{[
       ["First observed country", guest.firstCountryObserved],
       ["Last observed country", guest.lastCountryObserved],
-      ["Account conversion", guest.linkedUserId ? "Linked" : "Not linked"],
+      ["Account link", guest.linkedUserId ? "Linked" : "Not linked"],
     ].map(([label, value]) => <div key={label} className="rounded-xl border border-[#dfe4dc] bg-white p-4"><dt className="text-xs uppercase text-[#778075]">{label}</dt><dd className="mt-2 font-semibold">{value ?? "Unknown"}</dd></div>)}</dl>
     <p className="mt-3 text-xs text-[#778075]">Observed country is an approximate location from the deployment proxy and may reflect a VPN or proxy.</p>
     {guest.linkedUserId && <p className="mt-5 rounded-xl border border-[#cbdcc0] bg-[#edf4e9] p-4 text-sm">Guest → signup/sign-in → <Link href={`/admin/analytics/users/${guest.linkedUserId}`} className="font-semibold text-[#58754c] underline">authenticated account</Link>{guest.linkedAt ? ` · ${date(guest.linkedAt)}` : ""}</p>}

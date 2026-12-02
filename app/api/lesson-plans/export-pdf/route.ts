@@ -1,8 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { createLessonPlanPdfBuffer, buildLessonPlanPdfFileName } from "@/lib/lesson-plans/pdf";
 import { LessonPlanDraft } from "@/lib/lesson-plans/types";
 import { LessonRecord } from "@/lib/lessons/types";
+import { getRequestUser } from "@/lib/server/request-auth";
+import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
+import { validAnalyticsAnonymousId } from "@/lib/analytics/server";
+import { pdfObservationKey } from "@/lib/activation/pdf-observation";
+import { writeObservation } from "@/lib/activation/observation-write";
 
 export const runtime = "nodejs";
 
@@ -13,6 +18,9 @@ const MAX_STAGES = 30;
 type ExportPdfBody = {
   lesson?: LessonRecord;
   draft?: LessonPlanDraft;
+  analyticsConsent?: boolean;
+  analyticsEventId?: string|null;
+  analyticsAnonymousId?: string|null;
 };
 
 export async function POST(request: NextRequest) {
@@ -44,6 +52,15 @@ export async function POST(request: NextRequest) {
 
     const pdf = await createLessonPlanPdfBuffer(lesson, draft);
     const fileName = buildLessonPlanPdfFileName(draft.title || `${lesson.name} Lesson Plan`);
+    const eventKey=pdfObservationKey(body.analyticsConsent,body.analyticsEventId)?.replace("worksheet-pdf:","lesson-plan-pdf:");
+    if(eventKey) after(async()=>{
+      try {
+        const user=await getRequestUser(request);
+        const anonymousId=user ? null : validAnalyticsAnonymousId(body.analyticsAnonymousId);
+        if(!user && !anonymousId) return;
+        await writeObservation(()=>getSupabaseAdmin().from("analytics_events").insert({event_type:"lesson_plan_pdf_exported",event_key:eventKey,user_id:user?.id ?? null,anonymous_id:anonymousId,item_key:"lesson-plan",item_label:"Lesson plan PDF",category:"lesson plan"}));
+      } catch { console.error("Lesson plan PDF outcome failed"); }
+    });
 
     return new Response(new Uint8Array(pdf), {
       status: 200,

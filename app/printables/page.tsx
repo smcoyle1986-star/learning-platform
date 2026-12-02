@@ -19,6 +19,8 @@ import { usePrintableCards } from "@/lib/printables/usePrintableCards";
 import { buildWorksheetPreviewHtml } from "@/lib/worksheets/export";
 import { clearWorksheetPrintJob, readWorksheetPrintJob } from "@/lib/worksheets/print-job";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
+import { hasAnalyticsConsent } from "@/lib/privacy/consent";
+import { getAnalyticsAnonymousId } from "@/lib/analytics/client";
 
 function PrintablesPageContent() {
   const searchParams = useSearchParams();
@@ -117,6 +119,7 @@ function PrintablesPageContent() {
   const handleExportPdf = async () => {
     setExporting(true);
     try {
+      const analyticsConsent=navigator.doNotTrack !== "1" && hasAnalyticsConsent();
       const response = await fetch("/api/printables/export-pdf", {
         method: "POST",
         headers: {
@@ -127,6 +130,9 @@ function PrintablesPageContent() {
           contentOption,
           inkSaving,
           siteHeaderHtml: getPrintableHeaderHtml(from),
+          analyticsConsent,
+          analyticsEventId:globalThis.crypto?.randomUUID?.() ?? null,
+          analyticsAnonymousId:analyticsConsent ? getAnalyticsAnonymousId() : null,
         }),
       });
 
@@ -163,6 +169,8 @@ function PrintablesPageContent() {
           cards: worksheetJob.cards,
           draft: worksheetJob.draft,
           includeTeacherCopy: true,
+          analyticsConsent: navigator.doNotTrack !== "1" && hasAnalyticsConsent(),
+          analyticsEventId: globalThis.crypto?.randomUUID?.() ?? null,
         }),
       });
 

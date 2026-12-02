@@ -36,6 +36,7 @@ import { getFeaturedWeeklyWorksheetType } from "@/lib/billing/featured";
 import { hydrateCreatorLessonCards } from "@/lib/creator/client";
 import { DemoTutorial } from "@/components/demo/DemoTutorial";
 import { ANIMALS_DEMO_CARDS } from "@/lib/demo/animals";
+import { hasAnalyticsConsent } from "@/lib/privacy/consent";
 
 function buildReadingLinesFromCards(nextCards: LessonCard[]) {
   if (nextCards.length === 0) {
@@ -372,6 +373,8 @@ export default function WorksheetsPageContent({
           cards: worksheetCards,
           draft: activeDraft,
           includeTeacherCopy: false,
+          analyticsConsent: navigator.doNotTrack !== "1" && hasAnalyticsConsent(),
+          analyticsEventId: globalThis.crypto?.randomUUID?.() ?? null,
         }),
       });
 

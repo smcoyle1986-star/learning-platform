@@ -1,10 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
 import { canUsePrintableOptions, getBillingAccessForUser } from "@/lib/billing/access";
 import { createPrintablePdfBuffer } from "@/lib/printables/pdf";
 import { PrintableBuildOptions } from "@/lib/printables/types";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
+import { validAnalyticsAnonymousId } from "@/lib/analytics/server";
+import { pdfObservationKey } from "@/lib/activation/pdf-observation";
+import { writeObservation } from "@/lib/activation/observation-write";
 
 export const runtime = "nodejs";
 
@@ -21,7 +24,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
     }
 
-    const body = (await request.json()) as PrintableBuildOptions;
+    const body = (await request.json()) as PrintableBuildOptions & {analyticsConsent?:boolean;analyticsEventId?:string|null;analyticsAnonymousId?:string|null};
     if (!Array.isArray(body.pages) || body.pages.length === 0) {
       return NextResponse.json({ error: "No printable cards found." }, { status: 400 });
     }
@@ -51,6 +54,11 @@ export async function POST(request: NextRequest) {
     }
 
     const pdf = await createPrintablePdfBuffer(body);
+    const eventKey=pdfObservationKey(body.analyticsConsent,body.analyticsEventId)?.replace("worksheet-pdf:","printable-pdf:");
+    const anonymousId=user ? null : validAnalyticsAnonymousId(body.analyticsAnonymousId);
+    if(eventKey && (user?.id || anonymousId)) after(async()=>{
+      await writeObservation(()=>getSupabaseAdmin().from("analytics_events").insert({event_type:"printable_pdf_exported",event_key:eventKey,user_id:user?.id ?? null,anonymous_id:anonymousId,item_key:"printables",item_label:"Printable PDF",category:"printables"}));
+    });
     return new Response(new Uint8Array(pdf), {
       status: 200,
       headers: {

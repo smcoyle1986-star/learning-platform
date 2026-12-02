@@ -20,6 +20,7 @@ import { AdminAnalyticsAutoRefresh } from "@/components/admin/AdminAnalyticsAuto
 import { getAdminIdentitySummary } from "@/lib/admin/identity-summary";
 import { getAdminConversionFunnels } from "@/lib/admin/conversion-funnels";
 import { formatKst } from "@/lib/admin/time";
+import { METRICS } from "@/lib/admin/reporting/definitions";
 
 const GAME_LABELS: Record<string, string> = {
   "connect-four": "Connect Four",
@@ -132,21 +133,21 @@ export default async function AdminAnalyticsPage({
   const periodLabel = periodDays ? `Last ${periodDays} days` : "All time";
   const summaryCards = [
     { label: "Vocabulary searches", value: analytics.summary.vocabularySearches, icon: Search },
-    { label: "Flashcard views", value: analytics.summary.flashcardViews, icon: Eye },
-    { label: "Recorded game starts", value: analytics.summary.gamePlays, icon: Gamepad2 },
-    { label: "Worksheet activity", value: analytics.summary.worksheetGenerations + analytics.summary.worksheetSaves, icon: FileText },
-    { label: "Premium upgrades", value: analytics.summary.premiumUpgrades, icon: Crown },
+    { label: METRICS.flashcardSelections.name, value: analytics.summary.flashcardViews, icon: Eye },
+    { label: METRICS.gameStarts.name, value: analytics.summary.gamePlays, icon: Gamepad2 },
+    { label: METRICS.worksheetSelections.name, value: analytics.summary.worksheetGenerations, icon: FileText },
+    { label: "Subscription status events", value: analytics.summary.premiumUpgrades, icon: Crown },
     { label: "New users", value: analytics.summary.newUsers, icon: UserPlus },
     { label: "Lesson-pack views", value: analytics.summary.lessonPackViews, icon: Eye },
-    { label: "PDF downloads", value: analytics.summary.lessonPackDownloads, icon: FileText },
+    { label: METRICS.pdfClicks.name, value: analytics.summary.lessonPackDownloads, icon: FileText },
     { label: "Guest flashcard starts", value: analytics.summary.guestFlashcardsOpened, icon: Search },
     { label: "Guest Classroom starts", value: analytics.summary.guestClassroomOpens, icon: Activity },
-    { label: "Animals demo starts", value: analytics.summary.animalsDemoStarts, icon: Presentation },
+    { label: "Animals demo starts (KST)", value: analytics.summary.animalsDemoStarts, icon: Presentation },
   ];
   const recentTrends = analytics.trends.slice(-14);
   const trendMaximum = Math.max(
     1,
-    ...recentTrends.map((item) => item.events + item.gamePlays + item.newUsers),
+    ...recentTrends.map((item) => item.events),
   );
 
   return (
@@ -179,6 +180,7 @@ export default async function AdminAnalyticsPage({
         ))}
       </nav>
 
+      <p className="mt-5 rounded-xl bg-[#f7f9f5] p-3 text-xs text-[#778075]">Most legacy analytics below use rolling periods and include internal/test accounts. The Animals demo and signup source results use KST complete days and exclude identifiable internal/test activity. Guest browser identities are not unique people. The corrected account snapshot is on the dashboard.</p>
       <div className="mt-7 grid gap-5 xl:grid-cols-2">
         <section className="rounded-2xl border border-[#dfe4dc] bg-white p-5" aria-labelledby="registered-heading">
           <div className="flex items-center justify-between"><h2 id="registered-heading" className="text-lg font-semibold">Registered Users</h2><Link href="/admin/analytics/users" className="text-sm font-semibold text-[#58754c] hover:underline">Open user journeys →</Link></div>
@@ -186,7 +188,7 @@ export default async function AdminAnalyticsPage({
             ["Total accounts", identity.totalAccounts], ["Verified", identity.verified], ["Unverified", identity.unverified],
             ["Teachers", identity.teachers], ["Tutors", identity.tutors], ["Students", identity.students],
             ["Parents", identity.parents], ["Other", identity.other], ["Not set", identity.unclassified],
-            ["Active users", identity.activeUsers], ["New users", identity.newUsers],
+            ["Signed-in / recorded sessions", identity.activeUsers], ["New users", identity.newUsers],
           ].map(([label, value]) => <div key={label} className="rounded-xl bg-[#f7f9f5] p-3"><dt className="text-xs text-[#778075]">{label}</dt><dd className="mt-1 text-xl font-semibold">{Number(value).toLocaleString()}</dd></div>)}</dl>
           <p className="mt-3 text-xs text-[#778075]">Total and verification use account records. Active and new users use {periodLabel.toLowerCase()}.</p>
         </section>
@@ -194,19 +196,19 @@ export default async function AdminAnalyticsPage({
           <div className="flex items-center justify-between"><h2 id="guests-heading" className="text-lg font-semibold">Guests</h2><Link href="/admin/analytics/guests" className="text-sm font-semibold text-[#58754c] hover:underline">Open guest journeys →</Link></div>
           <dl className="mt-4 grid grid-cols-2 gap-3">{[
             ["Unique guests", identity.uniqueGuests], ["Returning guests", identity.returningGuests],
-            ["Sessions", identity.guestSessions], ["Meaningful users", identity.meaningfulGuests],
+            ["Sessions", identity.guestSessions], ["Guests with recorded activity", identity.meaningfulGuests],
           ].map(([label, value]) => <div key={label} className="rounded-xl bg-[#f7f9f5] p-3"><dt className="text-xs text-[#778075]">{label}</dt><dd className="mt-1 text-xl font-semibold">{value.toLocaleString()}</dd></div>)}</dl>
           <p className="mt-3 text-xs text-[#778075]">Consented browser IDs active in {periodLabel.toLowerCase()}; linked guests count with their account. Browser resets and declined consent limit person counts.</p>
         </section>
       </div>
       <section className="mt-5 rounded-2xl border border-[#dfe4dc] bg-white p-5" aria-labelledby="conversion-heading">
-        <h2 id="conversion-heading" className="text-lg font-semibold">Conversion</h2>
+        <h2 id="conversion-heading" className="text-lg font-semibold">Account and signup counts</h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-5">{[
           ["Guest → signup", identity.guestSignups], ["New accounts", identity.newUsers],
           ["New accounts verified", identity.cohortVerified], ["New accounts with trial", identity.cohortTrialStarted],
-          ["Paid Premium accounts", identity.premium],
+          ["Premium status accounts (payment unverified)", identity.premium],
         ].map(([label, value]) => <div key={label} className="rounded-xl bg-[#f7f9f5] p-3"><dt className="text-xs text-[#778075]">{label}</dt><dd className="mt-1 text-xl font-semibold">{value.toLocaleString()}</dd></div>)}</dl>
-        <p className="mt-3 text-xs text-[#778075]">The middle three figures use accounts created in {periodLabel.toLowerCase()}; paid Premium is current across all accounts. Guest → signup includes only consented identities safely linked at signup.</p>
+        <p className="mt-3 text-xs text-[#778075]">The middle three figures use accounts created in {periodLabel.toLowerCase()}; Premium status is current across all accounts and can include trials and grace, with no payment verification. Guest → signup includes only consented identities safely linked at signup.</p>
       </section>
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <section className="rounded-2xl border border-[#dfe4dc] bg-white p-5" aria-labelledby="verification-funnel-heading">
@@ -234,7 +236,7 @@ export default async function AdminAnalyticsPage({
             ["Attributed signups · accounts", funnels.guest.attributedSignups],
             ["Later verified · accounts", funnels.guest.attributedVerified],
           ].map(([label, value]) => <div key={label} className="rounded-xl bg-[#f7f9f5] p-3"><dt className="text-xs text-[#778075]">{label}</dt><dd className="mt-1 text-xl font-semibold">{Number(value).toLocaleString()}</dd></div>)}</dl>
-          <p className="mt-3 text-xs text-[#778075]">Signup conversion: {funnels.guest.uniqueExposed ? `${(100 * funnels.guest.convertedGuests / funnels.guest.uniqueExposed).toFixed(1)}%` : "—"} of unique exposed guests (unique guests with an attributed account ÷ unique exposed guests). Verification: {funnels.guest.attributedSignups ? `${(100 * funnels.guest.attributedVerified / funnels.guest.attributedSignups).toFixed(1)}%` : "—"} of attributed accounts (verified accounts ÷ attributed accounts).</p>
+          <p className="mt-3 text-xs text-[#778075]">Rates are unavailable: exposures and subsequent outcomes are not an ordered cohort with a consistent observation window.</p>
           <h3 className="mt-4 text-sm font-semibold">Attributed signups by originating game</h3>
           {funnels.guest.byGame.length ? <ul className="mt-2 flex flex-wrap gap-2 text-xs">{funnels.guest.byGame.map((item) => <li key={item.gameKey} className="rounded-lg bg-[#f7f9f5] px-3 py-2">{GAME_LABELS[item.gameKey] ?? item.gameKey}: {item.signups.toLocaleString()}</li>)}</ul> : <p className="mt-2 text-xs text-[#778075]">No attributed signups yet. Earlier clicks without a receipt remain unknown.</p>}
         </section>
@@ -257,26 +259,26 @@ export default async function AdminAnalyticsPage({
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <RankedList title="Most searched vocabulary" description="Explicit flashcard search terms; short-term repeat submissions are deduplicated." items={analytics.searchTerms} kind="searches" empty="No vocabulary searches recorded for this period." />
-        <RankedList title="Most viewed flashcards" description="Flashcards teachers selected from the result grid." items={analytics.flashcards} kind="flashcards" empty="No flashcard engagement recorded for this period." />
+        <RankedList title="Most selected flashcards" description="Flashcards teachers selected from the result grid." items={analytics.flashcards} kind="flashcards" empty="No flashcard engagement recorded for this period." />
         <RankedList title="Most played games" description="Game starts captured by the existing Classendo game tracker." items={analytics.games} kind="games" empty="No game starts recorded for this period." />
-        <RankedList title="Most generated worksheets" description="Worksheet previews plus saved worksheet records from the selected period." items={analytics.worksheets} kind="worksheets" empty="No worksheet activity recorded for this period." />
-        <RankedList title="Most popular free lesson packs" description="Pack-page views and PDF downloads in the selected period." items={analytics.lessonPacks} kind="flashcards" empty="No lesson-pack activity recorded for this period." />
-        <RankedList title="Signup acquisition sources" description="First-touch UTM source or referring website for accounts created after attribution tracking was enabled." items={analytics.signupSources} kind="attribution" empty="No consented signup attribution has been recorded for this period yet." />
+        <RankedList title="Worksheet previews and saves" description="Worksheet previews plus saved worksheet records from the selected period." items={analytics.worksheets} kind="worksheets" empty="No worksheet activity recorded for this period." />
+        <RankedList title="Most popular free lesson packs" description="Pack-page views and PDF download clicks in the selected period." items={analytics.lessonPacks} kind="flashcards" empty="No lesson-pack activity recorded for this period." />
+        <RankedList title="Signup acquisition sources" description="First-touch UTM source or referring website for attributed accounts; KST complete-day period, excluding known internal/test accounts." items={analytics.signupSources} kind="attribution" empty="No consented signup attribution has been recorded for this period yet." />
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
         <article className="rounded-2xl border border-[#dfe4dc] bg-white p-5">
           <div className="flex items-center justify-between gap-4">
-            <div><h2 className="font-semibold text-[#394439]">Recent activity trend</h2><p className="mt-1 text-xs text-[#7a8379]">Last {recentTrends.length} days of tracked events, game plays, and registrations.</p></div>
+            <div><h2 className="font-semibold text-[#394439]">Recent activity trend</h2><p className="mt-1 text-xs text-[#7a8379]">Last {recentTrends.length} days of recorded platform events. Dates use the legacy database timezone.</p></div>
             <BarChart3 aria-hidden="true" className="h-5 w-5 text-[#78906d]" />
           </div>
           <div className="mt-6 flex h-48 items-end gap-1.5" aria-label="Daily activity bars">
             {recentTrends.map((item) => {
-              const total = item.events + item.gamePlays + item.newUsers;
+              const total = item.events;
               const parsedDate = new Date(`${item.date}T00:00:00Z`);
               return (
                 <div key={item.date} className="group flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
-                  <div title={`${item.date}: ${total} activities`} className="w-full rounded-t-md bg-[#87a578] transition hover:bg-[#658457]" style={{ height: `${Math.max(total ? 8 : 2, (total / trendMaximum) * 150)}px` }} />
+                  <div title={`${item.date}: ${total} platform events`} className="w-full rounded-t-md bg-[#87a578] transition hover:bg-[#658457]" style={{ height: `${Math.max(total ? 8 : 2, (total / trendMaximum) * 150)}px` }} />
                   <span className="hidden text-[0.58rem] text-[#8a9288] sm:block">{Number.isNaN(parsedDate.getTime()) ? "—" : formatKst(parsedDate, { month: "short", day: "numeric" })}</span>
                 </div>
               );

@@ -1,6 +1,8 @@
 import "server-only";
 
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
+import { getReportingExclusions, includeReportEvent } from "./reporting/exclusions";
+import type { ReportPeriod } from "./reporting/periods";
 
 const EVENT_LIMIT = 1_000;
 
@@ -40,6 +42,7 @@ type PlatformEventRow = {
   category: string | null;
   session_key: string | null;
   user_id: string | null;
+  anonymous_id: string | null;
   created_at: string;
 };
 
@@ -54,6 +57,7 @@ type FreeGameEventRow = {
   source: string | null;
   session_key: string | null;
   user_id: string | null;
+  anonymous_id: string | null;
   created_at: string;
 };
 
@@ -105,25 +109,25 @@ function platformDetail(row: PlatformEventRow) {
   return row.category;
 }
 
-export async function getAdminActivitySnapshot(periodDays: number | null): Promise<AdminActivitySnapshot> {
+export async function getAdminActivitySnapshot(period: ReportPeriod, includeInternal = false): Promise<AdminActivitySnapshot> {
   const admin = getSupabaseAdmin();
-  const since = periodDays
-    ? new Date(Date.now() - periodDays * 86_400_000).toISOString()
-    : null;
+  const exclusions = await getReportingExclusions(includeInternal);
 
   const platformQuery = admin
     .from("analytics_events")
-    .select("id,event_type,item_key,item_label,category,session_key,user_id,created_at")
+    .select("id,event_type,item_key,item_label,category,session_key,user_id,anonymous_id,created_at")
     .order("created_at", { ascending: false })
     .limit(EVENT_LIMIT);
   const freeGamesQuery = admin
     .from("free_game_events")
-    .select("id,event_type,game_key,topic_label,topic_category,account_tier,action,source,session_key,user_id,created_at")
+    .select("id,event_type,game_key,topic_label,topic_category,account_tier,action,source,session_key,user_id,anonymous_id,created_at")
     .order("created_at", { ascending: false })
     .limit(EVENT_LIMIT);
-  if (since) {
-    platformQuery.gte("created_at", since);
-    freeGamesQuery.gte("created_at", since);
+  platformQuery.lt("created_at", period.end);
+  freeGamesQuery.lt("created_at", period.end);
+  if (period.start) {
+    platformQuery.gte("created_at", period.start);
+    freeGamesQuery.gte("created_at", period.start);
   }
 
   const [platformResult, freeGamesResult] = await Promise.all([platformQuery, freeGamesQuery]);
@@ -132,7 +136,7 @@ export async function getAdminActivitySnapshot(periodDays: number | null): Promi
     throw new Error(`Could not load Free Games activity: ${freeGamesResult.error.message}`);
   }
 
-  const events: AdminActivityEvent[] = ((platformResult.data ?? []) as PlatformEventRow[]).map((row) => ({
+  const events: AdminActivityEvent[] = ((platformResult.data ?? []) as PlatformEventRow[]).filter(row => includeReportEvent(row, exclusions)).map((row) => ({
     id: `platform:${row.id}`,
     sessionKey: sessionKey(row.session_key, "Platform", row.id),
     userId: row.user_id,
@@ -144,7 +148,7 @@ export async function getAdminActivitySnapshot(periodDays: number | null): Promi
     createdAt: row.created_at,
   }));
 
-  for (const row of (freeGamesResult.data ?? []) as FreeGameEventRow[]) {
+  for (const row of ((freeGamesResult.data ?? []) as FreeGameEventRow[]).filter(row => includeReportEvent(row, exclusions))) {
     const label = row.game_key?.replaceAll("-", " ");
     const context = [label, row.topic_label].filter(Boolean).join(" · ");
     events.push({
@@ -184,7 +188,7 @@ export async function getAdminActivitySnapshot(periodDays: number | null): Promi
   }
 
   return {
-    periodDays,
+    periodDays: ["7", "30", "90"].includes(period.key) ? Number(period.key) : null,
     events: events.length,
     sessions: [...grouped.values()].sort((a, b) => b.lastActivity.localeCompare(a.lastActivity)),
     truncated: platformResult.data?.length === EVENT_LIMIT || freeGamesResult.data?.length === EVENT_LIMIT,

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 import { getBillingAccessForUser, isPremiumSubscription, canAccessGame, canAccessWorksheetType } from "@/lib/billing/access";
@@ -8,6 +8,7 @@ import { GAME_NAMES } from "@/lib/games/topics";
 import { buildWorksheetDraft, WORKSHEET_TYPES, type WorksheetType } from "@/lib/worksheets/types";
 import { buildWorksheetDocumentHtml } from "@/lib/worksheets/export";
 import { normalizeLessonCard } from "@/lib/lessons/tray";
+import { writeObservation } from "@/lib/activation/observation-write";
 
 export const runtime = "nodejs";
 
@@ -58,8 +59,17 @@ export async function POST(request: NextRequest) {
       const lesson = (await loadLessonSetsWithAccess(db, user.id, access, [lessonId]))[0];
       if (!lesson || lesson.isLocked || !lesson.cards.length) return NextResponse.json({ error: "Saved lesson is not available." }, { status: 403 });
     }
-    const { error } = await db.rpc("classendo_sync_activation", { p_user_id: user.id, p_kind: kind, p_lesson_id: kind === "worksheet" ? null : lessonId });
-    if (error) throw error;
+    // Reward behaviour remains on the original UTC-day path; a rare KST-day
+    // boundary may request analytics alone without re-running reward logic.
+    if (body?.analyticsOnly !== true || kind === "worksheet") {
+      const { error } = await db.rpc("classendo_sync_activation", { p_user_id: user.id, p_kind: kind, p_lesson_id: kind === "worksheet" ? null : lessonId });
+      if (error) throw error;
+    }
+    // Worksheet selection builds a preview, not a confirmed successful creation.
+    if (kind !== "worksheet" && body?.analyticsConsent === true && request.headers.get("origin") === request.nextUrl.origin) {
+      const row={user_id:user.id,kind,resource_id:kind === "worksheet" ? null : lessonId,resource_key:kind === "worksheet" ? body.worksheetType : kind === "game" ? body.gameId : null,access_at_event:access.accountPlan};
+      after(async()=>{ await writeObservation(()=>db.from("classendo_product_observations").insert(row)); });
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Could not record lesson activation", error);

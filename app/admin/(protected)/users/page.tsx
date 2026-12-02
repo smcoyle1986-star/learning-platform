@@ -5,6 +5,8 @@ import {
   UserRoundSearch,
 } from "lucide-react";
 import Link from "next/link";
+import { requireAdmin } from "@/lib/admin/auth";
+import { directoryFilters } from "@/lib/admin/directory-filters";
 
 import {
   ADMIN_USERS_PAGE_SIZE,
@@ -60,6 +62,7 @@ function pageHref(params: {
   role: string;
   tier: string;
   status: string;
+  country:string; userType:string; provider:string; segment:string; sort:string;showCountry:boolean;
   page: number;
 }) {
   const search = new URLSearchParams();
@@ -67,6 +70,9 @@ function pageHref(params: {
   if (params.role !== "all") search.set("role", params.role);
   if (params.tier !== "all") search.set("tier", params.tier);
   if (params.status !== "all") search.set("status", params.status);
+  if(params.country) search.set("country",params.country);if(params.userType) search.set("userType",params.userType);
+  if(params.provider !== "all") search.set("provider",params.provider);if(params.segment !== "all") search.set("segment",params.segment);if(params.sort !== "newest") search.set("sort",params.sort);
+  if(params.showCountry) search.set("showCountry","1");
   if (params.page > 1) search.set("page", String(params.page));
   const suffix = search.toString();
   return suffix ? `/admin/users?${suffix}` : "/admin/users";
@@ -77,21 +83,26 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const raw = await searchParams;
+  await requireAdmin(); const raw = await searchParams;
   const query = first(raw.q).trim();
   const role = first(raw.role) || "all";
   const tier = first(raw.tier) || "all";
-  const status = first(raw.status) || "all";
+  const status = first(raw.status) === "paid" ? "stripe" : first(raw.status) || "all";
+  const country=first(raw.country).trim().slice(0,100),userType=first(raw.userType).trim().slice(0,100);
+  const {provider,segment,sort}=directoryFilters({provider:first(raw.provider),segment:first(raw.segment),sort:first(raw.sort)});
+  const showCountry=first(raw.showCountry) === "1";
   const requestedPage = positiveInteger(first(raw.page), 1);
-  const result = await getAdminUsers({
+  let result = await getAdminUsers({
     query,
     role,
     tier,
     status,
+    country,userType,provider,segment,sort,
     page: requestedPage,
   });
   const totalPages = Math.max(1, Math.ceil(result.total / ADMIN_USERS_PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
+  if(page !== requestedPage) result=await getAdminUsers({query,role,tier,status,country,userType,provider,segment,sort,page});
 
   return (
     <section className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
@@ -110,7 +121,7 @@ export default async function AdminUsersPage({
         </div>
         <div className="rounded-2xl border border-[#dfe4dc] bg-white px-4 py-3 text-sm text-[#697267]">
           <strong className="text-[#354035]">{result.total}</strong>{" "}
-          {result.total === 1 ? "matching user" : "matching users"}
+          {result.total === 1 ? "matching user" : "matching users"} · <Link className="underline" href="/admin/analytics/guests">Guest directory</Link>
         </div>
       </div>
 
@@ -169,7 +180,7 @@ export default async function AdminUsersPage({
             className="w-full rounded-xl border border-[#d9dfd5] bg-[#fbfcfa] px-3 py-2.5 text-sm outline-none focus:border-[#88a879]"
           >
             <option value="all">All statuses</option>
-            <option value="paid">Paid premium</option>
+            <option value="stripe">Stripe access (not verified payment)</option>
             <option value="complimentary">Complimentary</option>
             <option value="free">Free</option>
             <option value="suspended">Suspended</option>
@@ -177,10 +188,18 @@ export default async function AdminUsersPage({
           </select>
         </label>
 
+        <label className="text-xs">Declared country<input name="country" defaultValue={country} className="block w-full rounded-xl border px-3 py-2.5 text-sm" /></label>
+        <label className="text-xs">Declared user type<input name="userType" defaultValue={userType} className="block w-full rounded-xl border px-3 py-2.5 text-sm" /></label>
+        <label className="text-xs">Sign-in method<select name="provider" defaultValue={provider} className="block w-full rounded-xl border px-3 py-2.5 text-sm"><option value="all">All methods</option><option value="google">Google</option><option value="email">Email</option></select></label>
+        <label className="text-xs">Segment<select name="segment" defaultValue={segment} className="block w-full rounded-xl border px-3 py-2.5 text-sm"><option value="all">All users</option><option value="recent">Recently registered (30 days)</option><option value="trial_expiring">Recorded trial expires within seven days</option><option value="observed_engaged">Observed four active days (30 days)</option><option value="observed_core">Observed saved-lesson workflow</option><option value="observed_expired_trial">Observed activity with expired trial</option></select></label>
+        <label className="text-xs">Sort<select name="sort" defaultValue={sort} className="block w-full rounded-xl border px-3 py-2.5 text-sm"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name">Name</option><option value="last_sign_in">Last sign-in</option></select></label>
+        <label className="text-xs"><input type="checkbox" name="showCountry" value="1" defaultChecked={showCountry} /> Show declared country</label>
+
         <button type="submit" className="btn btn-primary px-5 py-2.5 text-sm">
           Apply
         </button>
       </form>
+      <p className="mt-3 text-xs text-[#778075]">Observed activity segments are partial and consent-dependent. A recorded trial can overlap paid or complimentary access. Never-active, inactive and payment-backed segments are unavailable when activity or payment evidence is incomplete. Verification and acquisition-source filters are unavailable in this directory.</p>
 
       <div className="mt-5 overflow-hidden rounded-2xl border border-[#dfe4dc] bg-white shadow-[0_10px_28px_rgba(52,65,48,0.04)]">
         {result.users.length ? (
@@ -191,6 +210,7 @@ export default async function AdminUsersPage({
                   <th className="px-5 py-3.5">User</th>
                   <th className="px-4 py-3.5">Role</th>
                   <th className="px-4 py-3.5">User type</th>
+                  {showCountry && <th className="px-4 py-3.5">Declared country</th>}
                   <th className="px-4 py-3.5">Tier</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-4 py-3.5">Joined</th>
@@ -222,6 +242,7 @@ export default async function AdminUsersPage({
                       </span>
                     </td>
                     <td className="px-4 py-4 text-sm text-[#667066]">{user.userType ?? "Not set"}</td>
+                    {showCountry && <td className="px-4 py-4 text-sm text-[#667066]">{user.countryRegion ?? "Not set"}</td>}
                     <td className="px-4 py-4">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${badgeClass(user.tier)}`}>
                         {user.tier}
@@ -281,7 +302,7 @@ export default async function AdminUsersPage({
           className="mt-5 flex items-center justify-between gap-4"
         >
           <Link
-            href={pageHref({ query, role, tier, status, page: Math.max(1, page - 1) })}
+            href={pageHref({ query, role, tier, status,country,userType,provider,segment,sort,showCountry, page: Math.max(1, page - 1) })}
             aria-disabled={page <= 1}
             className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold ${
               page <= 1
@@ -296,7 +317,7 @@ export default async function AdminUsersPage({
             Page <strong>{page}</strong> of <strong>{totalPages}</strong>
           </p>
           <Link
-            href={pageHref({ query, role, tier, status, page: Math.min(totalPages, page + 1) })}
+            href={pageHref({ query, role, tier, status,country,userType,provider,segment,sort,showCountry, page: Math.min(totalPages, page + 1) })}
             aria-disabled={page >= totalPages}
             className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold ${
               page >= totalPages

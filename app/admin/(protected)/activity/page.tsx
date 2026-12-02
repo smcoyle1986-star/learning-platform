@@ -2,6 +2,7 @@ import { Activity, ArrowLeft, Clock3, MousePointerClick, Users } from "lucide-re
 import Link from "next/link";
 
 import { requireAdmin } from "@/lib/admin/auth";
+import { reportingPeriod } from "@/lib/admin/reporting/periods";
 import { getAdminActivitySnapshot, type AdminActivityEvent } from "@/lib/admin/activity";
 import { formatKst } from "@/lib/admin/time";
 
@@ -55,10 +56,11 @@ export default async function AdminActivityPage({
   const period = first(params.period) || "30";
   const periodDays = periodValue(period);
   const selectedKey = first(params.session);
-  const activity = await getAdminActivitySnapshot(periodDays);
+  const range = reportingPeriod({ period: periodDays === null ? "all" : String(periodDays) });
+  const activity = await getAdminActivitySnapshot(range);
   const selected = selectedKey ? activity.sessions.find((item) => item.key === selectedKey) : null;
   const recentSessions = activity.sessions.slice(0, 100);
-  const periodLabel = periodDays ? `Last ${periodDays} days` : "All time";
+  const periodLabel = periodDays ? `Last ${periodDays} complete days · KST` : "All time";
 
   return (
     <section className="px-5 py-8 sm:px-7 lg:px-10 lg:py-10">
@@ -66,7 +68,7 @@ export default async function AdminActivityPage({
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#718d63]">Consented first-party events</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#2f3a2f] sm:text-4xl">Activity Explorer</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#6e786d]">Follow tracked actions within a browser session across platform tools and Free Games. Times are shown in Korea Standard Time (KST). Session IDs are pseudonymous; account IDs are shortened.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#6e786d]">Follow tracked actions within a browser session across platform tools and Free Games. Times are shown in Korea Standard Time (KST). Known internal accounts and linked guest identities are excluded; unidentified guests remain. Session IDs are pseudonymous; account IDs are shortened.</p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#dfe4dc] bg-white px-3 py-2 text-[#687268]"><MousePointerClick aria-hidden="true" className="h-3.5 w-3.5" />{activity.events.toLocaleString()} events</span>

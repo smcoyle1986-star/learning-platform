@@ -25,6 +25,8 @@ import type { LessonCard } from "@/lib/lessons/types";
 import { markExitPromptDismissed, storePendingExitLesson, wasExitPromptDismissed } from "@/lib/lessons/exit-pending";
 import { useRouter } from "next/navigation";
 import { findTopicForCards, getGameTopic } from "@/lib/games/topics";
+import { trackAnalyticsEvent } from "@/lib/analytics/client";
+import { hasAnalyticsConsent } from "@/lib/privacy/consent";
 
 
 type Card = {
@@ -63,6 +65,10 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
   const [guideCompleted, setGuideCompleted] = useState(false);
   const [classroomExitPromptOpen, setClassroomExitPromptOpen] = useState(false);
   const classroomExitPendingRef = useRef(false);
+  const recordedInteractionRef = useRef(false);
+  const analyticsAuthRef = useRef({userId:user?.id ?? null, loading:authLoading});
+  useEffect(() => { analyticsAuthRef.current = {userId:user?.id ?? null, loading:authLoading}; }, [user?.id,authLoading]);
+  useEffect(() => { recordedInteractionRef.current = false; }, [user?.id]);
 
   const guideCompletionRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
@@ -267,6 +273,10 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
   }, [cards.length]);
 
   const nextCard = () => {
+    if (!analyticsAuthRef.current.loading && !isDemo && cards.length > 1 && !recordedInteractionRef.current && navigator.doNotTrack !== "1" && hasAnalyticsConsent()) {
+      recordedInteractionRef.current = true;
+      void trackAnalyticsEvent({eventType:"classroom_interaction",itemKey:"classroom",itemLabel:"Classroom interaction",category:"classroom",expectedUserId:analyticsAuthRef.current.userId});
+    }
     if (user && !isDemo && cards.length > 1) void recordActivationUse("classroom").catch(() => {});
     setFade(false);
     setTimeout(() => {

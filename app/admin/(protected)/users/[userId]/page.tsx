@@ -17,6 +17,8 @@ import { notFound } from "next/navigation";
 import { AdminUserActions } from "@/components/admin/AdminUserActions";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getAdminUserDetail } from "@/lib/admin/users";
+import { ProfileTab } from "./profile-tab";
+import { getProfileOverview } from "@/lib/admin/profile-overview";
 
 const dateFormatter = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
@@ -76,8 +78,10 @@ function badgeClass(value: string) {
 
 export default async function AdminUserDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ userId: string }>;
+  searchParams:Promise<Record<string,string|string[]|undefined>>;
 }) {
   const [{ userId }, administrator] = await Promise.all([
     params,
@@ -85,6 +89,9 @@ export default async function AdminUserDetailPage({
   ]);
   const user = await getAdminUserDetail(userId);
   if (!user) notFound();
+  const query=await searchParams; const tab=typeof query.tab === "string" ? query.tab : "overview";
+  if(["activity","resources","membership","history"].includes(tab)) return <ProfileTab user={user} administrator={administrator} tab={tab} query={query} />;
+  const overview=await getProfileOverview(userId).catch(()=>null);
 
   const suspended = isFuture(user.bannedUntil);
   const protectedAccount = user.role !== "user";
@@ -130,6 +137,7 @@ export default async function AdminUserDetailPage({
           )}
         </div>
       </div>
+      <nav aria-label="User profile sections" className="mt-5 flex flex-wrap gap-3 text-sm">{[["overview","Overview"],["activity","Activity"],["resources","Resources"],["membership","Membership & Billing"],["history","Admin History"]].map(([key,label])=><Link key={key} className="rounded-xl border bg-white px-3 py-2 text-[#58754c]" aria-current={key === "overview" ? "page" : undefined} href={`/admin/users/${encodeURIComponent(user.id)}?tab=${key}`}>{label}</Link>)}</nav>
 
       <div className="mt-7 grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
@@ -161,6 +169,11 @@ export default async function AdminUserDetailPage({
                 <DetailRow label="Region" value={user.countryRegion ?? "Not set"} icon={MapPin} />
                 <DetailRow label="Joined" value={formatDate(user.createdAt)} icon={CalendarDays} />
                 <DetailRow label="Last sign-in" value={formatDate(user.lastSignInAt)} icon={KeyRound} />
+                <DetailRow label="Authentication" value={overview?.provider ?? "Unavailable"} icon={KeyRound} />
+                <DetailRow label="Email verification" value={overview?.verification ? overview.verification.verified ? `Verified · ${formatDate(overview.verification.verifiedAt ?? null)}` : "Not currently verified" : "Unavailable"} icon={ShieldCheck} />
+                <DetailRow label="Acquisition source" value={overview?.source ?? "Unknown"} icon={UserRound} />
+                <DetailRow label="First landing page" value={overview?.landing ?? "Unknown"} icon={UserRound} />
+                <DetailRow label="Last recorded meaningful activity" value={overview?.activityAvailable ? overview.lastMeaningful ? `${formatDate(overview.lastMeaningful)} · partial` : "No recorded activity · partial" : "Unavailable"} icon={CalendarDays} />
               </dl>
             </article>
 
@@ -182,7 +195,7 @@ export default async function AdminUserDetailPage({
                       ? "Stripe subscription"
                       : user.hasComplimentaryPremium
                         ? "Complimentary administrator grant"
-                        : "Free account"
+                        : user.trialEndsAt && isFuture(user.trialEndsAt) ? "Welcome trial" : "Free account"
                   }
                   icon={CreditCard}
                 />

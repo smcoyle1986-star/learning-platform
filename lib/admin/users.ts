@@ -9,6 +9,7 @@ export type AdminUserListItem = {
   email: string | null;
   username: string | null;
   userType: string | null;
+  countryRegion: string | null;
   displayName: string | null;
   avatarUrl: string | null;
   role: "owner" | "admin" | "moderator" | "user";
@@ -33,6 +34,8 @@ export type AdminUserList = {
 
 export type AdminUserDetail = AdminUserListItem & {
   countryRegion: string | null;
+  trialStartedAt:string|null;
+  trialEndsAt:string|null;
   effectivePremium: boolean;
   subscription: {
     tier: string | null;
@@ -120,6 +123,7 @@ function listItem(value: unknown): AdminUserListItem {
     email: nullableText(item.email),
     username: nullableText(item.username),
     userType: nullableText(item.user_type),
+    countryRegion:nullableText(item.country_region),
     displayName: nullableText(item.display_name),
     avatarUrl: nullableText(item.avatar_url),
     role: role(item.role),
@@ -142,16 +146,18 @@ export async function getAdminUsers(params: {
   tier?: string;
   status?: string;
   page?: number;
+  country?:string;
+  userType?:string;
+  provider?:string;
+  segment?:string;
+  sort?:string;
 }): Promise<AdminUserList> {
   const page = Math.max(1, Math.floor(params.page ?? 1));
   const offset = (page - 1) * ADMIN_USERS_PAGE_SIZE;
-  const { data, error } = await getSupabaseAdmin().rpc("get_admin_users", {
-    search_query: params.query?.trim() ?? "",
-    role_filter: params.role ?? "all",
-    tier_filter: params.tier ?? "all",
-    status_filter: params.status ?? "all",
-    page_size: ADMIN_USERS_PAGE_SIZE,
-    page_offset: offset,
+  const { data, error } = await getSupabaseAdmin().rpc("classendo_admin_directory", {
+    p_search: params.query?.trim() ?? "",p_role: params.role ?? "all",p_tier: params.tier ?? "all",p_status: params.status ?? "all",
+    p_country:params.country?.trim() ?? "",p_user_type:params.userType?.trim() ?? "",p_provider:params.provider ?? "all",
+    p_segment:params.segment ?? "all",p_sort:params.sort ?? "newest",p_size: ADMIN_USERS_PAGE_SIZE,p_offset: offset,
   });
 
   if (error) {
@@ -159,14 +165,7 @@ export async function getAdminUsers(params: {
   }
 
   const root = record(data);
-  const users = array(root.users).map(listItem);
-  if (users.length) {
-    const { data: profiles, error: profileError } = await getSupabaseAdmin().from("profiles")
-      .select("id,user_type").in("id", users.map((user) => user.id));
-    if (profileError) throw new Error(`Could not load user types: ${profileError.message}`);
-    const types = new Map((profiles ?? []).map((profile: { id: string; user_type: string | null }) => [profile.id, profile.user_type]));
-    for (const user of users) user.userType = types.get(user.id) ?? null;
-  }
+  const users = array(root.users).map(value=>{const row=record(value);return listItem({...row,role:row.account_role,tier:row.effective_tier,status:row.effective_status});});
   return {
     users,
     total: number(root.total),
@@ -191,9 +190,12 @@ export async function getAdminUserDetail(
   }
 
   const root = record(data);
-  const { data: profile, error: profileError } = await getSupabaseAdmin().from("profiles")
-    .select("user_type").eq("id", userId).maybeSingle();
+  const [{data:profile,error:profileError},{data:trial,error:trialError}] = await Promise.all([
+    getSupabaseAdmin().from("profiles").select("user_type").eq("id",userId).maybeSingle(),
+    getSupabaseAdmin().from("user_subscriptions").select("premium_trial_started_at,premium_trial_ends_at").eq("user_id",userId).maybeSingle(),
+  ]);
   if (profileError) throw new Error(`Could not load user type: ${profileError.message}`);
+  if (trialError) throw new Error(`Could not load trial information: ${trialError.message}`);
   const base = listItem({
     ...root,
     user_type: profile?.user_type,
@@ -223,6 +225,7 @@ export async function getAdminUserDetail(
   return {
     ...base,
     countryRegion: nullableText(root.country_region),
+    trialStartedAt:nullableText(trial?.premium_trial_started_at),trialEndsAt:nullableText(trial?.premium_trial_ends_at),
     effectivePremium: bool(root.effective_premium),
     subscription: subscription
       ? {

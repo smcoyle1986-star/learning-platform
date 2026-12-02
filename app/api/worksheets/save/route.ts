@@ -1,6 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 
-import { assertCanCreateWorksheet } from "@/lib/billing/access";
+import { assertCanCreateWorksheet, getBillingAccessForUser } from "@/lib/billing/access";
+import { writeObservation } from "@/lib/activation/observation-write";
+import { shouldRecordNewWorksheet } from "@/lib/activation/worksheet-observation";
 import { saveWorksheet } from "@/lib/worksheets/repository";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
@@ -17,6 +19,7 @@ type SaveWorksheetRequest = {
   isPublic?: boolean;
   cards?: unknown[];
   draft?: Record<string, unknown>;
+  analyticsConsent?: boolean;
 };
 
 function getErrorMessage(error: unknown) {
@@ -65,14 +68,16 @@ export async function POST(request: NextRequest) {
 
     // Saving is durable; metadata intentionally excludes the worksheet name
     // and teacher-entered content.
-    const { error: analyticsError } = await supabase.from("analytics_events").insert({
-      event_type: "worksheet_saved",
-      user_id: user.id,
-      item_key: savedWorksheet.id,
-      item_label: "Worksheet",
-      category: "worksheet",
+    after(async () => {
+      const { error } = await supabase.from("analytics_events").insert({ event_type:"worksheet_saved", user_id:user.id, item_key:savedWorksheet.id, item_label:"Worksheet", category:"worksheet" });
+      if (error) console.error("Worksheet save analytics failed:", error.code);
     });
-    if (analyticsError) console.error("Worksheet save analytics failed:", analyticsError);
+    if(shouldRecordNewWorksheet({worksheetId:body.worksheetId,consent:body.analyticsConsent,origin:request.headers.get("origin"),expectedOrigin:request.nextUrl.origin})) after(async()=>{
+      try {
+        const access=await getBillingAccessForUser(supabase,user.id);
+        await writeObservation(()=>supabase.from("classendo_product_observations").insert({user_id:user.id,kind:"worksheet",resource_id:savedWorksheet.id,resource_key:savedWorksheet.worksheetType,access_at_event:access.accountPlan}));
+      } catch { console.error("Worksheet observation failed"); }
+    });
 
     return NextResponse.json(savedWorksheet);
   } catch (error: unknown) {

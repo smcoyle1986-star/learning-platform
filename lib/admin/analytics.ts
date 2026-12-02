@@ -1,6 +1,8 @@
 import "server-only";
 
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
+import { getReportingExclusions, includeReportEvent } from "./reporting/exclusions";
+import { reportingPeriod } from "./reporting/periods";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -101,40 +103,29 @@ export async function getAdminAnalyticsSnapshot(
   periodDays: number | null,
 ): Promise<AdminAnalyticsSnapshot> {
   const admin = getSupabaseAdmin();
-  const since = periodDays
-    ? new Date(Date.now() - periodDays * 24 * 60 * 60 * 1_000).toISOString()
-    : null;
-  const attributionQuery = admin
-    .from("signup_attributions")
-    .select("utm_source,utm_medium,utm_campaign,referrer_host");
-  if (since) attributionQuery.gte("created_at", since);
-
-  const demoUsageQuery = admin
-    .from("analytics_events")
-    .select("id,session_key")
-    .eq("event_type", "classroom_opened")
-    .eq("item_key", "animals-demo");
-  if (since) demoUsageQuery.gte("created_at", since);
-
-  const [{ data, error }, { data: attributionData, error: attributionError }, { data: demoUsageData, error: demoUsageError }] = await Promise.all([
-    admin.rpc("get_admin_analytics_snapshot", { period_days: periodDays }),
-    attributionQuery,
-    demoUsageQuery,
-  ]);
+  const range = reportingPeriod({ period: periodDays === null ? "all" : String(periodDays) });
+  const exclusions = await getReportingExclusions(false);
+  const attributionData: Array<SignupAttributionRow & { user_id: string }> = [];
+  const demoUsageData: Array<{ id: string; session_key: string | null; user_id: string | null; anonymous_id: string | null }> = [];
+  // Stable paging avoids treating PostgREST's row limit as a complete result.
+  for (const table of ["signup_attributions", "analytics_events"] as const) {
+    for (let offset = 0; offset < 20000; offset += 500) {
+      let query = table === "signup_attributions"
+        ? admin.from(table).select("user_id,utm_source,utm_medium,utm_campaign,referrer_host,created_at")
+        : admin.from(table).select("id,user_id,anonymous_id,session_key,created_at").eq("event_type", "classroom_opened").eq("item_key", "animals-demo");
+      query = query.lt("created_at", range.end).order("created_at", { ascending: false }).order(table === "signup_attributions" ? "user_id" : "id", { ascending: false }).range(offset, offset + 499);
+      if (range.start) query = query.gte("created_at", range.start);
+      const result = await query;
+      if (result.error) throw new Error(`Could not load ${table} analytics: ${result.error.message}`);
+      if (table === "signup_attributions") attributionData.push(...(result.data as unknown as typeof attributionData).filter(row => includeReportEvent(row, exclusions)));
+      else demoUsageData.push(...(result.data as unknown as typeof demoUsageData).filter(row => includeReportEvent(row, exclusions)));
+      if (result.data.length < 500) break;
+      if (offset === 19500) throw new Error("Analytics reached its safety limit; narrow the date range.");
+    }
+  }
+  const { data, error } = await admin.rpc("get_admin_analytics_snapshot", { period_days: periodDays });
   if (error) throw new Error(`Could not load analytics: ${error.message}`);
-  if (attributionError) {
-    throw new Error(`Could not load signup attribution: ${attributionError.message}`);
-  }
-  if (demoUsageError) {
-    throw new Error(`Could not load Animals demo usage: ${demoUsageError.message}`);
-  }
-
-  // A visitor can refresh or return to the demo within one browser session.
-  // Count that as one demo start, while retaining an id fallback for legacy
-  // records without a session key.
-  const animalsDemoStarts = new Set(
-    (demoUsageData ?? []).map((item) => item.session_key || item.id),
-  ).size;
+  const animalsDemoStarts = new Set(demoUsageData.map((item) => item.session_key || item.id)).size;
 
   const sourceCounts = new Map<string, AdminAnalyticsRankedItem>();
   for (const item of (attributionData ?? []) as SignupAttributionRow[]) {

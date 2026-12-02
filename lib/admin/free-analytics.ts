@@ -1,6 +1,10 @@
 import "server-only";
 
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
+import { getReportingExclusions, includeReportEvent } from "./reporting/exclusions";
+import { kstDay, type ReportPeriod } from "./reporting/periods";
+import { guestActivity } from "./reporting/guest-activity";
+import { recordIdentityDay } from "./reporting/identity-days";
 
 export type FreeAnalyticsItem = { label: string; category: string | null; count: number };
 export type FreeAnalyticsBreakdownItem = FreeAnalyticsItem & {
@@ -10,15 +14,17 @@ export type FreeAnalyticsBreakdownItem = FreeAnalyticsItem & {
   ownVocabularyClicks: number;
   signupStarts: number;
   signupCompletions: number;
+  recordedIdentities: number;
+  repeatIdentities: number;
 };
 export type FreeAnalyticsFunnelStage = {
   key: string;
   label: string;
   sessions: number;
-  previousRate: number | null;
 };
 
 export type FreeAnalyticsSnapshot = {
+  guestActivity: {active:number;returning:number};
   periodDays: number | null;
   summary: {
     hubSessions: number;
@@ -27,9 +33,6 @@ export type FreeAnalyticsSnapshot = {
     completions: number;
     signupStarts: number;
     signupCompletions: number;
-    startRate: number;
-    completionRate: number;
-    signupRate: number;
     demoStarts: number;
     startedWithoutInteraction: number;
     interactedWithoutCompletion: number;
@@ -41,6 +44,7 @@ export type FreeAnalyticsSnapshot = {
   conversionFunnel: FreeAnalyticsFunnelStage[];
   games: FreeAnalyticsBreakdownItem[];
   topics: FreeAnalyticsBreakdownItem[];
+  topicsById: FreeAnalyticsBreakdownItem[];
   campaigns: FreeAnalyticsBreakdownItem[];
   countries: FreeAnalyticsBreakdownItem[];
   devices: FreeAnalyticsBreakdownItem[];
@@ -51,6 +55,8 @@ export type FreeAnalyticsSnapshot = {
 
 type EventRow = {
   id: string;
+  user_id: string | null;
+  anonymous_id: string | null;
   event_type: string;
   game_key: string | null;
   topic_id: string | null;
@@ -92,10 +98,6 @@ function uniqueCount(rows: EventRow[]) {
   return new Set(rows.map(sessionId)).size;
 }
 
-function percent(numerator: number, denominator: number) {
-  return denominator ? Math.round((numerator / denominator) * 100) : 0;
-}
-
 function ranked(rows: EventRow[], key: (row: EventRow) => string | null, category?: (row: EventRow) => string | null): FreeAnalyticsItem[] {
   const items = new Map<string, { category: string | null; sessions: Set<string> }>();
   for (const row of rows) {
@@ -112,7 +114,7 @@ function ranked(rows: EventRow[], key: (row: EventRow) => string | null, categor
 
 function funnelBreakdown(rows: EventRow[], key: (row: EventRow) => string | null, category?: (row: EventRow) => string | null): FreeAnalyticsBreakdownItem[] {
   const stages = ["game_started", "meaningful_interaction", "game_completed", "use_own_vocabulary_clicked", "signup_started", "signup_completed"] as const;
-  const items = new Map<string, { label: string; category: string | null; all: Set<string>; counts: Record<(typeof stages)[number], Set<string>> }>();
+  const items = new Map<string, { label: string; category: string | null; all: Set<string>; counts: Record<(typeof stages)[number], Set<string>>; identities:Map<string,Set<string>> }>();
   for (const row of rows) {
     const label = key(row);
     if (!label) continue;
@@ -121,11 +123,15 @@ function funnelBreakdown(rows: EventRow[], key: (row: EventRow) => string | null
       label,
       category: category?.(row) ?? null,
       all: new Set<string>(),
+      identities: new Map<string,Set<string>>(),
       counts: Object.fromEntries(stages.map((stage) => [stage, new Set<string>()])) as Record<(typeof stages)[number], Set<string>>,
     };
     const session = sessionId(row);
     item.all.add(session);
     if (stages.includes(row.event_type as (typeof stages)[number])) item.counts[row.event_type as (typeof stages)[number]].add(session);
+    if(row.event_type === "meaningful_interaction") {
+      recordIdentityDay(item.identities,row);
+    }
     items.set(id, item);
   }
   return [...items.values()].map((item) => ({
@@ -138,6 +144,8 @@ function funnelBreakdown(rows: EventRow[], key: (row: EventRow) => string | null
     ownVocabularyClicks: item.counts.use_own_vocabulary_clicked.size,
     signupStarts: item.counts.signup_started.size,
     signupCompletions: item.counts.signup_completed.size,
+    recordedIdentities:item.identities.size,
+    repeatIdentities:[...item.identities.values()].filter(days=>days.size>1).length,
   })).sort((a, b) => b.starts - a.starts || b.count - a.count || a.label.localeCompare(b.label));
 }
 
@@ -152,34 +160,44 @@ function campaignDetail(row: EventRow) {
   return detail || null;
 }
 
-export async function getFreeAnalyticsSnapshot(periodDays: number | null): Promise<FreeAnalyticsSnapshot> {
+export async function getFreeAnalyticsSnapshot(period: ReportPeriod, includeInternal = false, knownExclusions?: Awaited<ReturnType<typeof getReportingExclusions>>, includeGuestClassroom=false): Promise<FreeAnalyticsSnapshot> {
   const admin = getSupabaseAdmin();
-  const since = periodDays ? new Date(Date.now() - periodDays * 86_400_000).toISOString() : null;
-  const eventsQuery = admin
-    .from("free_game_events")
-    .select("id,event_type,game_key,topic_id,topic_label,topic_category,account_tier,action,session_key,utm_source,utm_medium,utm_campaign,referrer_host,landing_path,country_code,device_type,created_at")
-    .order("created_at", { ascending: false })
-    .limit(20_000);
-  if (since) eventsQuery.gte("created_at", since);
-
-  const demoQuery = admin.from("analytics_events").select("id,session_key").eq("event_type", "classroom_opened").eq("item_key", "animals-demo");
-  if (since) demoQuery.gte("created_at", since);
-
-  const [{ data, error }, { data: demoData, error: demoError }] = await Promise.all([eventsQuery, demoQuery]);
-  if (error && !/free_game_events|relation/i.test(error.message)) throw new Error(`Could not load Free Games analytics: ${error.message}`);
-  if (demoError) throw new Error(`Could not load Demo Lesson analytics: ${demoError.message}`);
-
-  const rows = (data ?? []) as EventRow[];
+  const exclusions = knownExclusions ?? await getReportingExclusions(includeInternal);
+  const rows: EventRow[] = [];
+  const demoRows: Array<{id: string; session_key: string | null; user_id: string | null; anonymous_id: string | null}> = [];
+  const classroomRows: Array<{user_id:string|null;anonymous_id:string|null;session_key:string|null;event_type:string;created_at:string}> = [];
+  // Database API page caps vary; stable ordering and explicit safety limits prevent silent truncation.
+  for (const table of ["free_game_events", "analytics_events"] as const) {
+    for (let offset = 0; offset < 20000; offset += 500) {
+      let query = table === "free_game_events"
+        ? admin.from(table).select("id,user_id,anonymous_id,event_type,game_key,topic_id,topic_label,topic_category,account_tier,action,session_key,utm_source,utm_medium,utm_campaign,referrer_host,landing_path,country_code,device_type,created_at")
+        : admin.from(table).select("id,user_id,anonymous_id,session_key,created_at").eq("event_type", "classroom_opened").eq("item_key", "animals-demo");
+      query = query.lt("created_at", period.end).order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 499);
+      if (period.start) query = query.gte("created_at", period.start);
+      const { data, error } = await query;
+      if (error) throw new Error(`Could not load ${table} analytics: ${error.message}`);
+      if (table === "free_game_events") rows.push(...(data as unknown as EventRow[]).filter(row => includeReportEvent(row, exclusions)));
+      else demoRows.push(...(data as unknown as typeof demoRows).filter(row => includeReportEvent(row, exclusions)));
+      if (data.length < 500) break;
+      if (offset === 19500) throw new Error("Free Games reporting reached its safety limit; narrow the date range.");
+    }
+  }
+  for(let offset=0;includeGuestClassroom && offset<20000;offset+=500) {
+    let q=admin.from("analytics_events").select("id,user_id,anonymous_id,session_key,event_type,created_at").eq("event_type","classroom_interaction").is("user_id",null).lt("created_at",period.end).order("created_at").order("id").range(offset,offset+499);
+    if(period.start) q=q.gte("created_at",period.start);
+    const result=await q; if(result.error) throw result.error;
+    classroomRows.push(...result.data.filter(row=>includeReportEvent(row,exclusions)));
+    if(result.data.length<500) break;
+    if(offset===19500) throw new Error("Classroom observation limit reached; narrow the date range.");
+  }
   const rowsFor = (eventType: string) => rows.filter((row) => row.event_type === eventType);
-  const funnel = FUNNEL_STAGES.map((stage, index) => {
+  const funnel = FUNNEL_STAGES.map((stage) => {
     const sessions = uniqueCount(rowsFor(stage.eventType));
-    const previousSessions = index ? uniqueCount(rowsFor(FUNNEL_STAGES[index - 1].eventType)) : 0;
-    return { key: stage.key, label: stage.label, sessions, previousRate: index ? percent(sessions, previousSessions) : null };
+    return { key: stage.key, label: stage.label, sessions };
   });
-  const conversionFunnel = CONVERSION_STAGES.map((stage, index) => {
+  const conversionFunnel = CONVERSION_STAGES.map((stage) => {
     const sessions = uniqueCount(rowsFor(stage.eventType));
-    const previousSessions = index ? uniqueCount(rowsFor(CONVERSION_STAGES[index - 1].eventType)) : 0;
-    return { key: stage.key, label: stage.label, sessions, previousRate: index ? percent(sessions, previousSessions) : null };
+    return { key: stage.key, label: stage.label, sessions };
   });
   const starts = funnel.find((stage) => stage.key === "started")?.sessions ?? 0;
   const meaningfulInteractions = funnel.find((stage) => stage.key === "interacted")?.sessions ?? 0;
@@ -196,7 +214,7 @@ export async function getFreeAnalyticsSnapshot(periodDays: number | null): Promi
 
   const buckets = new Map<string, { date: string; starts: Set<string>; interactions: Set<string>; completions: Set<string>; signups: Set<string> }>();
   for (const row of rows) {
-    const date = row.created_at.slice(0, 10);
+    const date = kstDay(row.created_at);
     const item = buckets.get(date) ?? { date, starts: new Set<string>(), interactions: new Set<string>(), completions: new Set<string>(), signups: new Set<string>() };
     if (row.event_type === "game_started") item.starts.add(sessionId(row));
     if (row.event_type === "meaningful_interaction") item.interactions.add(sessionId(row));
@@ -206,7 +224,8 @@ export async function getFreeAnalyticsSnapshot(periodDays: number | null): Promi
   }
 
   return {
-    periodDays,
+    guestActivity: guestActivity([...rows,...classroomRows]),
+    periodDays: ["7", "30", "90"].includes(period.key) ? Number(period.key) : null,
     summary: {
       hubSessions,
       starts,
@@ -214,10 +233,7 @@ export async function getFreeAnalyticsSnapshot(periodDays: number | null): Promi
       completions,
       signupStarts,
       signupCompletions,
-      startRate: percent(starts, hubSessions),
-      completionRate: percent(completions, meaningfulInteractions),
-      signupRate: percent(signupCompletions, signupStarts),
-      demoStarts: new Set((demoData ?? []).map((item) => item.session_key || item.id)).size,
+      demoStarts: new Set(demoRows.map((item) => item.session_key || item.id)).size,
       startedWithoutInteraction,
       interactedWithoutCompletion,
       anotherGames: uniqueCount(rowsFor("another_game_selected")),
@@ -228,6 +244,7 @@ export async function getFreeAnalyticsSnapshot(periodDays: number | null): Promi
     conversionFunnel,
     games: funnelBreakdown(rows, (row) => row.game_key),
     topics: funnelBreakdown(rows, (row) => row.topic_label, (row) => row.topic_category),
+    topicsById: funnelBreakdown(rows, (row) => row.topic_id, (row) => row.topic_category),
     campaigns: funnelBreakdown(rows, campaignLabel, campaignDetail),
     countries: funnelBreakdown(rows, (row) => row.country_code || "Unknown country"),
     devices: funnelBreakdown(rows, (row) => row.device_type || "Unknown device"),

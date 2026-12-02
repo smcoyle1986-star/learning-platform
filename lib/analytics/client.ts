@@ -10,6 +10,7 @@ type AnalyticsEvent = {
     | "worksheet_generated"
     | "flashcards_opened"
     | "classroom_opened"
+    | "classroom_interaction"
     | "lesson_pack_viewed"
     | "lesson_pack_downloaded"
     | "dashboard_opened"
@@ -19,6 +20,7 @@ type AnalyticsEvent = {
   itemKey?: string;
   itemLabel: string;
   category?: string;
+  expectedUserId?: string | null;
 };
 
 const SESSION_KEY = "classendo-analytics-session";
@@ -74,6 +76,7 @@ export async function trackAnalyticsEvent(event: AnalyticsEvent) {
   if (typeof window === "undefined" || navigator.doNotTrack === "1" || !hasAnalyticsConsent()) return;
   try {
     const { data } = await supabase.auth.getSession();
+    if (event.expectedUserId !== undefined && (data.session?.user.id ?? null) !== event.expectedUserId) return;
     await fetch("/api/analytics/events", {
       method: "POST",
       keepalive: true,

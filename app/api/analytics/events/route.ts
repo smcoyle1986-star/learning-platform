@@ -13,6 +13,7 @@ const EVENT_TYPES = new Set([
   "worksheet_generated",
   "flashcards_opened",
   "classroom_opened",
+  "classroom_interaction",
   "lesson_pack_viewed",
   "lesson_pack_downloaded",
   "dashboard_opened",

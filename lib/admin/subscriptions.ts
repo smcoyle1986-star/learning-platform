@@ -1,9 +1,8 @@
 import "server-only";
 
-import { unstable_cache } from "next/cache";
-
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
-import { getStripeServer } from "@/lib/server/stripe";
+import { getCachedStripeSubscriptions } from "@/lib/admin/reporting/stripe-financials";
+import type { FinancialSubscription } from "@/lib/admin/reporting/financial-measures";
 
 export const ADMIN_SUBSCRIPTIONS_PAGE_SIZE = 25;
 
@@ -81,28 +80,6 @@ function sameInstant(left: string | null, right: string | null) {
   return Math.abs(new Date(left).getTime() - new Date(right).getTime()) < 1000;
 }
 
-const retrieveStripeSubscription = unstable_cache(
-  async (subscriptionId: string) => {
-    const subscription = await getStripeServer().subscriptions.retrieve(subscriptionId);
-    const item = subscription.items.data[0];
-    const currentPeriodEnd = item?.current_period_end
-      ? new Date(item.current_period_end * 1000).toISOString()
-      : null;
-    const billingInterval = interval(item?.price?.recurring?.interval);
-
-    return {
-      status: subscription.status,
-      priceId: item?.price?.id ?? null,
-      billingInterval,
-      currentPeriodEnd,
-      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
-      livemode: Boolean(subscription.livemode),
-    };
-  },
-  ["admin-subscription-stripe-record"],
-  { revalidate: 5 * 60 },
-);
-
 function stripeDashboardUrl(params: {
   livemode: boolean | null;
   resource: "customers" | "subscriptions";
@@ -113,7 +90,7 @@ function stripeDashboardUrl(params: {
   return `https://dashboard.stripe.com${mode}/${params.resource}/${encodeURIComponent(params.id)}`;
 }
 
-async function enrichSubscription(value: unknown): Promise<AdminSubscription> {
+function enrichSubscription(value: unknown, remoteSubscriptions:Map<string,FinancialSubscription>|null): AdminSubscription {
   const item = record(value);
   const stripeSubscriptionId = nullableText(item.stripe_subscription_id);
   const localStatus = text(item.status, "unknown");
@@ -135,7 +112,9 @@ async function enrichSubscription(value: unknown): Promise<AdminSubscription> {
 
   if (stripeSubscriptionId) {
     try {
-      const remote = await retrieveStripeSubscription(stripeSubscriptionId);
+      const found = remoteSubscriptions?.get(stripeSubscriptionId);
+      if(!found) throw new Error("Stripe subscription unavailable");
+      const remote={status:found.status,priceId:found.items[0]?.priceId ?? null,billingInterval:interval(found.items[0]?.interval),currentPeriodEnd:found.items[0]?.periodEnd ?? null,cancelAtPeriodEnd:found.cancelAtPeriodEnd,livemode:found.livemode};
       status = remote.status;
       billingInterval = remote.billingInterval;
       currentPeriodEnd = remote.currentPeriodEnd;
@@ -213,11 +192,10 @@ export async function getAdminSubscriptions(params: {
 
   const root = record(data);
   const summary = record(root.summary);
+  const remoteSubscriptions=await getCachedStripeSubscriptions().catch(()=>null);
 
   return {
-    subscriptions: await Promise.all(
-      array(root.subscriptions).map(enrichSubscription),
-    ),
+    subscriptions: array(root.subscriptions).map(item=>enrichSubscription(item,remoteSubscriptions)),
     total: count(root.total),
     limit: count(root.limit) || ADMIN_SUBSCRIPTIONS_PAGE_SIZE,
     offset: count(root.offset),

@@ -3,6 +3,7 @@ import { SupabaseClient } from "@supabase/supabase-js";
 import { LessonCard, type LessonContentType } from "@/lib/lessons/types";
 import { normalizeLessonCard } from "@/lib/lessons/tray";
 import { SavedWorksheetRecord, WorksheetDraft, WorksheetType } from "@/lib/worksheets/types";
+import { hasAnalyticsConsent } from "@/lib/privacy/consent";
 
 type SaveWorksheetInput = {
   worksheetId?: string | null;
@@ -153,7 +154,7 @@ export async function saveWorksheetFromClient(
       "Content-Type": "application/json",
       ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
     },
-    body: JSON.stringify(input),
+    body: JSON.stringify({...input, analyticsConsent:typeof navigator !== "undefined" && navigator.doNotTrack !== "1" && hasAnalyticsConsent()}),
   });
 
   const payload = await response.json().catch(() => null);

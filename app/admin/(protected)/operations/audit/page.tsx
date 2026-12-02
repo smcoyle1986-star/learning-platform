@@ -1,0 +1,9 @@
+import Link from "next/link";
+import { requireOwner } from "@/lib/admin/auth";
+import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
+import { formatKst } from "@/lib/admin/time";
+export default async function Audit({searchParams}:{searchParams:Promise<{page?:string}>}) {
+ await requireOwner({requireMfa:true});const p=await searchParams;const page=Math.max(1,Math.min(100000,Number.parseInt(p.page ?? "1",10) || 1));const size=25;
+ const result=await getSupabaseAdmin().from("admin_audit_logs").select("id,action,target_type,created_at",{count:"exact"}).order("created_at",{ascending:false}).order("id",{ascending:false}).range((page-1)*size,page*size-1);
+ return <section className="px-5 py-8 sm:px-7 lg:px-10"><Link className="underline" href="/admin/operations?tab=security">← Settings & Security</Link><h1 className="mt-5 text-3xl font-semibold">Administrative audit</h1><p className="mt-2 text-sm text-[#778075]">Owner MFA required. Sensitive before/after data and credentials are not displayed.</p><div className="mt-5 rounded-2xl border bg-white p-5">{result.error ? <p role="alert">Audit history is unavailable.</p> : (result.data ?? []).length ? <ol className="divide-y">{result.data!.map(row=><li key={row.id} className="py-3 text-sm">{row.action} · {row.target_type} <time className="text-xs text-[#778075]">{formatKst(row.created_at)}</time></li>)}</ol> : <p>No recorded audit events.</p>}{!result.error && <nav className="mt-4 flex gap-4 text-sm" aria-label="Audit pages"><Link className={page<=1 ? "pointer-events-none opacity-40" : "underline"} href={`/admin/operations/audit?page=${Math.max(1,page-1)}`}>Previous</Link><span>Page {page}</span><Link className={page*size >= (result.count ?? 0) ? "pointer-events-none opacity-40" : "underline"} href={`/admin/operations/audit?page=${page+1}`}>Next</Link></nav>}</div></section>;
+}
