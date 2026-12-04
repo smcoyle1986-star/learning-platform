@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, Gamepad2, HelpCircle, Play, Sparkles, X } from "lucide-react";
-import { GameHowToModal } from "@/components/games/GameHowToModal";
+import { GameHowToModal, type GameGuideId } from "@/components/games/GameHowToModal";
 import PageHeader from "@/components/navigation/PageHeader";
 import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import { GAME_NAMES, getGameTopic, findTopicForCards, topicsUrl, gameUrl } from "@/lib/games/topics";
@@ -113,7 +113,7 @@ function GameEngine({ cards, onExit }: GameEngineProps) {
 /* -------------------------
    Games list + mapping
    ------------------------- */
-const GAMES: { title: string; id: string; subtitle?: string; image?: string }[] = [
+const GAMES: { title: string; id: GameGuideId; subtitle?: string; image?: string }[] = [
   { title: "Image Reveal", id: "image-reveal", subtitle: "Reveal parts of the picture", image: "/games/image-reveal-art.png" },
   { title: "KaBoom!", id: "kaboom", subtitle: "Avoid the bombs and score points", image: "/games/kaboom-art.png" },
   { title: "Spin and Speak", id: "spin-and-speak", subtitle: "Spin the wheel for quick class practice", image: "/games/spin-and-speak-art.png" },
@@ -198,6 +198,7 @@ export default function GamesLandingPage() {
     id: featuredGameId,
     title: "Whack-a-Word",
     subtitle: "Spot the right vocabulary word before it disappears.",
+    image: undefined,
   };
 
   useEffect(() => {

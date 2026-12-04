@@ -1015,7 +1015,7 @@ export default function MemoryFlipPage() {
             <GameWinnerModal
               scoreTeams={teams}
               title="Memory Flip complete!"
-              message={`${teams.reduce((best, team) => team.score > best.score ? team : best, teams[0])?.name ?? "Your class"} matched the most pairs.`}
+              message={`${teams.reduce((best, team) => team.score > best.score ? team : best, teams[0])?.name ?? "Your class"} scored the most points.`}
               onClose={() => setWinnerModalOpen(false)}
               onPlayAgain={resetGame}
               onReturnToGames={() => router.push("/games")}
