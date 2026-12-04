@@ -19,8 +19,8 @@
   --color-primary-hover: #15307f;  /* brand blue hover (if needed) */
 
   /* Accent (used for primary CTA across app; not blue) */
-  --color-accent: #7fa36a;         /* homepage CTA green */
-  --color-accent-hover: #6f955b;   /* CTA hover */
+  --color-accent: #285e3c;         /* primary action green */
+  --color-accent-hover: #204d30;
 
   --color-primary-soft: #eef2ff;   /* soft primary for backgrounds & pills */
 

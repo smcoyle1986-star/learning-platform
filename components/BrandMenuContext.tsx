@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 type BrandMenuContextValue = {
   isOpen: boolean;
@@ -13,11 +13,12 @@ const BrandMenuContext = createContext<BrandMenuContextValue | null>(null);
 
 export function BrandMenuProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const close = useCallback(() => setIsOpen(false), []);
 
   const value: BrandMenuContextValue = {
     isOpen,
     open: () => setIsOpen(true),
-    close: () => setIsOpen(false),
+    close,
     toggle: () => setIsOpen((v) => !v),
   };
 

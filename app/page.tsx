@@ -1,39 +1,52 @@
 import Link from "next/link";
-import { Play } from "lucide-react";
+import { ArrowRight, BookOpen, MonitorPlay, Printer, Gamepad2 } from "lucide-react";
+import Image from "next/image";
+import { HeroActions, PlanAction, ClosingAction } from "@/components/landing/HomeActions";
+import { LANDING_HERO_TITLE } from "@/lib/landing/content";
+import { LANDING_FAQ_PREVIEW } from "@/lib/landing/faq";
 
-import LandingCarousel from "@/components/landing/LandingCarousel";
-import ActivationChecklistSlot from "@/components/dashboard/ActivationChecklistSlot";
-import LandingHomepageSections from "@/components/landing/LandingHomepageSections";
-import { LANDING_HERO_DESCRIPTION, LANDING_HERO_TITLE } from "@/lib/landing/content";
+const animalImage = (word: string) => `/resources/animals-vocabulary-beginner-esl/${word}.png`;
+const tools = [["Classroom games", "/games"], ["Worksheets", "/worksheets"], ["Printables", "/printables"], ["Lesson plans", "/lessons"]];
 
 export default function HomePage() {
-  return (
-    <main className="min-h-screen bg-[#f7f6f2] text-[#2f3a2f]">
-      <ActivationChecklistSlot />
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-12 md:py-24">
-        <div>
-          <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-[#6d8160]">
-            Live ESL &amp; EFL teaching tool
-          </p>
-          <h1 className="mb-5 max-w-3xl whitespace-pre-line text-4xl font-semibold leading-tight sm:text-5xl md:mb-6">
-            {LANDING_HERO_TITLE}
-          </h1>
-          <p className="mb-7 max-w-xl text-base leading-7 text-[#5c665c] sm:text-lg sm:leading-8 md:mb-8">
-            {LANDING_HERO_DESCRIPTION}
-          </p>
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <Link href="/games" className="btn btn-primary px-7 py-4 text-base shadow-[0_16px_34px_rgba(88,133,72,0.20)]">
-              <Play size={19} fill="currentColor" /> Play Free Games
-            </Link>
-            <Link href="/demo/animals" className="btn btn-secondary bg-white px-6 py-4">Try the Classendo Demo</Link>
-          </div>
-          <p className="mt-3 text-sm font-medium text-[#667663]">Play teacher-led classroom games with ready-made topics. No signup needed.</p>
+  return <main className="bg-[#f7f6f2] text-[#243528]">
+    <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:pb-24 lg:pt-20">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#537153]">Live ESL &amp; EFL teaching tool</p>
+        <h1 className="mt-5 max-w-xl whitespace-pre-line text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">{LANDING_HERO_TITLE}</h1>
+        <p className="mt-6 max-w-xl text-base leading-7 text-[#536255] sm:text-lg sm:leading-8">Choose your lesson cards once, present them full screen, annotate as you teach, then reuse the same lesson in games, worksheets, printables, and activities.</p>
+        <div className="mt-8"><HeroActions /></div>
+      </div>
+      <figure className="relative rounded-[2rem] bg-[#dfead8] p-3 sm:p-5">
+        <div className="overflow-hidden rounded-[1.3rem] bg-white"><Image src="/classroom-annotated.webp" alt="Classroom Mode showing the word throw with a teacher’s sentence annotations" className="aspect-[16/10] w-full object-contain" width={1024} height={640} sizes="(max-width: 1023px) 100vw, 55vw" priority /></div>
+        <figcaption className="px-2 pb-1 pt-4 text-sm font-medium text-[#46634a]">Present, annotate and teach on your classroom screen.</figcaption>
+      </figure>
+    </section>
+
+    <section className="bg-[#eaf1e6] px-5 py-16 sm:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#537153]">How Classendo works</p>
+        <div className="mt-4 grid gap-5 lg:grid-cols-2 lg:items-end"><h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Teach live. Reuse the same lesson.</h2><p className="max-w-xl text-base leading-7 text-[#536255]">Build your visual lesson once, then open it in Classroom Mode for live teaching. From there, the same cards stay ready for games, worksheets, printables, and lesson planning.</p></div>
+        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+          <article className="rounded-3xl bg-white p-6 sm:p-8"><div className="flex items-center gap-3 text-[#396b48]"><BookOpen size={22} /><span className="text-xs font-bold uppercase tracking-widest">Build</span></div><h3 className="mt-4 text-2xl font-semibold">Choose your cards</h3><p className="mt-3 leading-7 text-[#5c6b5d]">Choose the vocabulary and images you want to teach once.</p><div className="mt-6 flex gap-2" aria-label="Example lesson words">{["dog", "cat", "bird"].map(word => <span key={word} className="flex-1 rounded-xl bg-[#eef4e9] p-2 text-center text-sm font-semibold text-[#45664a]"><Image src={animalImage(word)} alt="" width={160} height={160} className="aspect-square w-full object-contain" />{word}</span>)}</div><Link className="mt-6 inline-flex items-center gap-1 font-semibold text-[#285e3c]" href="/flashcards">Build a lesson <ArrowRight size={17} /></Link></article>
+          <article className="rounded-3xl bg-[#244d36] p-6 text-white sm:p-8"><div className="flex items-center gap-3 text-[#c8e2bf]"><MonitorPlay size={22} /><span className="text-xs font-bold uppercase tracking-widest">Teach</span></div><h3 className="mt-4 text-2xl font-semibold">Open Classroom Mode</h3><p className="mt-3 leading-7 text-[#dce9da]">Present full-screen visuals, guide your class, and annotate while you teach.</p><div className="mt-6 rounded-xl bg-white p-4 text-center text-[#284c35]"><span className="block text-xs text-[#667b66]">Your lesson card</span><Image src={animalImage("dog")} alt="" width={120} height={120} className="mx-auto h-20 w-20 object-contain" /><span className="block text-2xl font-semibold">dog</span></div><Link className="mt-6 inline-flex items-center gap-1 font-semibold text-white" href="/flashcards/classroom">Explore Classroom Mode <ArrowRight size={17} /></Link></article>
+          <article className="rounded-3xl bg-white p-6 sm:p-8"><div className="flex items-center gap-3 text-[#396b48]"><Gamepad2 size={22} /><span className="text-xs font-bold uppercase tracking-widest">Reuse</span></div><h3 className="mt-4 text-2xl font-semibold">Keep the lesson moving</h3><p className="mt-3 leading-7 text-[#5c6b5d]">Move into games, worksheets, printables, and future lessons without rebuilding.</p><div className="mt-6 flex flex-wrap gap-2">{tools.map(([name, href]) => <Link key={href} href={href} className="rounded-full bg-[#eef4e9] px-4 py-2 text-sm font-semibold text-[#315d3d] hover:bg-[#dbead5]">{name} ↗</Link>)}</div></article>
         </div>
+      </div>
+    </section>
 
-        <LandingCarousel />
-      </section>
+    <section className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-20 lg:py-24">
+      <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#537153]">Ready when you are</p><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Try a lesson in your classroom</h2><p className="mt-5 max-w-xl leading-8 text-[#536255]">See how one set of animal cards becomes a full-screen lesson, a game, and a printable activity. The demo is ready to use without an account.</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/demo/animals" className="btn btn-primary px-6 py-3">Try the Animals Demo</Link><Link href="/free-resources" className="btn btn-secondary bg-white px-6 py-3">Browse Free Lesson Packs</Link></div></div>
+      <div className="rounded-[2rem] bg-[#f0e8d6] p-6 sm:p-10"><div className="rounded-2xl bg-white p-6 sm:p-8"><div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-widest text-[#6b8069]">Animals lesson</span><Printer size={21} className="text-[#668568]" /></div><div className="mt-6 grid grid-cols-3 gap-2">{["dog", "cat", "bird", "fish", "rabbit", "lion"].map(word => <div key={word} className="rounded-xl bg-[#f4f7f0] p-2 text-center text-sm font-medium text-[#49604c]"><Image src={animalImage(word)} alt="" width={128} height={128} className="mx-auto h-16 w-16 object-contain" />{word}</div>)}</div><p className="mt-5 text-sm text-[#637264]">One set · classroom · game · printable</p></div></div>
+    </section>
 
-      <LandingHomepageSections />
-    </main>
-  );
+    <section id="pricing" className="bg-white px-5 py-16 sm:px-8 lg:py-24"><div className="mx-auto max-w-7xl"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#537153]">Plans for growing classrooms</p><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Start free. Upgrade when you need more.</h2><p className="mt-5 max-w-3xl leading-8 text-[#536255]">Guests can play every classroom game with ready-made topics, with no signup needed. A free account adds the core Classendo lesson workflow; Premium gives you more ways to reuse and customise your own content.</p><div className="mt-10 grid gap-4 md:grid-cols-3">
+      <article className="rounded-3xl bg-[#f5f7f1] p-7"><h3 className="text-xl font-semibold">Guest</h3><p className="mt-3 min-h-24 text-sm leading-7 text-[#536255]">Play every game with ready-made topics. Build a temporary lesson with up to six cards.</p><div className="mt-5"><PlanAction plan="guest" /></div></article>
+      <article className="rounded-3xl bg-[#eaf1e6] p-7"><h3 className="text-xl font-semibold">Free account</h3><p className="mt-3 min-h-24 text-sm leading-7 text-[#536255]">Save up to six lessons, use Classroom Mode, printables and lesson plans, and play the weekly featured game with your own words.</p><div className="mt-5"><PlanAction plan="free" /></div></article>
+      <article className="rounded-3xl bg-[#f8f0df] p-7"><h3 className="text-xl font-semibold">Premium</h3><p className="mt-3 min-h-24 text-sm leading-7 text-[#536255]">Use your words in every game, save unlimited lessons and unlock more worksheets, printable options, images and Community.</p><div className="mt-5"><PlanAction plan="premium" /></div></article>
+    </div><p className="mt-6 text-sm leading-6 text-[#637264]">A free account includes a 14-day Premium welcome trial after email confirmation or Google profile setup. No payment details required.</p></div></section>
+
+    <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-24"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#537153]">Made for English teachers</p><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">ESL and EFL teaching tools for modern classrooms</h2><p className="mt-5 leading-8 text-[#536255]">Classendo helps ESL and EFL teachers build adaptable English lessons with visual vocabulary, classroom games, worksheets, printable teaching materials, lesson plans, and interactive classroom activities.</p><p className="mt-4 leading-8 text-[#536255]">Whether you are introducing first vocabulary words, reviewing phonics, practising grammar, building speaking confidence, teaching in person, or leading online English lessons, Classendo provides flexible tools that save preparation time and make learning more engaging.</p><p className="mt-4 leading-8 text-[#536255]">Open Classendo on a projector, TV, interactive whiteboard, laptop, or tablet.</p></div><div><h2 className="text-2xl font-semibold">Frequently asked questions</h2><div className="mt-5 border-t border-[#dce4d9]">{LANDING_FAQ_PREVIEW.map(faq => <details key={faq.question} className="border-b border-[#dce4d9] py-4"><summary className="cursor-pointer py-1 font-semibold">{faq.question}</summary><p className="pt-3 text-sm leading-7 text-[#536255]">{faq.answer}</p></details>)}</div><Link href="/faq" className="mt-6 inline-block font-semibold text-[#285e3c] underline underline-offset-4">View all FAQs</Link></div></section>
+    <section className="bg-[#244d36] px-5 py-16 text-white sm:px-8 lg:py-20"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-7"><div><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Ready to teach your first lesson live?</h2><p className="mt-4 max-w-2xl leading-7 text-[#d9e8d7]">Build a lesson that fits your own students and keep it ready for next time.</p></div><ClosingAction /></div></section>
+  </main>;
 }

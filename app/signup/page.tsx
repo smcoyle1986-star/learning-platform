@@ -81,8 +81,8 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (usernameTouched) return;
-    setUsername(emailSuggestion);
-  }, [emailSuggestion, usernameTouched]);
+    setUsername(email ? emailSuggestion : "");
+  }, [email, emailSuggestion, usernameTouched]);
 
   useEffect(() => {
     const clean = normalizeUsername(username);
@@ -356,7 +356,7 @@ export default function SignupPage() {
         <aside className="order-2 rounded-[2rem] border border-[#dbe7d2] bg-[#edf4e9] p-6 shadow-[0_18px_40px_rgba(54,64,46,0.08)] sm:p-8 lg:order-1 lg:sticky lg:top-8">
           <div className="rounded-2xl border border-[#c9ddbd] bg-white/90 p-4 text-sm leading-6 text-[#536152]">
             <p className="font-semibold text-[#3f5138]">Your first 14 days include Premium access.</p>
-            <p className="mt-1">No payment details are required. After the welcome period, your account automatically moves to Basic unless you choose Premium.</p>
+            <p className="mt-1">No payment details are required. After the welcome period, your account automatically moves to Free unless you choose Premium.</p>
           </div>
           <div className="inline-flex items-center rounded-full border border-[#cbdcc0] bg-white/80 px-4 py-2 text-sm font-semibold text-[#58734b] shadow-sm">
             Made for teachers

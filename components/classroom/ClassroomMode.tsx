@@ -24,6 +24,7 @@ import ContextualLessonExitPrompt from "@/components/flashcards/ContextualLesson
 import type { LessonCard } from "@/lib/lessons/types";
 import { markExitPromptDismissed, storePendingExitLesson, wasExitPromptDismissed } from "@/lib/lessons/exit-pending";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { findTopicForCards, getGameTopic } from "@/lib/games/topics";
 import { trackAnalyticsEvent } from "@/lib/analytics/client";
 import { hasAnalyticsConsent } from "@/lib/privacy/consent";
@@ -423,17 +424,14 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
 
   if (cards.length === 0) {
     return (
-      <div className="min-h-screen bg-[var(--color-bg-main)] flex flex-col items-center justify-center gap-6">
+      <div className="min-h-screen bg-[var(--color-bg-main)] flex flex-col items-center justify-center gap-6 px-6 text-center">
         <p className="text-xl text-[var(--color-text-muted)]">
           No lesson loaded
         </p>
 
-        <button
-          onClick={requestClassroomExit}
-          className="btn btn-primary px-6 py-3 text-base font-semibold hover:scale-[1.03]"
-        >
-          Go Back
-        </button>
+        <p className="max-w-md leading-7 text-[var(--color-text-muted)]">Choose lesson cards to teach, or explore a ready-made Animals lesson.</p>
+        <div className="flex flex-wrap justify-center gap-3"><Link href="/flashcards" className="btn btn-primary px-6 py-3">Choose lesson cards</Link><Link href="/demo/animals" className="btn btn-secondary px-6 py-3">Try the Animals Demo</Link></div>
+        <button onClick={requestClassroomExit} className="font-semibold text-[#285e3c] underline underline-offset-4">Go back</button>
       </div>
     );
   }

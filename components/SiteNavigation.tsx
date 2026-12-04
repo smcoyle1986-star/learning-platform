@@ -2,55 +2,33 @@
 
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 
-import { useBillingAccess } from "@/lib/billing/useBillingAccess";
-
-const primaryLinks = [
-  { label: "Build a lesson", href: "/flashcards" },
-  { label: "Classroom", href: "/flashcards/classroom" },
-  { label: "Free Games", href: "/games" },
-  { label: "My Lessons", href: "/dashboard" },
+const groups = [
+  { label: "Teaching Tools", links: [["Classroom Mode", "/flashcards/classroom"], ["Worksheets", "/worksheets"], ["Printables", "/printables"], ["Lesson Plans", "/lessons"]] },
+  { label: "Free Resources", links: [["Free Lesson Packs", "/free-resources"], ["ESL Topics", "/topics"]] },
+  { label: "Your Workspace", links: [["My Uploads", "/creator"], ["Community", "/teacher/community"]] },
 ];
 
 export default function SiteNavigation() {
-  const { access } = useBillingAccess();
-  const hasPaidPremium = access?.premiumAccessSource === "stripe";
-
+  const { user } = useAuth();
+  const item = "rounded-lg px-2.5 py-2 text-sm font-semibold text-[#344735] hover:bg-[#edf3e9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285e3c]";
   return (
-    <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-      {primaryLinks.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className="rounded-lg px-3 py-2 text-sm font-semibold text-[#41503f] transition hover:bg-[#edf3e9] hover:text-[#35512d]"
-        >
-          {item.label}
-        </Link>
+    <nav aria-label="Main navigation" className="hidden items-center gap-0.5 xl:flex">
+      <Link href="/flashcards" className={item}>Build a Lesson</Link>
+      <Link href="/games" className={item}>Free Games</Link>
+      {groups.map((group) => (
+        <details key={group.label} className="group relative">
+          <summary className={`${item} flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden`}>{group.label}<ChevronDown aria-hidden="true" size={15} className="group-open:rotate-180" /></summary>
+          <div className="absolute left-0 top-full z-[70] w-56 pt-2">
+            <div className="rounded-2xl border border-[#e0e8dc] bg-white p-2 shadow-xl">
+              {group.links.map(([label, href]) => <Link key={href} href={href} onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')} className="block rounded-xl px-3 py-3 text-sm font-medium text-[#344735] hover:bg-[#edf3e9] focus-visible:outline-2 focus-visible:outline-[#285e3c]">{label}</Link>)}
+            </div>
+          </div>
+        </details>
       ))}
-      <details className="group relative">
-        <summary className="flex cursor-pointer list-none items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-[#41503f] transition hover:bg-[#edf3e9] hover:text-[#35512d] [&::-webkit-details-marker]:hidden">
-          Resources <ChevronDown aria-hidden="true" className="h-4 w-4 transition group-open:rotate-180" />
-        </summary>
-        <div className="absolute right-0 top-full z-[70] mt-2 w-56 rounded-2xl border border-[#dfe7da] bg-white p-2 shadow-[0_18px_42px_rgba(54,64,46,0.16)]">
-          <Link href="/worksheets" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#344133] hover:bg-[#f2f7ef]">Worksheets</Link>
-          <Link href="/printables" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#344133] hover:bg-[#f2f7ef]">Printables</Link>
-          <Link href="/lessons" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#344133] hover:bg-[#f2f7ef]">Lesson Plans</Link>
-          <Link href="/creator" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#344133] hover:bg-[#f2f7ef]">My Uploads</Link>
-          <Link href="/teacher/community" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#344133] hover:bg-[#f2f7ef]">Community</Link>
-          <Link href="/free-resources" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#344133] hover:bg-[#f2f7ef]">Free Lesson Packs</Link>
-          <Link href="/topics" className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#344133] hover:bg-[#f2f7ef]">ESL Topics</Link>
-        </div>
-      </details>
-      <Link
-        href={hasPaidPremium ? "/profile" : "/upgrade"}
-        className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-          hasPaidPremium
-            ? "text-[#41503f] hover:bg-[#edf3e9] hover:text-[#35512d]"
-            : "text-[#8b5a17] hover:bg-[#fff4d7]"
-        }`}
-      >
-        {hasPaidPremium ? "Account" : "Pricing"}
-      </Link>
+      {user && <Link href="/dashboard" className={item}>My Lessons</Link>}
+      <Link href="/upgrade" className={item}>Pricing</Link>
     </nav>
   );
 }

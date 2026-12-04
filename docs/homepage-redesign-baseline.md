@@ -1,0 +1,3 @@
+# Homepage redesign development baseline
+
+Use worktree /Users/Sean/.codex/worktrees/classendo-homepage-redesign/learning-platform and branch codex/homepage-navigation-redesign for this redesign. The baseline is commit 373f97d3771c541ad0fb479c3408d0ba6dda1807, recorded as the source of production deployment dpl_DLNmGJDZkrPjYPCm74Chw8ottbg8. Vercel confirmed this deployment READY and assigned to classendo.com on 2026-12-04. Verify the current production deployment before future work. Deploy redesign iterations only to the existing protected classendo-staging project. Preserve the original and production-candidate worktrees.
