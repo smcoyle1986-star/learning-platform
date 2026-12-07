@@ -543,9 +543,12 @@ export default function MemoryFlipPage() {
     const singleLineTextStyle = {
       fontWeight: 900,
       fontSize: singleLineTextSize,
-      lineHeight: 1,
+      lineHeight: 1.2,
       maxWidth: "92%",
-      whiteSpace: "nowrap" as const,
+      maxHeight: "100%",
+      overflowY: "auto" as const,
+      whiteSpace: "normal" as const,
+      overflowWrap: "break-word" as const,
       wordBreak: "normal" as const,
     };
 
@@ -583,8 +586,6 @@ export default function MemoryFlipPage() {
               objectFit: "contain",
               borderRadius: 8,
               display: "block",
-              transform: "scale(1.06)",
-              transformOrigin: "center center",
             }}
           />
         ) : (
@@ -599,15 +600,7 @@ export default function MemoryFlipPage() {
               textAlign: "center",
             }}
           >
-            <div
-              style={{
-                fontWeight: 900,
-                fontSize: "clamp(2rem, 3.5vw, 3.4rem)",
-                lineHeight: 0.96,
-                maxWidth: "92%",
-                wordBreak: "break-word",
-              }}
-            >
+            <div style={singleLineTextStyle}>
               {card.faceText}
             </div>
           </div>
@@ -626,8 +619,6 @@ export default function MemoryFlipPage() {
             objectFit: "contain",
             borderRadius: 8,
             display: "block",
-            transform: "scale(1.06)",
-            transformOrigin: "center center",
           }}
         />
       ) : (
@@ -677,19 +668,11 @@ export default function MemoryFlipPage() {
               objectFit: "contain",
               borderRadius: 8,
               display: "block",
-              transform: "scale(1.02)",
-              transformOrigin: "center center",
             }}
           />
         ) : null}
         <div
-          style={{
-            fontWeight: 900,
-            fontSize: "clamp(1.2rem, 2.2vw, 2.2rem)",
-            lineHeight: 1,
-            maxWidth: "94%",
-            wordBreak: "break-word",
-          }}
+          style={singleLineTextStyle}
         >
           {card.faceText}
         </div>

@@ -964,8 +964,8 @@ export default function ConquerPage() {
     }
 
     return (
-      <div className="mx-auto flex min-h-0 w-[min(92vw,56rem)] max-h-full flex-col items-center justify-center gap-4 rounded-[2rem] border border-black/5 bg-[var(--color-bg-main)] px-5 py-5 text-center shadow-sm sm:px-8 sm:py-8">
-        <div className="flex h-[min(48vh,18rem)] min-h-0 w-full items-center justify-center overflow-hidden rounded-[1.8rem] bg-white/80">
+      <div className="game-question-modal__card mx-auto flex min-h-0 w-[min(92vw,56rem)] max-h-full flex-col items-center justify-center gap-4 rounded-[2rem] border border-black/5 bg-[var(--color-bg-main)] px-5 py-5 text-center shadow-sm sm:px-8 sm:py-8">
+        <div className="game-question-modal__image-frame flex h-[min(48vh,18rem)] min-h-0 w-full items-center justify-center overflow-hidden rounded-[1.8rem] bg-white/80">
           {image ? (
             <img src={image} alt={label} className="game-question-modal__image h-auto w-auto max-h-full max-w-full object-contain" />
           ) : (
@@ -1475,7 +1475,7 @@ export default function ConquerPage() {
         <GameSettingsModal onClose={() => setRpsOpen(false)} className="max-w-4xl">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-4xl font-black tracking-tight text-red-600 animate-pulse">ATTACK!</h2>
+              <h2 className="pt-1 text-4xl font-black leading-[1.2] tracking-tight text-red-600 animate-pulse">ATTACK!</h2>
               <p className="mt-2 text-sm font-semibold text-red-500">
                 A square has been surrounded. Choose how to resolve the challenge.
               </p>

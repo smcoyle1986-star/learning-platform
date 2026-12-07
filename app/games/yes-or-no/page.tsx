@@ -1316,7 +1316,7 @@ export default function YesOrNoPage() {
                       <div key={c.id} data-card-id={c.id} className="flex gap-3 items-start p-3 border rounded">
                         <div className="w-28 h-24 bg-gray-100 flex items-center justify-center rounded overflow-hidden">
                           {resolveLessonImageUrl(c.image, 480) ? (
-                            <img src={resolveLessonImageUrl(c.image, 480)} alt={c.word} className="object-cover w-full h-full" />
+                            <img src={resolveLessonImageUrl(c.image, 480)} alt={c.word} className="object-contain w-full h-full" />
                           ) : (
                             <div className="text-sm text-gray-400">No image</div>
                           )}
@@ -1686,7 +1686,7 @@ export default function YesOrNoPage() {
                     <div className="flex items-start gap-4">
                       <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-white">
                         {row.image ? (
-                          <img src={resolveLessonImageUrl(row.image, 480) ?? ""} alt={row.word} className="h-full w-full object-cover" />
+                          <img src={resolveLessonImageUrl(row.image, 480) ?? ""} alt={row.word} className="h-full w-full object-contain" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
                             No image
