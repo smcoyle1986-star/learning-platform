@@ -82,6 +82,7 @@ export default function PageHeader({
   return (
     <>
       <header
+        data-page-header-sticky={sticky ? "true" : undefined}
         className={`${sticky ? "sticky top-0 z-[100]" : ""} bg-[var(--color-bg-main)]/80 backdrop-blur-md border-b border-black/5 ${className}`.trim()}
       >
         <div className="mx-auto max-w-7xl px-4 py-3 md:px-6 md:py-4">
