@@ -632,7 +632,6 @@ export default function GamesLandingPage() {
       <GameHowToModal
         open={!!helpGame}
         game={helpGame as GameInfo | null}
-        lessonCards={topicsMode ? [] : lessonTray}
         onClose={() => setHelpGame(null)}
       />
     </div>

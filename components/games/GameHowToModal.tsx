@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { resolveLessonImageUrl } from "@/lib/lessons/image";
 
 type Guide = { goal: string; steps: string[]; rules?: string; tip?: string };
 
@@ -67,67 +66,62 @@ export const gameGuides = {
 
 export type GameGuideId = keyof typeof gameGuides;
 type GameInfo = { id: GameGuideId; title: string };
-type LessonCard = { id: string; word: string; image?: string };
+type Stage = { heading: string; steps?: number[]; detail?: string };
 
-const exampleCards: LessonCard[] = [
-  { id: "example-cat", word: "cat", image: "/resources/animals-vocabulary-beginner-esl/cat.png" },
-  { id: "example-fish", word: "fish", image: "/resources/animals-vocabulary-beginner-esl/fish.png" },
-];
+const sequences: Record<GameGuideId, Stage[]> = {
+  "image-reveal": [
+    { heading: "Prepare the board", detail: "Use Settings to choose the difficulty. Press Remove tile to begin." },
+    { heading: "Guess the picture", steps: [0, 1] },
+    { heading: "Decide and score", steps: [2] },
+  ],
+  kaboom: [
+    { heading: "Prepare and choose", steps: [0] },
+    { heading: "Answer and score", steps: [1, 2] },
+    { heading: "Watch for KaBoom!", detail: "A bomb takes away points. Continue until the board is finished." },
+  ],
+  "spin-and-speak": [
+    { heading: "Get ready to spin", steps: [0] },
+    { heading: "Complete the task", steps: [1, 2] },
+  ],
+  "yes-or-no": [
+    { heading: "Choose a mode and prepare", steps: [0], detail: "Mark each sentence Yes if true or No if false. Vocabulary mode automatically uses the selected vocabulary and needs no sentences. Mix uses both modes, so prepare sentences for the sentence rounds." },
+    { heading: "Start the round", steps: [1] },
+    { heading: "Answer and score", steps: [2] },
+  ],
+  "choose-your-side": [
+    { heading: "Choose a mode and prepare", steps: [0], detail: "Mark each sentence Yes if true or No if false. Vocabulary mode automatically uses the selected vocabulary and needs no sentences. Mix uses both modes, so prepare sentences for the sentence rounds." },
+    { heading: "Set the sides and start", steps: [1] },
+    { heading: "Choose a side", steps: [2] },
+  ],
+  "four-corners": [
+    { heading: "Set up the corners", steps: [0] },
+    { heading: "Choose a corner", steps: [1] },
+    { heading: "Complete the action", steps: [2] },
+    { heading: "If a bomb appears", detail: "Follow the teacher’s bomb rule, then press Next." },
+  ],
+  "memory-flip": [
+    { heading: "Prepare and choose cards", steps: [0] },
+    { heading: "Find a match", steps: [2] },
+    { heading: "Continue playing", steps: [1] },
+  ],
+  "connect-four": [
+    { heading: "Choose a column", steps: [0] },
+    { heading: "Drop a token", steps: [1] },
+    { heading: "Connect four", steps: [2] },
+  ],
+  conquer: [
+    { heading: "Set up and claim territory", steps: [0, 1] },
+    { heading: "Resolve a battle", detail: "A battle starts when one team surrounds an opponent’s square on three sides." },
+    { heading: "Build your territory", steps: [2] },
+    { heading: "Watch for bombs", detail: "A bomb leaves a crater and clears surrounding territory." },
+  ],
+  "whack-a-word": [
+    { heading: "Get ready", steps: [0] },
+    { heading: "Find and tap", steps: [1, 2] },
+  ],
+};
 
-function ExampleCard({ card, covered = false }: { card: LessonCard; covered?: boolean }) {
-  const source = card.image ? resolveLessonImageUrl(card.image, 480) : "";
-  const [failedSource, setFailedSource] = useState("");
-  return (
-    <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-[#dce8d8]">
-      <div className="relative flex h-28 items-center justify-center overflow-hidden bg-white sm:h-32">
-        {source && source !== failedSource ? (
-          // Lesson images can come from the teacher's tray or the local library.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={source} alt="" onError={() => setFailedSource(source)} className="h-full w-full object-contain" />
-        ) : <span className="px-3 text-center text-lg font-bold text-[#415940]">{card.word}</span>}
-        {covered && <div aria-hidden="true" className="absolute inset-0 grid grid-cols-3 grid-rows-2 gap-1 p-1">{[0, 1, 2, 3, 4, 5].map((tile) => <span key={tile} className={tile === 1 || tile === 4 ? "" : "rounded bg-[#86aa79]"} />)}</div>}
-      </div>
-      <div className="border-t border-[#edf2eb] px-3 py-2 text-center font-semibold text-[#344b35]">{card.word}</div>
-    </div>
-  );
-}
-
-function GameExample({ gameId, lessonCards }: { gameId: GameGuideId; lessonCards: LessonCard[] }) {
-  const suitable = lessonCards.filter((card) => card.word?.trim());
-  const primary = suitable[0] ?? exampleCards[gameId === "spin-and-speak" ? 1 : 0];
-  const alternate = suitable.find((card) => card.word.trim().toLowerCase() !== primary.word.trim().toLowerCase())
-    ?? exampleCards.find((card) => card.word !== primary.word.trim().toLowerCase())!;
-  const word = primary.word.replaceAll("_", " ").trim();
-  const card = { ...primary, word };
-  const label = "rounded-lg bg-white px-3 py-2 text-center text-sm font-semibold text-[#496346]";
-
-  return (
-    <figure className="self-start rounded-2xl bg-[#f1f6ef] p-5 sm:p-6">
-      <figcaption className="font-semibold text-[#597253]">Example</figcaption>
-      <div className="mt-4 space-y-3">
-        {gameId === "spin-and-speak" && <div className={label}>Wheel lands on SPELL</div>}
-        {gameId === "four-corners" && <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-[#496346]"><div className={label}>1 Sentence</div><div className={label}>2 Question</div><div className={label}>3 Action</div><div className={label}>4 Negative</div></div>}
-        {gameId === "whack-a-word" ? (
-          <><div className={label}>FIND · {word}</div><div className="grid grid-cols-2 gap-3"><ExampleCard card={alternate} /><ExampleCard card={card} /></div><p className="text-center text-sm text-[#526052]">Choose {word} · +1 point</p></>
-        ) : gameId === "memory-flip" ? (
-          <><div className="grid grid-cols-2 items-center gap-3"><ExampleCard card={card} /><div className="flex h-36 items-center justify-center rounded-xl bg-white px-3 text-center text-lg font-bold text-[#415940] shadow-sm">{word}</div></div><p className="text-center text-sm text-[#526052]">Picture and word match</p></>
-        ) : (
-          <ExampleCard card={card} covered={gameId === "image-reveal"} />
-        )}
-        {gameId === "image-reveal" && <p className="text-center text-sm text-[#526052]">Guess the picture</p>}
-        {gameId === "kaboom" && <div className={label}>Correct answer → points or KaBoom!</div>}
-        {gameId === "spin-and-speak" && <div className={label}>{Array.from(word.toUpperCase()).join(" · ")}</div>}
-        {gameId === "yes-or-no" && <div className={label}>Does the word match? YES</div>}
-        {gameId === "choose-your-side" && <div className="grid grid-cols-2 gap-2"><div className={label}>← YES</div><div className={label}>NO →</div></div>}
-        {gameId === "four-corners" && <div className={label}>Selected: 1 · Make a sentence</div>}
-        {gameId === "connect-four" && <><div className={label}>Answer correctly to drop a token</div><div aria-label="Four tokens in a row" className="flex justify-center gap-2">{[0, 1, 2, 3].map((token) => <span key={token} className="h-8 w-8 rounded-full bg-[#538cce]" />)}</div></>}
-        {gameId === "conquer" && <><div className={label}>Answer correctly to claim a square</div><div aria-label="Three sides trigger a battle" className="mx-auto grid w-24 grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((square) => <span key={square} className={`h-7 rounded ${square === 4 ? "bg-[#df7d7d]" : [1, 3, 5].includes(square) ? "bg-[#78a866]" : "bg-transparent"}`} />)}</div><p className="text-center text-sm text-[#526052]">Three sides trigger a battle</p></>}
-      </div>
-    </figure>
-  );
-}
-
-export function GameHowToModal({ open, game, lessonCards, onClose }: { open: boolean; game: GameInfo | null; lessonCards: LessonCard[]; onClose: () => void }) {
+export function GameHowToModal({ open, game, onClose }: { open: boolean; game: GameInfo | null; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -153,14 +147,29 @@ export function GameHowToModal({ open, game, lessonCards, onClose }: { open: boo
       </header>
       <div className="px-5 py-6 sm:px-8 sm:py-8">
         <p className="text-lg font-semibold leading-relaxed">{guide.goal}</p>
-        <div className="mt-6 grid gap-8 md:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <ol className="space-y-5">{guide.steps.map((step, index) => <li key={step} className="flex gap-3 leading-7"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8f2e4] font-bold text-[#496d3d]">{index + 1}</span><span>{step}</span></li>)}</ol>
-            {guide.rules && <section className="mt-7"><h3 className="font-bold">Rules and scoring</h3><p className="mt-2 leading-7 text-[#526052]">{guide.rules}</p></section>}
-            {guide.tip && <section className="mt-7 border-t border-[#e8eee6] pt-5"><h3 className="font-bold">Teaching tip <span className="font-normal text-[#687667]">· optional</span></h3><p className="mt-2 leading-7 text-[#526052]">{guide.tip}</p></section>}
-          </div>
-          <GameExample gameId={game.id} lessonCards={lessonCards} />
-        </div>
+        <ol className="mt-6 grid gap-x-8 gap-y-8 md:grid-cols-2">
+          {sequences[game.id].map((stage, index) => {
+            const image = `/games/how-to/${game.id}-${index + 1}.webp`;
+            return (
+              <li key={image} className="relative min-w-0">
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8f2e4] font-bold text-[#496d3d]">{index + 1}</span>
+                  <h3 className="text-lg font-bold">{stage.heading}</h3>
+                </div>
+                <a href={image} target="_blank" rel="noopener noreferrer" aria-label={`Enlarge step ${index + 1}: ${stage.heading} (opens in a new tab)`} className="block overflow-hidden rounded-xl border border-[#dce8d8] bg-[#f1f6ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#527c46]">
+                  {/* Screenshots are loaded only when this guide opens. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={image} alt={`Game screen for ${stage.heading.toLowerCase()}`} loading="lazy" className="block h-auto w-full" />
+                </a>
+                <p className="mt-2 text-xs text-[#687667]">Select image to enlarge</p>
+                <div className="mt-3 space-y-2 leading-7">{stage.steps?.map((step) => <p key={step}>{guide.steps[step]}</p>)}{stage.detail && <p>{stage.detail}</p>}</div>
+                {index < sequences[game.id].length - 1 && <><span aria-hidden="true" className="mt-4 block text-center text-xl text-[#78966e] md:hidden">↓</span><span aria-hidden="true" className={`absolute -right-7 top-1/3 hidden text-xl text-[#78966e] md:block ${index % 2 ? "invisible" : ""}`}>→</span>{index % 2 === 1 && <span aria-hidden="true" className="mt-4 hidden text-center text-xl text-[#78966e] md:block">↓</span>}</>}
+              </li>
+            );
+          })}
+        </ol>
+        {guide.rules && <section className="mt-8 border-t border-[#e8eee6] pt-5"><h3 className="font-bold">Rules and scoring</h3><p className="mt-2 leading-7 text-[#526052]">{guide.rules}</p></section>}
+        {guide.tip && <section className="mt-7 border-t border-[#e8eee6] pt-5"><h3 className="font-bold">Teaching tip <span className="font-normal text-[#687667]">· optional</span></h3><p className="mt-2 leading-7 text-[#526052]">{guide.tip}</p></section>}
       </div>
     </dialog>
   );
