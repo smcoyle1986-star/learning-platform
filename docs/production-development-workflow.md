@@ -1,5 +1,17 @@
 # Classendo production baseline and development workflow
 
+## Current production release — 7 December 2026
+
+Future development and release work must consult this record and verify the current Vercel production deployment before choosing a baseline. The authoritative development worktree is `/Users/Sean/.codex/worktrees/classendo-homepage-redesign/learning-platform`, on branch `codex/homepage-navigation-redesign`.
+
+- Deployed application source commit: `814e3231d854ee51697b34d17541e6d6bd01f091`.
+- Production deployment: `dpl_BjjTEBjhZZLawfEw6nfDbdMceyPM`, READY in the `learning-platform` project and assigned to `classendo.com`, `www.classendo.com`, and the configured Vercel production domains.
+- Application rollback deployment: `dpl_DLNmGJDZkrPjYPCm74Chw8ottbg8`.
+- Release scope: homepage and navigation redesign, membership-aware actions, signup and Classroom Mode usability improvements, revised game instructions and screenshots, and game image and text clipping corrections.
+- Database migrations: none in this release. No database changes were applied.
+
+The application deployment was built from an isolated archive of the application source commit with the `learning-platform` production project configuration. This release record is committed separately after the deployment; that documentation-only commit is the development branch head, while the application source commit above identifies what was deployed. Protected staging remains on `dpl_DBRiXLBDRUwBu7n96ZSZGnhTB7R3`. The interactive new-account signup-to-save test was deferred to the owner's manual testing after source comparison confirmed the authentication and lesson-saving handoff logic was unchanged.
+
 The Phase 4 release was deployed on 30 November 2026 as Vercel deployment `dpl_CnxqryuHCxn1Znm6dLV6uaKe8sTq` using production configuration. Its source came from the authoritative worktree, not a Git commit. The retained release directory was compared with that worktree: 1,621 non-documentation files matched. The baseline commit made from those files records the release retrospectively; it does not change the original deployment's metadata. Production project: `learning-platform`; production Supabase: `tsccyjrniiamnwgrtvpw`. Staging uses the separate `classendo-staging` project and Supabase `abtlfkrxdxbhgkjgqxiu`.
 
 ## Future development and release
@@ -9,7 +21,7 @@ The Phase 4 release was deployed on 30 November 2026 as Vercel deployment `dpl_C
 3. Record the reviewed commit and obtain explicit production approval. Verify the source tree matches that commit, the project is `learning-platform`, production configuration and assets are selected, migrations and compatibility have been reviewed, and a rollback deployment is available. Build and deploy that commit using production configuration; never promote a staging-configured artifact.
 4. Verify the live alias, smoke-test the affected paths without modifying customer data, and record commit, deployment ID, migration and rollback details.
 
-Production Vercel is connected to `smcoyle1986-star/learning-platform`. Vercel production tracks `main`, and automatic assignment of production domains is enabled: every commit pushed to `main` creates a production deployment. Do not push or update `main` without explicit release approval and a reviewed deployment-control approach. Do not assume a feature-branch push cannot create a preview deployment. Keep the build guard script `scripts/check-critical-features.mjs` and its inclusion in `.vercelignore`.
+The production Vercel Git connection was disconnected on 30 November 2026. Do not reconnect it or update `main` without explicit approval and a reviewed deployment-control approach. Feature-branch pushes may still create preview deployments in connected projects. Keep the build guard script `scripts/check-critical-features.mjs` and its inclusion in `.vercelignore`.
 
 ## Recovery and database changes
 
