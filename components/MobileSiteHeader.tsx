@@ -9,7 +9,7 @@ export default function MobileSiteHeader() {
   const { isOpen, open } = useBrandMenu();
 
   return (
-    <header className="border-b border-[#c8dbc2] bg-[#e2eedc] px-4 py-2 min-[1400px]:hidden">
+    <header className="border-b border-[#c8dbc2] bg-[#e2eedc] px-4 py-2 min-[1320px]:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
         <Link
           href="/"

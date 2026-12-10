@@ -18,7 +18,7 @@ export default function SiteNavigation() {
   const item = "inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-sm font-semibold text-[#354d3b] transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285e3c]";
   const active = "bg-white/75 text-[#235333] shadow-sm";
   return (
-    <nav aria-label="Main navigation" className="hidden items-center gap-1 min-[1400px]:flex">
+    <nav aria-label="Main navigation" className="hidden items-center gap-1 min-[1320px]:flex">
       <Link href="/flashcards" aria-current={pathname === "/flashcards" ? "page" : undefined} className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#285e3c] px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e4c30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285e3c] aria-[current=page]:ring-2 aria-[current=page]:ring-[#285e3c] aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-[#e2eedc]"><BookOpen size={16} aria-hidden="true" />Build a Lesson</Link>
       <Link href="/games" aria-current={matches("/games") ? "page" : undefined} className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#adc7a7] bg-[#f7faf2] px-3 text-sm font-semibold text-[#285e3c] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285e3c] aria-[current=page]:ring-2 aria-[current=page]:ring-[#5b8650] aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-[#e2eedc]"><Gamepad2 size={16} aria-hidden="true" />Free Games</Link>
       {groups.map((group) => {

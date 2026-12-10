@@ -306,8 +306,9 @@ html:fullscreen [data-site-chrome] {
 }
 
 html:not(:fullscreen) body:not(.classendo-game-fullscreen):not(.classendo-demo-immersive):has([data-site-header]) [data-quick-start="tray"],
-html:not(:fullscreen) body:not(.classendo-game-fullscreen):not(.classendo-demo-immersive):has([data-site-header]) [data-page-header-sticky="true"] {
-  top: 61px;
+html:not(:fullscreen) body:not(.classendo-game-fullscreen):not(.classendo-demo-immersive):has([data-site-header]) [data-page-header-sticky="true"],
+html:not(:fullscreen) body:not(.classendo-game-fullscreen):not(.classendo-demo-immersive):has([data-site-header]) [data-classroom-header] {
+  top: 61px !important;
 }
 
 /* The guided demo uses the classroom/game surface as its whole page even when

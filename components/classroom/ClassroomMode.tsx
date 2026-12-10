@@ -476,6 +476,7 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
       </div>}
       <div
         ref={mobileHeaderRef}
+        data-classroom-header
         className="sticky top-0 z-50 border-b border-black/5 bg-[var(--color-bg-main)]/95 px-4 py-3 backdrop-blur md:hidden"
       >
         <div className="flex items-center justify-between gap-3">
@@ -576,6 +577,7 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
       {/* Header controls */}
       <div
         ref={headerRef}
+        data-classroom-header
         className="sticky top-0 z-50 hidden w-full items-center justify-between bg-transparent px-6 py-3 md:flex"
       >
         <div className="flex gap-3 items-center">

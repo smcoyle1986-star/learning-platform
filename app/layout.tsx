@@ -88,7 +88,7 @@ export default function RootLayout({
                 <div data-site-chrome>
                   <MobileSiteHeader />
                 </div>
-                <header data-site-chrome className="relative hidden border-b border-[#c8dbc2] bg-[#e2eedc]/95 px-4 py-2.5 backdrop-blur-md min-[1400px]:block">
+                <header data-site-chrome className="relative hidden border-b border-[#c8dbc2] bg-[#e2eedc]/95 px-4 py-2.5 backdrop-blur-md min-[1320px]:block">
                   <div className="mx-auto flex max-w-[1440px] items-center gap-2">
                     <BrandButton className="shrink-0 text-3xl font-extrabold tracking-tight text-blue-700 transition hover:opacity-80" />
                     <SiteNavigation />

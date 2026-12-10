@@ -273,7 +273,7 @@ export default function GamesLandingPage() {
   }, [statsByGameId]);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
+    <div className="relative min-h-screen overflow-x-clip bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
       <div
         aria-hidden="true"
         className="pointer-events-none sticky top-0 z-[45] h-px bg-black/20"
@@ -281,6 +281,7 @@ export default function GamesLandingPage() {
 
       {/* Header */}
       <PageHeader
+        sticky={false}
         afterHeader={user && <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6"><ActivationChecklist key={user.id} userId={user.id} /></div>}
         title="Free ESL Classroom Games for Teachers"
         description="Teacher-led games to play together with your class. Put Classendo on your classroom screen, choose a game and ready-made topic, and play together. No student accounts. No signup required."
@@ -294,7 +295,7 @@ export default function GamesLandingPage() {
       />
 
       {/* Lesson Tray */}
-      <section className="sticky top-[73px] z-40 border-b border-black/5 bg-[var(--color-bg-main)]/96 backdrop-blur-md">
+      <section className="sticky top-[61px] z-40 border-b border-black/5 bg-[var(--color-bg-main)]/96 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 py-3">
           {user && <div className="mb-3 inline-flex rounded-full border border-[#dce5d8] bg-white p-1" role="group" aria-label="Game vocabulary source">
             <button aria-pressed={topicsMode} onClick={() => changeSource("topics")} className={`rounded-full px-5 py-2 text-sm font-semibold ${topicsMode ? "bg-[#73965e] text-white" : "text-[#617857]"}`}>Topics</button>
