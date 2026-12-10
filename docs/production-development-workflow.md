@@ -1,6 +1,18 @@
 # Classendo production baseline and development workflow
 
-## Current production release — 7 December 2026
+## Current production release — 10 December 2026
+
+Future development and release work must consult this record and verify the current Vercel production deployment before choosing a baseline. The authoritative development worktree is `/Users/Sean/.codex/worktrees/classendo-homepage-redesign/learning-platform`, on branch `codex/homepage-navigation-redesign`.
+
+- Deployed application source commit: `c32ff719384d0f4e6ed33294f9400caddfd2f58d`.
+- Production deployment: `dpl_8DCPuLKAvFw2WZh1NWV9EUAjk1CB`, READY in the `learning-platform` project and assigned to `classendo.com`, `www.classendo.com`, and the configured Vercel production domains.
+- Application rollback deployment: `dpl_BjjTEBjhZZLawfEw6nfDbdMceyPM`.
+- Release scope: Games page header overlap correction, Classroom Mode sticky-control offset, and a desktop navigation breakpoint that fits the reviewed 100% zoom layout.
+- Database migrations: none in this release. No database changes were applied.
+
+The application deployment was built from an isolated archive of the application source commit with the `learning-platform` production project configuration. This record is a subsequent documentation-only commit and is separate from the deployed application source. Protected staging remains on `dpl_FyR3PMkS5Bis7z7CksSAtbkJzaAs`. Production Git integration remains disconnected.
+
+## Previous production release — 7 December 2026
 
 Future development and release work must consult this record and verify the current Vercel production deployment before choosing a baseline. The authoritative development worktree is `/Users/Sean/.codex/worktrees/classendo-homepage-redesign/learning-platform`, on branch `codex/homepage-navigation-redesign`.
 
@@ -10,7 +22,7 @@ Future development and release work must consult this record and verify the curr
 - Release scope: homepage and navigation redesign, membership-aware actions, signup and Classroom Mode usability improvements, revised game instructions and screenshots, and game image and text clipping corrections.
 - Database migrations: none in this release. No database changes were applied.
 
-The application deployment was built from an isolated archive of the application source commit with the `learning-platform` production project configuration. This release record is committed separately after the deployment; that documentation-only commit is the development branch head, while the application source commit above identifies what was deployed. Protected staging remains on `dpl_DBRiXLBDRUwBu7n96ZSZGnhTB7R3`. The interactive new-account signup-to-save test was deferred to the owner's manual testing after source comparison confirmed the authentication and lesson-saving handoff logic was unchanged.
+The application deployment was built from an isolated archive of the application source commit with the `learning-platform` production project configuration. The separate documentation-only commit was `6a3ebf03fc2f7db20cc26d958afd6da68e5a3bc0`. Protected staging was on `dpl_DBRiXLBDRUwBu7n96ZSZGnhTB7R3` at that release. The interactive new-account signup-to-save test was deferred to the owner's manual testing after source comparison confirmed the authentication and lesson-saving handoff logic was unchanged.
 
 The Phase 4 release was deployed on 30 November 2026 as Vercel deployment `dpl_CnxqryuHCxn1Znm6dLV6uaKe8sTq` using production configuration. Its source came from the authoritative worktree, not a Git commit. The retained release directory was compared with that worktree: 1,621 non-documentation files matched. The baseline commit made from those files records the release retrospectively; it does not change the original deployment's metadata. Production project: `learning-platform`; production Supabase: `tsccyjrniiamnwgrtvpw`. Staging uses the separate `classendo-staging` project and Supabase `abtlfkrxdxbhgkjgqxiu`.
 
