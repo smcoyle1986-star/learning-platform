@@ -1,6 +1,18 @@
 # Classendo production baseline and development workflow
 
-## Current production release — 10 December 2026
+## Current production release — 12 December 2026
+
+Future development and release work must consult this record and verify the current Vercel production deployment before choosing a baseline. The authoritative development worktree is `/Users/Sean/.codex/worktrees/classendo-homepage-redesign/learning-platform`, on branch `codex/homepage-navigation-redesign`.
+
+- Deployed application source commit: `db0a1ddb96c80ddecb9fd9ecfb7a9a4dbc135b49`.
+- Production deployment: `dpl_6YKBm7SZXNyY1BeLCEWVF5ciSDtT`, READY in the `learning-platform` project and assigned to `classendo.com`, `www.classendo.com`, and the configured Vercel production domains.
+- Application rollback deployment: `dpl_8DCPuLKAvFw2WZh1NWV9EUAjk1CB`.
+- Release scope: allow the Games page lesson tray to scroll away while browsing, leaving more room for game cards.
+- Database migrations: none in this release. No database changes were applied.
+
+The application deployment was built from an isolated archive of the application source commit with the `learning-platform` production project configuration. This record is a subsequent documentation-only commit and is separate from the deployed application source. Protected staging remains on `dpl_6FH62FtAkFzG8QX7FJ2TjFQqvEsG`. Production Git integration remains disconnected.
+
+## Previous production release — 10 December 2026
 
 Future development and release work must consult this record and verify the current Vercel production deployment before choosing a baseline. The authoritative development worktree is `/Users/Sean/.codex/worktrees/classendo-homepage-redesign/learning-platform`, on branch `codex/homepage-navigation-redesign`.
 
