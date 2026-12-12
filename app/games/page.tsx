@@ -274,11 +274,6 @@ export default function GamesLandingPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none sticky top-0 z-[45] h-px bg-black/20"
-      />
-
       {/* Header */}
       <PageHeader
         sticky={false}
@@ -295,7 +290,7 @@ export default function GamesLandingPage() {
       />
 
       {/* Lesson Tray */}
-      <section className="sticky top-[61px] z-40 border-b border-black/5 bg-[var(--color-bg-main)]/96 backdrop-blur-md">
+      <section className="border-b border-black/5 bg-[var(--color-bg-main)]/96">
         <div className="max-w-7xl mx-auto px-6 py-3">
           {user && <div className="mb-3 inline-flex rounded-full border border-[#dce5d8] bg-white p-1" role="group" aria-label="Game vocabulary source">
             <button aria-pressed={topicsMode} onClick={() => changeSource("topics")} className={`rounded-full px-5 py-2 text-sm font-semibold ${topicsMode ? "bg-[#73965e] text-white" : "text-[#617857]"}`}>Topics</button>
@@ -514,7 +509,7 @@ export default function GamesLandingPage() {
             </div>
           </div>
 
-          <div ref={gameGridRef} id="games-grid" className="scroll-mt-[180px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div ref={gameGridRef} id="games-grid" className="scroll-mt-[80px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {GAMES.map((g, index) => (
               (() => {
                 const isLocked = !topicsMode && !trayTopic && access ? !canAccessGame(g.id) : false;
@@ -523,7 +518,7 @@ export default function GamesLandingPage() {
                 return (
               <div
                 key={g.id}
-                className={`group scroll-mt-[180px] rounded-[1.6rem] p-4 shadow-sm border transition-all duration-300 animate-fade-up ${
+                className={`group scroll-mt-[80px] rounded-[1.6rem] p-4 shadow-sm border transition-all duration-300 animate-fade-up ${
                   highlightFeatured
                     ? "cursor-pointer border-[#d7c27f] bg-[linear-gradient(180deg,#fffdf6_0%,#fff6df_100%)] shadow-[0_20px_46px_rgba(190,160,74,0.22)] ring-2 ring-[#f2df99]/80 hover:-translate-y-2 hover:shadow-[0_28px_58px_rgba(190,160,74,0.28)]"
                     : isLocked
