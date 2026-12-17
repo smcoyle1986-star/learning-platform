@@ -1,3 +1,4 @@
+import { recordLibraryCheckout } from "@/lib/free-resources/resource-catalogue/library-server";
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 
@@ -42,6 +43,9 @@ export async function POST(request: NextRequest) {
 
     const stripe = getStripeServer();
     const event = stripe.webhooks.constructEvent(body, signature, getStripeWebhookSecret());
+    if (process.env.CLASSENDO_ENV === "staging" && event.livemode) {
+      return NextResponse.json({ error: "Staging accepts Stripe sandbox events only." }, { status: 400 });
+    }
     const alreadyProcessed = await hasProcessedEvent(event.id);
     if (alreadyProcessed) {
       return NextResponse.json({ ok: true, duplicate: true });
@@ -75,6 +79,17 @@ export async function POST(request: NextRequest) {
             subscription,
             fallbackUserId: userId,
           });
+        }
+        if (userId && subscriptionId && session.mode === "subscription" && session.payment_status !== "unpaid") {
+          await recordLibraryCheckout("premium_checkout_completed", userId, session.id, session.metadata);
+        }
+        break;
+      }
+      case "checkout.session.async_payment_succeeded": {
+        const session = event.data.object;
+        const userId = session.metadata?.supabase_user_id || session.client_reference_id;
+        if (userId && session.subscription && session.mode === "subscription" && session.payment_status !== "unpaid") {
+          await recordLibraryCheckout("premium_checkout_completed", userId, session.id, session.metadata);
         }
         break;
       }

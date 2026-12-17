@@ -432,7 +432,7 @@ export default function WorksheetsPageContent({
         ]}
         secondaryItems={[
           { label: "Flashcards", href: "/flashcards" },
-          { label: "My Lessons", href: "/dashboard" },
+          { label: "My Page", href: "/dashboard" },
           { label: "Community", href: "/teacher/community" },
         ]}
       />

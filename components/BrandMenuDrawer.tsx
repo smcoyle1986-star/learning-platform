@@ -1,59 +1,268 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChevronDown, Gamepad2, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ChevronDown, LayoutDashboard, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { AdministratorBadge } from "@/components/admin/AdministratorBadge";
 import { useBrandMenu } from "@/components/BrandMenuContext";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { supabase } from "@/lib/supabase/client";
 import { getProfileDisplayName } from "@/lib/auth/profile";
+import { resolveBrandTheme } from "@/lib/brand/theme";
+import { isFreeResourcesRoute, moreLinks, navigationLinks } from "@/lib/brand/home-navigation";
+import styles from "./home-navigation.module.css";
 
-const groups = [
-  { label: "Teaching Tools", links: [["Classroom Mode", "/flashcards/classroom"], ["Worksheets", "/worksheets"], ["Printables", "/printables"], ["Lesson Plans", "/lessons"]] },
-  { label: "Free Resources", links: [["Free Lesson Packs", "/free-resources"], ["ESL Topics", "/topics"]] },
-  { label: "Your workspace", links: [["My Uploads", "/creator"], ["Community", "/teacher/community"]] },
-];
+function DrawerLink({ href, label, close, hoverColour }: { href: string; label: string; close: () => void; hoverColour: string }) {
+  const theme = resolveBrandTheme(href);
+  return (
+    <Link
+      href={href}
+      onClick={close}
+      className={`flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 transition ${hoverColour}`}
+    >
+      <div
+        aria-hidden="true"
+        className="h-6 w-6 flex-shrink-0 rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
+        style={{
+          background: `linear-gradient(180deg, rgba(255,255,255,0.9), ${theme.circle})`,
+          borderColor: theme.circleBorder,
+        }}
+      />
+      <span className="text-sm font-medium text-gray-800">{label}</span>
+    </Link>
+  );
+}
+
+function FaceBadge({ mood }: { mood: "happy" | "sad" }) {
+  const isHappy = mood === "happy";
+
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      className="h-8 w-8"
+      fill="none"
+    >
+      <circle cx="24" cy="24" r="20" fill="rgba(255,255,255,0.34)" />
+      <circle cx="24" cy="24" r="18.5" stroke="rgba(255,255,255,0.62)" strokeWidth="2" />
+      <circle cx="17" cy="19" r="2.25" fill="currentColor" />
+      <circle cx="31" cy="19" r="2.25" fill="currentColor" />
+      {isHappy ? (
+        <path
+          d="M15.5 28.5c2.7 4.8 14.3 4.8 17 0"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      ) : (
+        <path
+          d="M15.5 31.5c2.7-4.8 14.3-4.8 17 0"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  );
+}
 
 export default function BrandMenuDrawer() {
-  const { isOpen, close } = useBrandMenu();
-  const { user, profile } = useAuth();
-  const { access } = useBillingAccess();
   const pathname = usePathname();
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const hoverColour = isFreeResourcesRoute(pathname) ? "hover:bg-blue-50" : "hover:bg-[#edf3e9]";
+  const { isOpen, close } = useBrandMenu();
+  const { user, profile, loading } = useAuth();
+  const { access } = useBillingAccess();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+
+  const displayName = getProfileDisplayName(profile, user?.email);
+  const hasPaidPremium = access?.premiumAccessSource === "stripe";
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    close();
+    window.location.replace("/");
+  };
+
   useEffect(() => {
     if (!isOpen) return;
-    const previousFocus = document.activeElement as HTMLElement | null;
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
-    document.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener("keydown", onKey); previousFocus?.focus(); };
-  }, [isOpen, close]);
-  const linkClass = "block rounded-xl px-3 py-3 text-sm font-semibold text-[#344735] hover:bg-[#edf3e9] focus-visible:outline-2 focus-visible:outline-[#285e3c]";
-  return <>
-    <div onClick={close} className={`fixed inset-0 z-[120] bg-black/40 ${isOpen ? "" : "pointer-events-none opacity-0"}`} />
-    <aside ref={panelRef} id="brand-menu-drawer" role="dialog" aria-modal="true" aria-label="Classendo navigation" aria-hidden={!isOpen} inert={!isOpen} className={`fixed inset-y-0 left-0 z-[130] w-[min(88vw,400px)] overflow-y-auto bg-white shadow-xl transition-transform ${isOpen ? "translate-x-0" : "-translate-x-full"}`} onKeyDown={(event) => {
-      if (event.key !== "Tab") return;
-      const controls = panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary');
-      if (!controls?.length) return;
-      const first = controls[0], last = controls[controls.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    }}>
-      <div className="flex items-center justify-between border-b border-[#c8dbc2] bg-[#e2eedc] px-5 py-3"><Link href="/" onClick={close} className="text-2xl font-extrabold text-blue-700">Classendo</Link><button ref={closeRef} type="button" onClick={close} aria-label="Close menu" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-[#285e3c]"><X size={20} /></button></div>
-      <nav aria-label="Main navigation" className="space-y-1 px-5 py-5">
-        {user && <><p className="px-3 pb-2 text-xs text-[#667663]">{getProfileDisplayName(profile, user.email)} · {access?.accountPlan === "welcome_trial" ? `Premium trial · ${access.welcomeTrial.daysRemaining}d left` : access?.isPremium ? "Premium" : "Free"}</p><Link href="/dashboard" onClick={close} aria-current={pathname === "/dashboard" ? "page" : undefined} className={`${linkClass} ${pathname === "/dashboard" ? "bg-[#edf3e9] text-[#285e3c]" : ""}`}>My Lessons</Link></>}
-        <Link href="/flashcards" onClick={close} aria-current={pathname === "/flashcards" ? "page" : undefined} className="flex items-center gap-2 rounded-xl bg-[#285e3c] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1e4c30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285e3c]"><BookOpen size={17} aria-hidden="true" />Build a Lesson</Link>
-        <Link href="/games" onClick={close} aria-current={pathname === "/games" ? "page" : undefined} className="flex items-center gap-2 rounded-xl border border-[#c3d6bd] bg-[#f4f8f1] px-4 py-3 text-sm font-semibold text-[#285e3c] transition-colors hover:bg-[#e9f2e5] focus-visible:outline-2 focus-visible:outline-[#285e3c]"><Gamepad2 size={17} aria-hidden="true" />Free Games</Link>
-        {groups.map(group => <details key={group.label} className="group border-t border-[#edf0ea]"><summary className={`${linkClass} flex cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden ${group.links.some(([, href]) => pathname === href || pathname.startsWith(`${href}/`)) ? "bg-[#edf3e9]" : ""}`}>{group.label}<ChevronDown size={17} aria-hidden="true" className="transition-transform group-open:rotate-180" /></summary><div className="pb-2 pl-3">{group.links.map(([label, href]) => <Link key={href} href={href} onClick={close} aria-current={pathname === href ? "page" : undefined} className={`${linkClass} ${pathname === href ? "bg-[#edf3e9] text-[#285e3c]" : ""}`}>{label}</Link>)}</div></details>)}
-        <div className="border-t border-[#edf0ea] pt-2"><Link href="/upgrade" onClick={close} aria-current={pathname === "/upgrade" ? "page" : undefined} className={`${user && access && !access.isPremium ? "block rounded-xl border border-[#ddc994] bg-[#fff4db] px-3 py-3 text-sm font-bold text-[#704c16] hover:bg-[#f8e9c4] focus-visible:outline-2 focus-visible:outline-[#285e3c]" : linkClass} ${pathname === "/upgrade" ? "ring-2 ring-inset ring-[#7fa36a]" : ""}`}>{user && access && !access.isPremium ? "Upgrade" : "Pricing"}</Link>
-          {user ? <><Link href="/profile" onClick={close} className={linkClass}>Account</Link>{access?.isAdministrator && <Link href="/admin" onClick={close} className={linkClass}>Administrator Dashboard</Link>}<button type="button" className={linkClass} onClick={async () => { await supabase.auth.signOut(); close(); window.location.replace("/"); }}>Log out</button></> : <><Link href="/login" onClick={close} className={linkClass}>Log in</Link><Link href="/signup" onClick={close} className="mt-2 block rounded-full bg-[#285e3c] px-5 py-3 text-center text-sm font-semibold text-white">Sign up free</Link></>}
+    const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [close, isOpen]);
+
+  const trapFocus = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Tab") return;
+    const focusable = panelRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), summary'
+    );
+    if (!focusable?.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  return (
+    <>
+      <div
+        className={`fixed inset-0 z-[80] bg-black/40 transition-opacity duration-300 ${
+          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={close}
+      />
+      <aside
+        ref={panelRef}
+        id="brand-menu-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Classendo navigation"
+        inert={!isOpen}
+        onKeyDown={trapFocus}
+        className={`fixed left-0 top-0 z-[90] h-dvh w-[min(88vw,400px)] overflow-y-auto bg-white shadow-2xl border-r transition-transform duration-300 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+        aria-hidden={!isOpen}
+      >
+        <div className="flex items-center justify-between border-b px-5 py-3">
+          <div className="text-xl font-extrabold text-blue-700">Classendo</div>
+          <button
+            type="button"
+            onClick={close}
+            ref={closeButtonRef}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border hover:bg-gray-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#7fa36a]/25"
+            aria-label="Close menu"
+          >
+            <X size={16} />
+          </button>
         </div>
-      </nav>
-    </aside>
-  </>;
+
+        <div className="max-w-4xl px-5 py-3">
+          {user ? (
+            <div className="mb-3 flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d7ddd1] bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(127,163,106,0.16))] text-[#6b756b] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+                <FaceBadge mood="happy" />
+              </div>
+              <div>
+                <div className="text-xs text-gray-500">Signed in as</div>
+                <div className="text-sm font-semibold text-gray-800">
+                  {loading ? "Loading..." : displayName}
+                </div>
+                {access ? (
+                  <div className="mt-1 text-xs font-semibold text-[#64755e]">
+                    {access.accountPlan === "welcome_trial" ? `Premium trial · ${access.welcomeTrial.daysRemaining}d left` : access.isPremium ? "Premium" : "Free plan"}
+                  </div>
+                ) : null}
+                {access?.administratorRole ? (
+                  <div className="mt-1">
+                    <AdministratorBadge role={access.administratorRole} compact />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <div className="mb-3 flex items-center justify-start">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d7ddd1] bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(203,213,225,0.22))] text-[#8b95a3] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+                <FaceBadge mood="sad" />
+              </div>
+            </div>
+          )}
+
+          <nav className="flex flex-col gap-4" aria-label="Main navigation">
+            <div className="flex flex-col gap-2">
+              {navigationLinks.map((item) => <DrawerLink key={item.href} {...item} close={close} hoverColour={hoverColour} />)}
+              <details key={pathname} className="group">
+                <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-800 [&::-webkit-details-marker]:hidden ${hoverColour}`}>
+                  More <ChevronDown aria-hidden="true" size={16} className="group-open:rotate-180" />
+                </summary>
+                <div className="ml-3 mt-2 grid gap-2">
+                  {moreLinks.map((item) => <DrawerLink key={item.href} {...item} close={close} hoverColour={hoverColour} />)}
+                </div>
+              </details>
+              <Link
+                href={hasPaidPremium ? "/profile" : "/upgrade"}
+                onClick={close}
+                className={`flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-semibold ${hasPaidPremium ? "border border-gray-200 text-[#41503f] hover:bg-gray-50" : styles.pricing}`}
+              >
+                {hasPaidPremium ? "Account" : "Pricing"}
+              </Link>
+            </div>
+
+            {access?.isAdministrator ? (
+              <Link
+                href="/admin"
+                onClick={close}
+                className="flex min-h-11 items-center gap-2 rounded-xl border border-[#b8c9af] bg-[#f1f7ed] px-3 py-2.5 text-[#426038] transition hover:bg-[#e7f0e1]"
+              >
+                <div className="grid h-6 w-6 flex-shrink-0 place-items-center rounded-full border border-[#a7ba9d] bg-white">
+                  <LayoutDashboard aria-hidden="true" className="h-3.5 w-3.5" />
+                </div>
+                <span className="text-sm font-semibold">Administrator Dashboard</span>
+              </Link>
+            ) : null}
+
+          {user ? (
+            <>
+                {!hasPaidPremium ? (
+                  <Link
+                    href="/profile"
+                    onClick={close}
+                    className="flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 transition hover:bg-gray-50"
+                  >
+                    <div className="h-6 w-6 flex-shrink-0 rounded-full border border-[#cfd5cc] bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(203,213,225,0.25))]" />
+                    <span className="text-sm font-medium text-gray-800">Account</span>
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-left transition hover:bg-gray-50"
+                >
+                  <div className="h-6 w-6 flex-shrink-0 rounded-full border border-[#cfd5cc] bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(203,213,225,0.25))]" />
+                  <span className="text-sm font-medium text-gray-800">Log out</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={close}
+                  className="flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 transition hover:bg-gray-50"
+                >
+                  <div className="h-6 w-6 flex-shrink-0 rounded-full border border-[#cfd5cc] bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(203,213,225,0.25))]" />
+                  <span className="text-sm font-medium text-gray-800">Log in</span>
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={close}
+                  className="flex min-h-11 items-center justify-center rounded-xl bg-[#7fa36a] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#6f955b]"
+                >
+                  Create a free account
+                </Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </aside>
+    </>
+  );
 }

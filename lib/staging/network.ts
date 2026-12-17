@@ -1,6 +1,7 @@
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
+import { stagingMailEnabled, stagingStripeEnabled } from "./config";
 
 const allowedHosts = new Set(["abtlfkrxdxbhgkjgqxiu.supabase.co", "challenges.cloudflare.com"]);
 const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
@@ -17,7 +18,7 @@ export function assertStagingDestination(host: string | undefined, port?: number
 function inspectRequestTarget(input: unknown, defaultPort: number): void {
   if (typeof input === "string" || input instanceof URL) {
     const url = new URL(input.toString());
-    if (allowedHosts.has(url.hostname.toLowerCase()) && url.protocol !== "https:") throw new Error("Staging requires HTTPS for its Supabase project");
+    if (allowedHosts.has(url.hostname.toLowerCase()) && url.protocol !== "https:") throw new Error("Staging requires HTTPS for external integrations");
     assertStagingDestination(url.hostname, url.port || (url.protocol === "https:" ? 443 : 80));
     return;
   }
@@ -25,7 +26,7 @@ function inspectRequestTarget(input: unknown, defaultPort: number): void {
     const opts = input as { hostname?: string; host?: string; port?: number | string; socketPath?: string };
     if (opts.socketPath) throw new Error("Staging blocked an unapproved network destination");
     const host = opts.hostname ?? opts.host ?? "localhost";
-    if (allowedHosts.has(host.toLowerCase()) && defaultPort !== 443) throw new Error("Staging requires HTTPS for its Supabase project");
+    if (allowedHosts.has(host.toLowerCase()) && defaultPort !== 443) throw new Error("Staging requires HTTPS for external integrations");
     assertStagingDestination(host, opts.port ?? defaultPort);
     return;
   }
@@ -35,6 +36,8 @@ function inspectRequestTarget(input: unknown, defaultPort: number): void {
 /** Installs defense in depth for common Node outbound APIs; external processes need separate egress controls. */
 export function installStagingNetworkGuard(): void {
   if (installed) return;
+  if (stagingStripeEnabled(process.env)) allowedHosts.add("api.stripe.com");
+  if (stagingMailEnabled(process.env)) allowedHosts.add("api.resend.com");
   installed = true;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {

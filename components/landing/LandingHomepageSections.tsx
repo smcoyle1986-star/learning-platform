@@ -1,3 +1,5 @@
+import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import TeachingLibraryShowcase from "./TeachingLibraryShowcase";
 import Link from "next/link";
 
 import { LandingSectionImage } from "@/components/landing/LandingSectionImage";
@@ -40,6 +42,8 @@ export default function LandingHomepageSections() {
         <LandingSectionImage path="classendo-images/information/resources.png" alt="Classendo teaching resources across flashcards, games, worksheets, printables and lesson plans" />
       </section>
 
+      {resourceLibraryEnabled() && <TeachingLibraryShowcase />}
+
       <section className="bg-white/70 py-12 md:py-16">
         <div className="mx-auto grid max-w-[1760px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.18fr_0.82fr] lg:gap-14">
           <div className="order-2 max-w-2xl lg:order-1">
@@ -75,14 +79,14 @@ export default function LandingHomepageSections() {
             <article className="rounded-3xl border border-[#dfe6d9] bg-white p-5 shadow-sm">
               <h3 className="text-xl font-semibold">Free</h3>
               <p className="mt-2 text-sm leading-6 text-[#5c665c]">Play prepared topics as a guest, then create an account to save and build lessons.</p>
-              <ul className="mt-4 space-y-2 text-sm leading-6 text-[#566056]"><li>Every game with ready-made topics — no signup</li><li>Flashcards, Classroom Mode, printables, and lesson plans</li><li>Up to six saved lessons and one weekly game with your own words</li></ul>
+              <ul className="mt-4 space-y-2 text-sm leading-6 text-[#566056]"><li>Every game with ready-made topics — no signup</li><li>Flashcards, Classroom Mode, printables, and lesson plans</li><li>Up to six saved lessons and one weekly game with your own words</li>{resourceLibraryEnabled() && <li>Unlimited free-resource downloads and favourites in My Resources</li>}</ul>
               <Link href="/flashcards" className="btn btn-secondary mt-5 w-full px-4 py-3 text-center">Explore Free</Link>
             </article>
             <article className="rounded-3xl border border-[#e7ca90] bg-[#fffaf0] p-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9a681e]">Premium</p>
               <h3 className="mt-2 text-xl font-semibold">More ways to teach</h3>
               <p className="mt-2 text-sm leading-6 text-[#5c665c]">Monthly and yearly Premium plans with a 14-day welcome trial after email confirmation.</p>
-              <ul className="mt-4 space-y-2 text-sm leading-6 text-[#566056]"><li>Use your own vocabulary in every game</li><li>Unlimited My Lessons saves, worksheets, and printable options</li><li>Premium images, classroom tools, Creator uploads, and Community</li></ul>
+              <ul className="mt-4 space-y-2 text-sm leading-6 text-[#566056]"><li>Use your own vocabulary in every game</li><li>Unlimited lesson saves, worksheets, and printable options</li><li>Premium images, classroom tools, Creator uploads, and Community</li>{resourceLibraryEnabled() && <li>All editable Word resources and separate progress for each class</li>}</ul>
               <Link href="/upgrade" className="btn btn-primary mt-5 w-full px-4 py-3 text-center">View Premium pricing</Link>
             </article>
           </div>

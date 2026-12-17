@@ -1,3 +1,4 @@
+import { recordLibraryRegistration } from "@/lib/free-resources/resource-catalogue/library-server";
 import { track } from "@vercel/analytics/server";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -81,6 +82,7 @@ export async function POST(request: NextRequest) {
       catch (error) { console.error("Google guest exit attribution failed:", error); }
     }
     if (newGoogleSignup) {
+      await recordLibraryRegistration(request, user.id, body.nextPath);
       if (freeGamesContext) {
         const topic = getGameTopic(freeGamesContext.topicId);
         const userAgent = request.headers.get("user-agent") ?? "";

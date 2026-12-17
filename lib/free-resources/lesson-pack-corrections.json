@@ -1,0 +1,1108 @@
+{
+  "animals-vocabulary-beginner-esl": {
+    "question": "What is it?",
+    "answer": "It's a ___.",
+    "examples": "It's a dog. / It's a fish.",
+    "worksheet": "Picture matching",
+    "words": [
+      "dog",
+      "cat",
+      "bird",
+      "fish",
+      "rabbit",
+      "lion"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "body-parts-vocabulary-beginner-esl": {
+    "question": "Simon says, touch your ears.",
+    "answer": "Touch your nose.",
+    "examples": "Say the instruction. Your partner does the action.",
+    "worksheet": "Picture matching",
+    "words": [
+      "head",
+      "eyes",
+      "ears",
+      "nose",
+      "mouth",
+      "hand"
+    ],
+    "activity": "One person is Simon. Do the action only if you hear 'Simon says'. Take turns being Simon.",
+    "correctedLanguage": true,
+    "revisions": {
+      "ears": "ears"
+    },
+    "revisedArt": [
+      "ears"
+    ]
+  },
+  "classroom-objects-vocabulary-beginner-esl": {
+    "question": "Where's the ruler?",
+    "answer": "Here it is.",
+    "examples": "Where's the pencil? / Here it is.",
+    "worksheet": "Picture matching",
+    "words": [
+      "pencil",
+      "pen",
+      "notebook",
+      "textbook",
+      "ruler",
+      "eraser"
+    ],
+    "activity": "Put the cards around the room. Ask your partner where an item is. Your partner finds it and says 'Here it is.' Swap roles.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "clothing-vocabulary-beginner-esl": {
+    "question": "What are you wearing?",
+    "answer": "I'm wearing ___.",
+    "examples": "I'm wearing a jacket. / I'm wearing shoes.",
+    "worksheet": "Picture matching",
+    "words": [
+      "t-shirt",
+      "hat",
+      "shoes",
+      "socks",
+      "jacket",
+      "jeans"
+    ],
+    "activity": "Pick a card. Pretend you are wearing what is on it. Your partner asks 'What are you wearing?' Answer, then swap.",
+    "correctedLanguage": true,
+    "revisions": {
+      "shoes": "shoes",
+      "socks": "socks"
+    },
+    "revisedArt": [
+      "shoes",
+      "socks"
+    ]
+  },
+  "family-vocabulary-beginner-esl": {
+    "question": "Who's this?",
+    "answer": "This is my ___.",
+    "examples": "This is my sister.",
+    "worksheet": "Picture matching",
+    "words": [
+      "mother",
+      "father",
+      "brother",
+      "sister",
+      "grandmother",
+      "grandfather"
+    ],
+    "activity": "Pick a pretend family card. Show it to your partner. Your partner asks 'Who's this?' You answer. Then swap.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "food-vocabulary-beginner-esl": {
+    "question": "What's this?",
+    "answer": "It's ___.",
+    "examples": "It's an apple. / It's bread. / I like bananas. / I like rice.",
+    "worksheet": "Picture matching",
+    "words": [
+      "apple",
+      "banana",
+      "bread",
+      "cheese",
+      "pizza",
+      "rice"
+    ],
+    "activity": null,
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "home-furniture-vocabulary-beginner-esl": {
+    "question": "What can you see?",
+    "answer": "I can see a ___.",
+    "examples": "I can see a chair.",
+    "worksheet": "Bullseye",
+    "words": [
+      "bed",
+      "chair",
+      "dining table",
+      "sofa",
+      "cupboard",
+      "TV"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "jobs-vocabulary-beginner-esl": {
+    "question": "What does she do?",
+    "answer": "She's a ___.",
+    "examples": "She's a doctor. / What does he do? / He's a firefighter.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "teacher",
+      "doctor",
+      "nurse",
+      "firefighter",
+      "chef",
+      "police officer"
+    ],
+    "activity": "Pick a job card. Act it out. Your partner asks what the person does. The class guesses the job. Then swap.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "kitchen-objects-vocabulary-beginner-esl": {
+    "question": "What is it?",
+    "answer": "It's a ___.",
+    "examples": "It's a spoon.",
+    "worksheet": "Bullseye",
+    "words": [
+      "bowl",
+      "cup",
+      "fork",
+      "knife",
+      "plate",
+      "spoon"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "nature-vocabulary-beginner-esl": {
+    "question": "What can you see?",
+    "answer": "I can see a ___.",
+    "examples": "I can see a butterfly.",
+    "worksheet": "Bullseye",
+    "words": [
+      "tree",
+      "flower",
+      "butterfly",
+      "river",
+      "mountain",
+      "forest"
+    ],
+    "activity": "Put the six cards around the room. Find all six with a partner. Point to each picture and say what you can see.",
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "numbers-vocabulary-beginner-esl": {
+    "question": "What number is it?",
+    "answer": "It's number ___.",
+    "examples": "It's number six.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "places-in-town-vocabulary-beginner-esl": {
+    "question": "Where are you going?",
+    "answer": "I'm going to ___.",
+    "examples": "I'm going to school. / I'm going to the park.",
+    "worksheet": "Battleship",
+    "words": [
+      "school",
+      "park",
+      "zoo",
+      "supermarket",
+      "airport",
+      "restaurant"
+    ],
+    "activity": "Put the cards around the room. Ask 'Where are you going?' Your partner picks a card, walks to it and answers.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "school-subjects-vocabulary-beginner-esl": {
+    "question": "What's your favourite subject?",
+    "answer": "I like ___.",
+    "examples": "I like science.",
+    "worksheet": "Crossword",
+    "words": [
+      "art",
+      "English",
+      "math",
+      "music",
+      "science",
+      "PE"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "sports-vocabulary-beginner-esl": {
+    "question": "What sport is it?",
+    "answer": "It's ___.",
+    "examples": "It's tennis.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "baseball",
+      "basketball",
+      "badminton",
+      "soccer",
+      "tennis",
+      "golf"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "time-vocabulary-beginner-esl": {
+    "question": "What time is it?",
+    "answer": "It's ___.",
+    "examples": "It's one o'clock.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "one o'clock",
+      "two o'clock",
+      "three o'clock",
+      "four o'clock",
+      "five o'clock",
+      "six o'clock"
+    ],
+    "activity": null,
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "toys-vocabulary-beginner-esl": {
+    "question": "What is it?",
+    "answer": "It's a ___.",
+    "examples": "It's a teddy bear.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "ball",
+      "doll",
+      "robot",
+      "teddy bear",
+      "toy car",
+      "toy plane"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "transportation-vocabulary-beginner-esl": {
+    "question": "How do you travel?",
+    "answer": "I travel by ___.",
+    "examples": "I travel by bus.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "airplane",
+      "bike",
+      "boat",
+      "bus",
+      "car",
+      "train"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "weather-vocabulary-beginner-esl": {
+    "question": "What's the weather like?",
+    "answer": "It's ___.",
+    "examples": "It's sunny. / It's raining.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "sunny",
+      "cloudy",
+      "raining",
+      "snowing",
+      "windy",
+      "stormy"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "morning-routine-verbs-beginner-esl": {
+    "question": "What do you do in the morning?",
+    "answer": "I ___ in the morning.",
+    "examples": "I brush my teeth. / I carry my bag.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "wake up",
+      "brush my teeth",
+      "eat breakfast",
+      "get dressed",
+      "go to school",
+      "carry my bag"
+    ],
+    "activity": "Find a card. Say what you do in the morning. Say 'I brush my teeth' for the teeth card and 'I carry my bag' for the bag card.",
+    "correctedLanguage": true,
+    "revisions": {
+      "brush your teeth": "brush my teeth",
+      "carry": "carry my bag"
+    },
+    "revisedArt": [
+      "carry"
+    ]
+  },
+  "after-school-verbs-beginner-esl": {
+    "question": "What do you do after school?",
+    "answer": "I ___ after school.",
+    "examples": "I do my homework after school.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "come home",
+      "do homework",
+      "meet friends",
+      "play a game",
+      "study",
+      "sleep"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "home-chores-verbs-beginner-esl": {
+    "question": "What do you do at home?",
+    "answer": "I ___ at home.",
+    "examples": "I do the laundry. / I carry the laundry. / I bring in the shopping. / I finish my chores.",
+    "worksheet": "Picture matching",
+    "words": [
+      "clean",
+      "cook",
+      "do laundry",
+      "carry the laundry",
+      "bring in the shopping",
+      "finish my chores"
+    ],
+    "activity": "Act out a chore with your card. A partner guesses the whole chore, such as 'You are carrying the laundry.' Then swap.",
+    "correctedLanguage": true,
+    "revisions": {
+      "carry": "carry the laundry",
+      "bring": "bring in the shopping",
+      "finish": "finish my chores"
+    },
+    "revisedArt": [
+      "bring",
+      "carry",
+      "finish"
+    ]
+  },
+  "food-actions-verbs-beginner-esl": {
+    "question": "What's she doing?",
+    "answer": "She's ___.",
+    "examples": "She's buying food. / She's cutting an apple. / She's cleaning the table.",
+    "worksheet": "Picture matching",
+    "words": [
+      "buy",
+      "cook",
+      "cut",
+      "eat",
+      "drink",
+      "clean"
+    ],
+    "activity": "Put the cards around the room. Show or act out an action. Your partner finds the card and says what the person is doing.",
+    "correctedLanguage": true,
+    "revisions": {
+      "cut": "cut"
+    },
+    "revisedArt": [
+      "cut"
+    ]
+  },
+  "classroom-actions-verbs-beginner-esl": {
+    "question": "Listen carefully.",
+    "answer": "Answer the question.",
+    "examples": "Read the first line. / Look at the board. / Draw a picture.",
+    "worksheet": "Picture matching",
+    "words": [
+      "listen carefully",
+      "look",
+      "read",
+      "draw",
+      "clap",
+      "answer"
+    ],
+    "activity": "Listen to an instruction and do it. Then find the card. Take turns giving an instruction.",
+    "correctedLanguage": true,
+    "revisions": {
+      "answer": "answer"
+    },
+    "revisedArt": [
+      "answer"
+    ]
+  },
+  "speaking-skills-verbs-beginner-esl": {
+    "question": "Can I ask a question?",
+    "answer": "Yes, go ahead.",
+    "examples": "I'm listening. / Please answer the question. / Let's talk about it.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "ask",
+      "answer",
+      "speak",
+      "talk",
+      "listen",
+      "reply"
+    ],
+    "activity": "Pick a card with a partner. Act out a short conversation that uses it. For ask and answer, one person asks a question and the other answers.",
+    "correctedLanguage": true,
+    "revisions": {
+      "answer": "answer"
+    },
+    "revisedArt": [
+      "answer"
+    ]
+  },
+  "five-senses-verbs-beginner-esl": {
+    "question": "What can you hear?",
+    "answer": "I can hear a bell.",
+    "examples": "Touch the cloth. / It feels soft. / I can smell an orange.",
+    "worksheet": "Crossword",
+    "words": [
+      "see",
+      "hear",
+      "smell",
+      "taste",
+      "touch",
+      "feel"
+    ],
+    "activity": "Find a picture or safe object with a partner. Ask what they can see, hear or smell. Name the thing. Compare touch and feel with a piece of cloth.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "thinking-verbs-beginner-esl": {
+    "question": "What do you think it is?",
+    "answer": "I think it's a lion.",
+    "examples": "I know the answer. / I remember this word. / I forgot my pencil.",
+    "worksheet": "Picture matching",
+    "words": [
+      "guess",
+      "think",
+      "know",
+      "learn",
+      "remember",
+      "forget"
+    ],
+    "activity": "Say a short situation, such as 'I left my pencil at home.' Your partner picks a word to match. Say 'I forgot my pencil.' Swap roles.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "travel-actions-verbs-beginner-esl": {
+    "question": "How do you get there?",
+    "answer": "I ___.",
+    "examples": "I ride my bike. / I take the train. / I travel with my family.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "walk",
+      "ride",
+      "drive",
+      "take the bus",
+      "take the train",
+      "travel"
+    ],
+    "activity": "Put the cards around the room. Pick a place to go. Ask how to get there. Your partner names a way to travel. Then swap.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "active-verbs-beginner-esl": {
+    "question": "What can you do?",
+    "answer": "I can ___.",
+    "examples": "I can catch a ball.",
+    "worksheet": "Picture matching",
+    "words": [
+      "run",
+      "swim",
+      "exercise",
+      "climb",
+      "dance",
+      "catch a ball"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "creative-activities-verbs-beginner-esl": {
+    "question": "What are you doing?",
+    "answer": "I'm ___.",
+    "examples": "I'm drawing. / I'm making a snowman. / I'm collecting shells.",
+    "worksheet": "Picture matching",
+    "words": [
+      "draw",
+      "color",
+      "paint",
+      "build",
+      "collect",
+      "make a snowman"
+    ],
+    "activity": "Act out an action on a card. Your partner asks 'What are you doing?' Answer in a full sentence. Then swap.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "outdoor-adventures-verbs-beginner-esl": {
+    "question": "What can you do outside?",
+    "answer": "I can ___.",
+    "examples": "I can go camping. / I can dig in the sand.",
+    "worksheet": "Picture matching",
+    "words": [
+      "go hiking",
+      "go camping",
+      "go fishing",
+      "climb",
+      "dig",
+      "travel"
+    ],
+    "activity": "Put the six cards around the room. Find them with a partner. At each card, say a full sentence about the action.",
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "games-and-play-verbs-beginner-esl": {
+    "question": "What do you do for fun?",
+    "answer": "I ___.",
+    "examples": "I play hopscotch.",
+    "worksheet": "Picture matching",
+    "words": [
+      "play a computer game",
+      "play hopscotch",
+      "jump rope",
+      "skateboard",
+      "fly a kite",
+      "catch a ball"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "friends-and-communication-verbs-beginner-esl": {
+    "question": "Who is this?",
+    "answer": "This is my friend Sam.",
+    "examples": "I'm calling my friend. / We work together. / We made friends at school.",
+    "worksheet": "Picture matching",
+    "words": [
+      "introduce",
+      "meet",
+      "make friends",
+      "call",
+      "talk",
+      "work together"
+    ],
+    "activity": "Pick a card with a partner. Act out what it shows. To introduce someone, say 'This is my friend Sam.' Then swap cards.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "learning-and-study-verbs-beginner-esl": {
+    "question": "What do you do at school?",
+    "answer": "I study English.",
+    "examples": "The teacher explains the rule. / I understand the rule. / I remember this word.",
+    "worksheet": "Picture matching",
+    "words": [
+      "study",
+      "teach",
+      "explain",
+      "plan",
+      "understand",
+      "remember"
+    ],
+    "activity": "Pretend one person is the teacher and one is the learner. Pick a card. Say a sentence about the person and what they do. Swap roles.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "size-and-shape-adjectives-beginner-esl": {
+    "question": "What is it like?",
+    "answer": "It's ___.",
+    "examples": "It's big. / This one is tiny. / The snake is long.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "big",
+      "small",
+      "huge",
+      "tiny",
+      "long",
+      "short"
+    ],
+    "activity": null,
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "colors-adjectives-beginner-esl": {
+    "question": "What color is it?",
+    "answer": "It's ___.",
+    "examples": "It's green.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "red",
+      "blue",
+      "green",
+      "yellow",
+      "black",
+      "white"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "feelings-adjectives-beginner-esl": {
+    "question": "How do you feel?",
+    "answer": "I feel ___.",
+    "examples": "I feel happy.",
+    "worksheet": "Crossword",
+    "words": [
+      "happy",
+      "sad",
+      "angry",
+      "excited",
+      "tired",
+      "scared"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "food-adjectives-beginner-esl": {
+    "question": "How does it taste?",
+    "answer": "It's ___.",
+    "examples": "It's sour. / I think it's delicious.",
+    "worksheet": "Bullseye",
+    "words": [
+      "sweet",
+      "salty",
+      "sour",
+      "bitter",
+      "spicy",
+      "delicious"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "appearance-adjectives-beginner-esl": {
+    "question": "What can you see?",
+    "answer": "I can see ___.",
+    "examples": "I can see a tall giraffe. / It's an old tree. / He's handsome.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "tall",
+      "short",
+      "young",
+      "old",
+      "beautiful",
+      "handsome"
+    ],
+    "activity": "Show a card to a partner. Ask 'What can you see?' Name the animal, person or thing and describe it. Then swap.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "opposites-adjectives-beginner-esl": {
+    "question": "What is it like?",
+    "answer": "It's ___.",
+    "examples": "The door is open. / The glass is full.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "clean",
+      "dirty",
+      "open",
+      "closed",
+      "full",
+      "empty"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "weather-adjectives-beginner-esl": {
+    "question": "What's the weather like?",
+    "answer": "It's ___.",
+    "examples": "It's windy. / It's snowing.",
+    "worksheet": "Crossword",
+    "words": [
+      "sunny",
+      "cloudy",
+      "raining",
+      "snowing",
+      "windy",
+      "stormy"
+    ],
+    "activity": null,
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "places-adjectives-beginner-esl": {
+    "question": "What can you see?",
+    "answer": "I can see ___.",
+    "examples": "It's a noisy alarm clock. / The cat is quiet. / The bottle is empty. / The lift is crowded.",
+    "worksheet": "Bullseye",
+    "words": [
+      "noisy",
+      "quiet",
+      "crowded",
+      "empty",
+      "bright",
+      "dark"
+    ],
+    "activity": "Describe what the picture shows. Then think of a place the word might describe, such as a quiet library or a crowded bus.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "personality-adjectives-beginner-esl": {
+    "question": "What is the person like?",
+    "answer": "They're ___.",
+    "examples": "They're helpful.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "kind",
+      "friendly",
+      "helpful",
+      "brave",
+      "polite",
+      "smart"
+    ],
+    "activity": null,
+    "correctedLanguage": false,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "speed-and-difficulty-adjectives-beginner-esl": {
+    "question": "What is it like?",
+    "answer": "It's ___.",
+    "examples": "This puzzle is easy. / The cheetah is fast. / The bridge is weak.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "fast",
+      "slow",
+      "easy",
+      "difficult",
+      "strong",
+      "weak"
+    ],
+    "activity": null,
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "place-prepositions-beginner-esl": {
+    "question": "Where's the cat?",
+    "answer": "It's ___.",
+    "examples": "It's under the box. / It's next to the box.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "in",
+      "on",
+      "under",
+      "above",
+      "below",
+      "next to"
+    ],
+    "activity": "Show a picture or put a toy cat next to a box. Ask 'Where's the cat?' Say where it is. Swap roles.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "where-things-are-prepositions-beginner-esl": {
+    "question": "Where's the cat?",
+    "answer": "It's ___.",
+    "examples": "It's between two boxes. / It's among the boxes.",
+    "worksheet": "Tic-Tac-Toe",
+    "words": [
+      "behind",
+      "in front of",
+      "between",
+      "near",
+      "far from",
+      "among"
+    ],
+    "activity": "Use a toy cat and boxes. One partner moves the cat. The other says where it is. Compare between two boxes and among several boxes.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "movement-prepositions-beginner-esl": {
+    "question": "Which way do I go?",
+    "answer": "Go through the hoop.",
+    "examples": "Walk around the box. / Jump over the box. / Step onto the mat.",
+    "worksheet": "Crossword",
+    "words": [
+      "into",
+      "onto",
+      "across",
+      "around",
+      "through",
+      "over"
+    ],
+    "activity": "Set up a safe route. Give a full instruction, such as 'Go through the hoop.' Your partner follows it. Then swap.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "directions-prepositions-beginner-esl": {
+    "question": "How do I get to the library?",
+    "answer": "Turn left.",
+    "examples": "Go straight. / Go past the bank. / Go through the gate.",
+    "worksheet": "Bullseye",
+    "words": [
+      "go straight",
+      "turn left",
+      "turn right",
+      "go past",
+      "go through",
+      "go around"
+    ],
+    "activity": "Give one complete direction, such as 'Turn left' or 'Go past the desk.' Your partner follows it. Then swap.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "travel-routes-prepositions-beginner-esl": {
+    "question": "Which way do I go?",
+    "answer": "Walk along the road.",
+    "examples": "Go to the park. / Cross the road. / Walk up the hill. / Go down the steps.",
+    "worksheet": "Wordsearch",
+    "words": [
+      "go to",
+      "head toward",
+      "walk along",
+      "cross",
+      "down",
+      "up"
+    ],
+    "activity": "Use the pictures to mark a route. Ask which way to go. Give a full instruction, such as 'Cross the road.' Swap roles.",
+    "correctedLanguage": true,
+    "revisions": {},
+    "revisedArt": []
+  },
+  "daily-routines-12-card-lesson-pack-beginner-esl": {
+    "question": "What do you do every day?",
+    "answer": "I ___.",
+    "examples": "I brush my teeth. / I eat dinner. / I go to school.",
+    "activityTitle": "Human Routine Line",
+    "activity": "Give each learner or pair a routine card. Say the action on your card. Make a line in a possible order for the day. Say your routine using I. Say 'I brush my teeth' when you have that card. Swap cards and try another order.",
+    "revisedArt": []
+  },
+  "food-drinks-cafe-12-card-lesson-pack-beginner-esl": {
+    "question": "Can I have some juice, please?",
+    "answer": "Here you are.",
+    "examples": "Can I have an apple, please? / Can I have some rice, please?",
+    "activityTitle": "Café Corners",
+    "activity": "Set out four food or drink cards. Choose a customer and a café helper at each stop. Choose one food or drink. Ask for it, for example 'Can I have an apple, please?' The helper gives the card and says 'Here you are.' The customer says 'Thank you.' Swap roles. Use new cards in the next round.",
+    "revisedArt": []
+  },
+  "classroom-english-actions-12-card-lesson-pack-beginner-esl": {
+    "question": "Can you answer the question?",
+    "answer": "Yes, I can.",
+    "examples": "Please open your book. / Please raise your hand.",
+    "activityTitle": "Classroom Action Relay",
+    "activity": null,
+    "revisedArt": [
+      "answer"
+    ]
+  },
+  "places-town-directions-12-card-lesson-pack-beginner-esl": {
+    "question": "Where's the library?",
+    "answer": "Turn left at the bank.",
+    "examples": "Go to the park. / Turn right at the supermarket.",
+    "activityTitle": "Walk the Map",
+    "activity": "Place the town cards around the room. Mark a start point and two turns with tape. Stand at the start and pick a place to visit. Ask where it is, for example 'Where's the library?' The guide gives a route. Walk it and say where you arrive. Swap roles. Pick a new place.",
+    "revisedArt": []
+  },
+  "weather-12-card-lesson-pack-beginner-esl": {
+    "question": "What's the weather like?",
+    "answer": "It's ___.",
+    "examples": "It's sunny. / It's raining. / There's a rainbow. / There's lightning. / There's a blizzard.",
+    "activityTitle": "Weather Forecast Walk",
+    "activity": "Start with four common conditions. Add blizzard and lightning in a later round. Show a weather card. Find its place in the room. Say what the picture shows. Use 'It's sunny' or 'It's raining' for these cards. For a noun, say 'There's a rainbow' or 'There's lightning.' Take turns giving a short weather report.",
+    "revisedArt": []
+  },
+  "clothes-12-card-lesson-pack-beginner-esl": {
+    "question": "What are you wearing?",
+    "answer": "I'm wearing ___.",
+    "examples": "I'm wearing a jacket. / I'm wearing socks.",
+    "activityTitle": "Clothes Forecast Walk",
+    "activity": "Put four clothes cards in different places in the room. Pick one card. Pretend you are wearing what is on it. Your partner asks 'What are you wearing?' Answer with a full phrase, such as 'I'm wearing a coat' or 'I'm wearing boots.' Swap roles. Pick another card.",
+    "revisedArt": [
+      "shoes",
+      "socks"
+    ]
+  },
+  "body-health-12-card-lesson-pack-beginner-esl": {
+    "question": "What's wrong?",
+    "answer": "My head hurts.",
+    "examples": "My eyes hurt. / I have a headache. / I feel thirsty. / I need medicine.",
+    "activityTitle": "Health Helper Relay",
+    "activity": "Choose a doctor and a patient. Set out the health cards. Pick a card for the patient. The doctor asks 'What's wrong?' The patient answers, for example 'My eyes hurt' or 'I have a headache.' Swap roles. Try a new card.",
+    "revisedArt": [
+      "ears"
+    ]
+  },
+  "feelings-12-card-lesson-pack-beginner-esl": {
+    "question": "How do you feel?",
+    "answer": "I feel ___.",
+    "examples": "I feel tired. / I feel excited. / I have a headache.",
+    "activityTitle": "Feelings Mingle",
+    "activity": "Give each learner a pretend feeling or symptom card. Walk to a partner. Ask 'How do you feel?' Say how you feel. For the headache card, say 'I have a headache.' Swap cards and ask a new partner.",
+    "revisedArt": []
+  },
+  "jobs-12-card-lesson-pack-beginner-esl": {
+    "question": "What do you do?",
+    "answer": "I'm a ___.",
+    "examples": "I'm a teacher. / What does she do? / She's an artist.",
+    "activityTitle": "Job Interview Relay",
+    "activity": "Give a learner a pretend job card. Choose a partner as the interviewer. The interviewer asks 'What do you do?' The learner answers, for example 'I'm a teacher' or 'I'm an artist.' Show the card. Ask the group 'What does she do?' or 'What does he do?' Swap roles and pick a different job.",
+    "revisedArt": []
+  },
+  "rooms-at-home-12-card-lesson-pack-beginner-esl": {
+    "question": "Where are you?",
+    "answer": "I'm in the kitchen.",
+    "examples": "I'm at home. / I'm on the balcony. / Here's the door.",
+    "activityTitle": "Room Hunt",
+    "activity": "Put the room cards around the room. Keep the home, door and window cards together. Choose a pretend room and walk to its card. A partner asks 'Where are you?' Answer, for example 'I'm in the kitchen.' For a balcony say 'I'm on the balcony.' Hold up the door or window and name it. Swap roles and choose a new card.",
+    "revisedArt": []
+  },
+  "transport-12-card-lesson-pack-beginner-esl": {
+    "question": "How do you get there?",
+    "answer": "I go by bus.",
+    "examples": "I take the subway. / It's an airplane.",
+    "activityTitle": "Transport Stations",
+    "activity": "Put the transport cards around the room. Choose a place to go. Walk to a card that shows a way to get there. Ask your partner 'How do you get there?' Say 'I go by bus' or 'I take the subway', using your own card. Swap roles and choose a new route.",
+    "revisedArt": []
+  },
+  "appearance-hair-looks-12-card-lesson-pack-beginner-esl": {
+    "question": "What does she look like?",
+    "answer": "She has curly hair.",
+    "examples": "She has pigtails. / She has a ponytail. / He's bald. / The puppy is cute.",
+    "activityTitle": "Appearance Corners",
+    "activity": "Set out picture cards. Use fictional characters. Pick a card and show it to a partner. Ask 'What does she look like?' or 'What does he look like?' Describe the picture. For the puppy, say 'It's cute.' Swap roles. Choose a new picture.",
+    "revisedArt": []
+  },
+  "family-12-card-lesson-pack-beginner-esl": {
+    "question": "Who's this?",
+    "answer": "This is my aunt.",
+    "examples": "This is my cousin. / She's a teenager. / He's a baby.",
+    "activityTitle": "Family Find",
+    "activity": "Prepare a simple pretend family tree. Put the relative cards on it. Point to one person in the pretend family. Ask 'Who's this?' Answer 'This is my aunt' or 'This is my cousin.' For age, say 'She's a teenager.' Swap roles and point to someone else.",
+    "revisedArt": []
+  },
+  "farm-animals-12-card-lesson-pack-beginner-esl": {
+    "question": "What is it?",
+    "answer": "It's a ___.",
+    "examples": "It's a cow.",
+    "activityTitle": "Farm Animal Corners",
+    "activity": null,
+    "revisedArt": []
+  },
+  "wild-animals-12-card-lesson-pack-beginner-esl": {
+    "question": "What is it?",
+    "answer": "It's ___.",
+    "examples": "It's a lion. / It's an elephant.",
+    "activityTitle": "Wild Animal Safari",
+    "activity": null,
+    "revisedArt": []
+  },
+  "sea-animals-12-card-lesson-pack-beginner-esl": {
+    "question": "What can you see?",
+    "answer": "I can see ___.",
+    "examples": "I can see a shark. / I can see an octopus. / Is it an octopus? / Yes, it is.",
+    "activityTitle": "Sea Animal Swim",
+    "activity": null,
+    "revisedArt": []
+  },
+  "pets-12-card-lesson-pack-beginner-esl": {
+    "question": "What pet would you like?",
+    "answer": "I'd like a rabbit.",
+    "examples": "Bunny is another word for rabbit. / Do you have a pet? / Yes, I do.",
+    "activityTitle": "Pet Shop Find",
+    "activity": "Set out the pet cards. Pick a shopkeeper and a customer. The shopkeeper asks 'What pet would you like?' The customer says, for example, 'I'd like a rabbit.' Find the card and hand it to the customer. Swap roles. To survey the class later, ask 'Do you have a pet?'",
+    "revisedArt": []
+  },
+  "classroom-12-card-lesson-pack-beginner-esl": {
+    "question": "What do you need?",
+    "answer": "I need ___.",
+    "examples": "I need an eraser. / I need some paper. / I need a pair of scissors. / Do you have any glue?",
+    "activityTitle": "Classroom Supply Hunt",
+    "activity": "Put the classroom cards or real objects around the room. Ask 'What do you need?' Name what you need, such as 'I need some paper.' Find it and ask a partner 'Do you have any glue?' or 'Do you have an eraser?' Swap roles and choose another item.",
+    "revisedArt": []
+  },
+  "fruit-12-card-lesson-pack-beginner-esl": {
+    "question": "What fruit do you like?",
+    "answer": "I like ___.",
+    "examples": "I like apples. / I like cherries. / I like watermelon.",
+    "activityTitle": "Fruit Market Walk",
+    "activity": null,
+    "revisedArt": []
+  },
+  "vegetables-12-card-lesson-pack-beginner-esl": {
+    "question": "Do you like carrots?",
+    "answer": "Yes, I do.",
+    "examples": "No, I don't. / I like broccoli. / I like carrots.",
+    "activityTitle": "Vegetable Market Walk",
+    "activity": "Put four vegetable cards at different spots. Say a vegetable name. Walk to its picture. Ask your partner 'Do you like carrots?' or use the vegetable on your card. Answer 'Yes, I do' or 'No, I don't.' Swap roles and choose another card.",
+    "revisedArt": []
+  },
+  "things-at-home-12-card-lesson-pack-beginner-esl": {
+    "question": "Where's the lamp?",
+    "answer": "It's in the living room.",
+    "examples": "Is there a lamp? / Yes, there is.",
+    "activityTitle": "Home Hunt",
+    "activity": "Draw a simple room scene. Place the item cards in or next to the rooms. Ask 'Where's the lamp?' Use the scene to answer 'It's in the living room.' Ask 'Is there a lamp?' Answer 'Yes, there is' or 'No, there isn't.' Move the cards and swap roles.",
+    "revisedArt": []
+  },
+  "opposites-12-card-lesson-pack-beginner-esl": {
+    "question": "Is the coat clean or dirty?",
+    "answer": "It's clean.",
+    "examples": "Is she happy or sad? / She's happy.",
+    "activityTitle": "Opposite Corners",
+    "activity": "Put four cards in separate places. Choose two opposite pairs. Show one card. Find its opposite. Ask a question that fits the pair, such as 'Is the coat clean or dirty?' Answer with a word from the card. For a person use he or she. Swap roles and choose a new pair.",
+    "revisedArt": []
+  },
+  "months-of-the-year-12-card-lesson-pack-beginner-esl": {
+    "question": "What month is it?",
+    "answer": "It's January.",
+    "examples": "Is your birthday in January? / Yes, it is.",
+    "activityTitle": "Calendar Line-Up",
+    "activity": "Give each learner or pair a month card. Use all twelve cards. Say your month. Stand in order from January to December. Check the line. Say the months in order. Swap cards. If you want, ask 'Is your birthday in January?'",
+    "revisedArt": []
+  },
+  "time-oclock-12-card-lesson-pack-beginner-esl": {
+    "question": "What time is it?",
+    "answer": "It's three o'clock.",
+    "examples": "Is it six o'clock? / No, it isn't.",
+    "activityTitle": "Clock Line-Up",
+    "activity": null,
+    "revisedArt": []
+  },
+  "sports-12-card-lesson-pack-beginner-esl": {
+    "question": "What sport do you like?",
+    "answer": "I like tennis.",
+    "examples": "Do you like soccer? / Yes, I do.",
+    "activityTitle": "Sports Team Relay",
+    "activity": null,
+    "revisedArt": []
+  }
+}

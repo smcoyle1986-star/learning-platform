@@ -325,7 +325,7 @@ export function useCommunitySets() {
   async function addToDashboard(setItem: CommunityLessonSet) {
     if (!canCopyToDashboard) {
       setToast({
-        message: "Upgrade to Premium to add Community sets to My Lessons.",
+        message: "Upgrade to Premium to add Community sets to My Page.",
       });
       return;
     }
@@ -349,7 +349,7 @@ export function useCommunitySets() {
         return;
       }
 
-      setToast({ message: "Adding to My Lessons..." });
+      setToast({ message: "Adding to My Page..." });
 
       const sourceIds = Array.from(new Set([setItem.id, setItem.copied_from].filter((value): value is string => Boolean(value))));
       const { data: existingCopies, error: existingCopyError } = await supabase
@@ -462,14 +462,14 @@ export function useCommunitySets() {
       }
 
       setToast({
-        message: "Added to My Lessons",
+        message: "Added to My Page",
         action: (
           <div className="flex items-center gap-2">
             <Link
               href="/dashboard"
               className="text-sm text-[var(--color-text-main)] underline underline-offset-4"
             >
-              Open My Lessons
+              Open My Page
             </Link>
             <Link
               href="/teacher/editor"

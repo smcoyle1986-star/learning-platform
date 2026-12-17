@@ -24,6 +24,10 @@ export async function sendClassendoVerificationEmail(input: {
   nextPath?: string;
 }) {
   const email = normalizeEmail(input.email);
+  if (process.env.CLASSENDO_ENV === "staging" &&
+      email !== normalizeEmail(getOptionalEnv("STAGING_VERIFICATION_EMAIL_RECIPIENT"))) {
+    throw new Error("Verification email is restricted to the approved staging inbox.");
+  }
   const allowed = await claimAuthRateLimit({
     action: `verification_${input.action}`,
     subjects: [`email:${email}`, `ip:${requestIp(input.request)}`, `user:${input.userId}`],

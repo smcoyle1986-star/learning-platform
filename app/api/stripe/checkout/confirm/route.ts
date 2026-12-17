@@ -1,3 +1,4 @@
+import { recordLibraryCheckout } from "@/lib/free-resources/resource-catalogue/library-server";
 import { NextRequest, NextResponse } from "next/server";
 
 import { syncStripeSubscription, upsertStripeCustomerLink } from "@/lib/billing/subscription-sync";
@@ -67,6 +68,8 @@ export async function POST(request: NextRequest) {
       subscription,
       fallbackUserId: user.id,
     });
+
+    if (session.mode === "subscription") await recordLibraryCheckout("premium_checkout_completed", user.id, session.id, session.metadata);
 
     return NextResponse.json({ ok: true, subscriptionStatus: subscription.status });
   } catch (error: unknown) {

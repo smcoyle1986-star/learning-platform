@@ -1,3 +1,4 @@
+import { getLessonPackCorrection } from "./lesson-pack-corrections";
 import { PUBLISHED_TWELVE_CARD_LESSON_PACKS } from "@/lib/twelve-card-lesson-packs/catalog";
 
 export type FreeLessonPack = {
@@ -61,7 +62,7 @@ const SIX_CARD_LESSON_PACKS: FreeLessonPack[] = [
   ["movement-prepositions-beginner-esl", "Movement Prepositions", "preposition", "Movement", "Crossword"],
   ["directions-prepositions-beginner-esl", "Directions Prepositions", "preposition", "Directions", "Bullseye"],
   ["travel-routes-prepositions-beginner-esl", "Travel Routes Prepositions", "preposition", "Travel Routes", "Wordsearch"],
-].map(([slug, title, type, topic, worksheet]) => ({ slug, title, type, topic, worksheet, format: "six-card" as const, cardCount: 6 })) as FreeLessonPack[];
+].map(([slug, title, type, topic, worksheet]) => ({ slug, title, type, topic, worksheet: getLessonPackCorrection(slug)?.worksheet ?? worksheet, format: "six-card" as const, cardCount: 6 })) as FreeLessonPack[];
 
 export const FREE_LESSON_PACKS: FreeLessonPack[] = [
   ...SIX_CARD_LESSON_PACKS,

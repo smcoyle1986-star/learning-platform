@@ -631,7 +631,7 @@ export default function DashboardPage() {
   /* ----------------------------------
      Render
   -----------------------------------*/
-  if (!user) return <SignedInFeatureGate featureName="My Lessons" nextPath="/dashboard" description="Save, organise and reuse your lesson sets from one place.">{null}</SignedInFeatureGate>;
+  if (!user) return <SignedInFeatureGate featureName="My Page" nextPath="/dashboard" description="Save, organise and reuse your lesson sets from one place.">{null}</SignedInFeatureGate>;
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
@@ -671,7 +671,7 @@ export default function DashboardPage() {
       `}</style>
 
       <PageHeader
-        title="My Lessons"
+        title="My Page"
         afterHeader={user && <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6"><ActivationChecklist key={user.id} userId={user.id} dashboard /></div>}
         description={PAGE_CONTENT.dashboard.description}
         secondaryItems={[
@@ -704,7 +704,7 @@ export default function DashboardPage() {
           <div className="rounded-2xl border border-[#d5e2cf] bg-[#f4f8f1] px-5 py-4 text-sm text-[#496143]">{conversionMessage}</div>
         ) : null}
         {user && lessonLibraryLoaded && filterCounts.all + filterCounts.archive === 0 ? <SuggestedLessonPacks key={user.id} userId={user.id} empty onSaved={async (lesson) => { setPackSavedLesson(lesson); await refreshLessons(); }} onTeach={enterClassroom} /> : null}
-        {packSavedLesson ? <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#e7f3e3] p-4 text-sm text-[#355c32]"><span>“{packSavedLesson.name}” is saved to My Lessons.</span><button type="button" className="btn btn-primary" onClick={() => void enterClassroom(packSavedLesson)}>Teach this lesson</button></div> : null}
+        {packSavedLesson ? <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#e7f3e3] p-4 text-sm text-[#355c32]"><span>“{packSavedLesson.name}” is saved to My Page.</span><button type="button" className="btn btn-primary" onClick={() => void enterClassroom(packSavedLesson)}>Teach this lesson</button></div> : null}
         {/* RECENTLY USED */}
         <section id="saved-lessons">
           <h2 className="text-xl font-semibold mb-4">Recently Used</h2>

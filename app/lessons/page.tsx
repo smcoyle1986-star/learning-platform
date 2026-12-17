@@ -26,8 +26,6 @@ import {
   LessonSupportLevel,
 } from "@/lib/lesson-plans/types";
 import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
-import { getAnalyticsAnonymousId } from "@/lib/analytics/client";
-import { hasAnalyticsConsent } from "@/lib/privacy/consent";
 
 type LessonPlanStorageScope = "account" | "guest";
 
@@ -257,7 +255,6 @@ export default function LessonsPage() {
 
     setIsPdfExporting(true);
     try {
-      const analyticsConsent = navigator.doNotTrack !== "1" && hasAnalyticsConsent();
       const response = await fetch("/api/lesson-plans/export-pdf", {
         method: "POST",
         headers: {
@@ -266,9 +263,6 @@ export default function LessonsPage() {
         body: JSON.stringify({
           lesson: selectedLesson,
           draft,
-          analyticsConsent,
-          analyticsEventId: globalThis.crypto?.randomUUID?.() ?? null,
-          analyticsAnonymousId: analyticsConsent ? getAnalyticsAnonymousId() : null,
         }),
       });
 
@@ -306,7 +300,7 @@ export default function LessonsPage() {
         ]}
         secondaryItems={user ? [
           { label: "Flashcards", href: "/flashcards" },
-          { label: "My Lessons", href: "/dashboard" },
+          { label: "My Page", href: "/dashboard" },
           { label: "Community", href: "/teacher/community" },
         ] : [
           { label: "Flashcards", href: "/flashcards" },

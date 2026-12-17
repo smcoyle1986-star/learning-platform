@@ -1603,3 +1603,7 @@ body.classendo-game-page.classendo-game-fullscreen .game-fullscreen-shell .game-
     display: block !important;
   }
 }
+
+@media (min-width: 1024px) and (min-height: 860px) {
+  .premium-pricing-sticky { position: sticky; top: 6rem; }
+}

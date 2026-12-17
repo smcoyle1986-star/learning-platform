@@ -11,7 +11,7 @@ const tips: Record<Step, { selector: string; title: string; text: string }> = {
   search: { selector: '[data-quick-start="search"]', title: "1/5: Find flashcards", text: "Choose a word type or search for a topic to find cards for your lesson." },
   select: { selector: '[data-quick-start="results"]', title: "2/5: Select a flashcard", text: "Choose a card to add it to your lesson tray." },
   build: { selector: '[data-quick-start="tray"]', title: "3/5: Build your lesson", text: "Add the cards you want. They stay together in your lesson tray." },
-  save: { selector: '[data-quick-start="save"]', title: "4/5: Save your lesson", text: "Save your selection to My Lessons so you can use it again." },
+  save: { selector: '[data-quick-start="save"]', title: "4/5: Save your lesson", text: "Save your selection to My Page so you can use it again." },
   classroom: { selector: '[data-quick-start="classroom"]', title: "5/5: Teach your lesson", text: "Open Classroom Mode to teach. Your dashboard checklist can help you earn seven extra Premium days at your own pace." },
 };
 export default function NewUserOnboarding({ user, authLoading, resultCount, trayCount, selectionCount, trayReady, saved, saveDialogOpen, successDialogOpen }: Props) {

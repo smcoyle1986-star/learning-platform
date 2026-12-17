@@ -26,7 +26,13 @@ The application deployment was built from an isolated archive of the application
 
 The Phase 4 release was deployed on 30 November 2026 as Vercel deployment `dpl_CnxqryuHCxn1Znm6dLV6uaKe8sTq` using production configuration. Its source came from the authoritative worktree, not a Git commit. The retained release directory was compared with that worktree: 1,621 non-documentation files matched. The baseline commit made from those files records the release retrospectively; it does not change the original deployment's metadata. Production project: `learning-platform`; production Supabase: `tsccyjrniiamnwgrtvpw`. Staging uses the separate `classendo-staging` project and Supabase `abtlfkrxdxbhgkjgqxiu`.
 
+## Free Resources release candidate preparation
+
+This branch starts from production source `db0a1ddb96c80ddecb9fd9ecfb7a9a4dbc135b49` for deployment `dpl_6YKBm7SZXNyY1BeLCEWVF5ciSDtT`. Its Free Resources source was reconciled from the retained assembly associated with staging deployment `dpl_CrsKJPenMBiArsV3Q87XJtUSrv4w`. Vercel exposed only part of that deployment's file inventory; exact source equivalence has not been established. Later production game, admin and classroom changes were retained. Preview testing must validate the resulting merge before release approval. Production library gate, schema, private storage, Stripe staging configuration and 25 corrected storage PDFs remain separate release prerequisites.
+
 ## Future development and release
+
+Every staging deployment must be built from an identifiable Git commit in a durable development worktree, with its commit and deployment ID recorded. Incorporate production fixes made after the development baseline before deploying a new staging candidate. Temporary directories may be used for builds, but must never be the authoritative source. Protect existing production functionality with focused regression checks. Production releases must use reviewed, reproducible commits, require explicit owner approval, and have a documented rollback procedure.
 
 1. Start from the reviewed release baseline in the authoritative worktree and create a feature branch. Preserve unrelated work in the original checkout. Confirm the branch and working tree before changing code.
 2. Implement and run focused checks, including the Google critical-feature build guard. Deploy the candidate to the existing protected staging project with staging configuration and synthetic data; review the affected workflows.

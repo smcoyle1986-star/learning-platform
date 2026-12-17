@@ -1,3 +1,4 @@
+import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
 export type FaqItem = {
   question: string;
   answer: string;
@@ -32,7 +33,7 @@ export const LANDING_FAQ_PREVIEW: FaqItem[] = [
   {
     question: "What extra features are included with Premium?",
     answer:
-      "Premium includes your own vocabulary in every game, multiple image variations, flashcard editing tools, classroom annotation tools, unlimited My Lessons saves, all worksheet types and builder controls, printable options, Creator uploads, and Community access.",
+      "Premium includes your own vocabulary in every game, multiple image variations, flashcard editing tools, classroom annotation tools, unlimited lesson saves, all worksheet types and builder controls, printable options, Creator uploads, and Community access." + (resourceLibraryEnabled() ? " In Free Resources, Premium also includes all editable Word files and independent progress for each class." : ""),
   },
 ];
 
@@ -85,7 +86,7 @@ export const LANDING_FAQ_FULL: FaqItem[] = [
   {
     question: "What extra features are included with Premium?",
     answer:
-      "Premium members can use their own vocabulary in every game and gain multiple image variations, flashcard editing tools, classroom annotation tools, unlimited My Lessons saves, all worksheet types and builder controls, printable options, Creator uploads, and Community access.",
+      "Premium members can use their own vocabulary in every game and gain multiple image variations, flashcard editing tools, classroom annotation tools, unlimited lesson saves, all worksheet types and builder controls, printable options, Creator uploads, and Community access." + (resourceLibraryEnabled() ? " In Free Resources, Premium also includes all editable Word files and independent progress for each class." : ""),
   },
   {
     question: "What are image variations?",
@@ -95,7 +96,7 @@ export const LANDING_FAQ_FULL: FaqItem[] = [
   {
     question: "Can I save lessons for later?",
     answer:
-      "Yes. All users can save lessons to My Lessons for future use. Free accounts can save up to 6 lessons. Premium accounts include unlimited lesson saves.",
+      "Yes. All users can save lessons to My Page for future use. Free accounts can save up to 6 lessons. Premium accounts include unlimited lesson saves.",
   },
   {
     question: "Can I share lessons with other teachers?",

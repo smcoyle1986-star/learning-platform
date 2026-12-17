@@ -1,4 +1,6 @@
 "use client";
+import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+
 
 import Link from "next/link";
 import GameSignupContext from "@/components/games/GameSignupContext";
@@ -81,8 +83,8 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (usernameTouched) return;
-    setUsername(email ? emailSuggestion : "");
-  }, [email, emailSuggestion, usernameTouched]);
+    setUsername(emailSuggestion);
+  }, [emailSuggestion, usernameTouched]);
 
   useEffect(() => {
     const clean = normalizeUsername(username);
@@ -356,7 +358,7 @@ export default function SignupPage() {
         <aside className="order-2 rounded-[2rem] border border-[#dbe7d2] bg-[#edf4e9] p-6 shadow-[0_18px_40px_rgba(54,64,46,0.08)] sm:p-8 lg:order-1 lg:sticky lg:top-8">
           <div className="rounded-2xl border border-[#c9ddbd] bg-white/90 p-4 text-sm leading-6 text-[#536152]">
             <p className="font-semibold text-[#3f5138]">Your first 14 days include Premium access.</p>
-            <p className="mt-1">No payment details are required. After the welcome period, your account automatically moves to Free unless you choose Premium.</p>
+            <p className="mt-1">No payment details are required. After the welcome period, your account automatically moves to Basic unless you choose Premium.</p>
           </div>
           <div className="inline-flex items-center rounded-full border border-[#cbdcc0] bg-white/80 px-4 py-2 text-sm font-semibold text-[#58734b] shadow-sm">
             Made for teachers
@@ -370,9 +372,11 @@ export default function SignupPage() {
 
           <ul className="mt-8 space-y-4" aria-label="What your Classendo account includes">
             {[
-              ["Unlimited teaching tools", "Use games, worksheets, printables and lesson plans from the same cards."],
-              ["Save every lesson", "Organise and reuse your work in My Lessons whenever you are ready to teach."],
-              ["More time for teaching", "Premium keeps your full lesson-building workflow ready for every class."],
+              ["Build and reuse lessons", "Use games, worksheets, printables and lesson plans from the same cards."],
+              ["Save your lessons", "Organise and reuse your work in My Page whenever you are ready to teach."],
+              resourceLibraryEnabled()
+                ? ["Keep useful resources handy", "Download free resources without a daily limit, save favourites and find past downloads in My Resources."]
+                : ["More time for teaching", "Premium keeps your full lesson-building workflow ready for every class."],
             ].map(([title, description]) => (
               <li key={title} className="flex gap-4 rounded-2xl border border-white/80 bg-white/75 p-4">
                 <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-[#7fa66d]" />

@@ -1,3 +1,4 @@
+import LessonPackActivity from "@/app/free-resources/LessonPackActivity";
 import { createFreeResourceMetadata } from "@/lib/seo/free-resource-metadata";
 import Link from "next/link";
 import { Check, Download, ExternalLink, FileText, Presentation, Printer, Sparkles } from "lucide-react";
@@ -30,7 +31,7 @@ export default function WeatherVocabularyFreeResourcePage() {
           <p className="text-sm font-bold uppercase tracking-[0.19em] text-[#6f9560]">Free printable ESL resource</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">Weather Vocabulary - Beginner ESL</h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-[#596456]">A complete six-word weather lesson for beginner English learners. Print it, teach it, and use it with no account required.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><a href="/free-resources/weather-vocabulary-beginner-esl.pdf" download className="btn btn-primary px-6 py-3 text-base"><Download size={19} />Download the free PDF</a><a href="#preview" className="btn btn-secondary px-6 py-3 text-base">Preview the pack</a></div>
+          <div className="mt-8 flex flex-wrap gap-3"><a href="/free-resources/weather-vocabulary-beginner-esl.pdf" download className="btn btn-primary px-6 py-3 text-base"><Download size={19} />Download the free PDF</a><LessonPackActivity resourceId="weather-vocabulary-beginner-esl" pdf="/free-resources/weather-vocabulary-beginner-esl.pdf" /><a href="#preview" className="btn btn-secondary px-6 py-3 text-base">Preview the pack</a></div>
           <p className="mt-4 text-sm text-[#6c7669]">No email gate. No sign-up required. 10 printable pages.</p>
           <WeatherClassroomButton />
         </div>

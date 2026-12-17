@@ -124,16 +124,16 @@ export default function CommunitySetCard({
           title={
             canAddToDashboard
               ? isOwner
-                ? "Open this set in My Lessons"
-                : "Add this set to My Lessons"
-              : "Upgrade to Premium to use Community sets in My Lessons"
+                ? "Open this set in My Page"
+                : "Add this set to My Page"
+              : "Upgrade to Premium to use Community sets in My Page"
           }
           className="btn btn-primary flex-1 px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-55"
         >
           {canAddToDashboard
             ? isOwner
-              ? "Open in My Lessons"
-              : "Add to My Lessons"
+              ? "Open in My Page"
+              : "Add to My Page"
             : "Premium required"}
         </button>
 

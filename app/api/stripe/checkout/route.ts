@@ -1,3 +1,4 @@
+import { recordLibraryCheckout, resourceCheckoutAttribution } from "@/lib/free-resources/resource-catalogue/library-server";
 import { NextRequest, NextResponse } from "next/server";
 
 import { getBillingAccessForUser } from "@/lib/billing/access";
@@ -61,6 +62,7 @@ export async function POST(request: NextRequest) {
 
     const baseUrl = getAppBaseUrl();
     const managedPaymentsEnabled = isStripeManagedPaymentsEnabled();
+    const acquisition = await resourceCheckoutAttribution(request, user.id);
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       ...(managedPaymentsEnabled
@@ -80,6 +82,10 @@ export async function POST(request: NextRequest) {
         supabase_user_id: user.id,
         subscription_tier: "premium",
         billing_plan: plan,
+        ...(acquisition && {
+          classendo_acquisition: acquisition.acquisition,
+          ...(acquisition.resourceId && { classendo_resource: acquisition.resourceId }),
+        }),
       },
       subscription_data: {
         metadata: {
@@ -94,6 +100,8 @@ export async function POST(request: NextRequest) {
     if (!session.url) {
       throw new Error("Stripe checkout did not return a redirect URL.");
     }
+
+    await recordLibraryCheckout("premium_checkout_started", user.id, session.id, session.metadata);
 
     return NextResponse.json({ url: session.url });
   } catch (error: unknown) {

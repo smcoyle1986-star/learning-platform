@@ -1,7 +1,8 @@
 "use client";
 
+import ActivityFilter from "@/app/free-resources/ActivityFilter";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Home, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { FREE_LESSON_PACKS, type FreeLessonPack } from "@/lib/free-resources/catalog";
 
@@ -42,8 +43,10 @@ function fuzzyMatch(term: string, target: string) {
   return cursor === term.length;
 }
 
-export default function FreeLessonPackDirectory() {
-  const [query, setQuery] = useState("");
+export default function FreeLessonPackDirectory({ headingLevel = 2, initialQuery = "", activity }: { headingLevel?: 1 | 2; initialQuery?: string; activity?: { saved: string[]; downloaded: string[] } }) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
+  const [status, setStatus] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState<TypeFilter>("all");
   const [format, setFormat] = useState<FormatFilter>("all");
   const [perPage, setPerPage] = useState(9);
@@ -52,13 +55,18 @@ export default function FreeLessonPackDirectory() {
   const results = useMemo(() => {
     const terms = query.split(/\s+/).map(normalise).filter(Boolean);
 
+    const saved = new Set(activity?.saved);
+    const downloaded = new Set(activity?.downloaded);
     return FREE_LESSON_PACKS.filter((pack) => {
+      if (status === "favourites" && !saved.has(pack.slug)) return false;
+      if (status === "downloaded" && !downloaded.has(pack.slug)) return false;
+      if (status === "undownloaded" && downloaded.has(pack.slug)) return false;
       if (filter !== "all" && pack.type !== filter) return false;
       if (format !== "all" && pack.format !== format) return false;
       const searchText = normalise(`${pack.title} ${pack.topic} ${pack.type} ${pack.worksheet} ${pack.slug} ${pack.terms?.join(" ") ?? ""} ${pack.includes?.join(" ") ?? ""} ${pack.format ?? ""}`);
       return terms.every((term) => fuzzyMatch(term, searchText));
     });
-  }, [query, filter, format]);
+  }, [query, filter, format, status, activity]);
 
   const totalPages = Math.max(1, Math.ceil(results.length / perPage));
   const currentPage = Math.min(page, totalPages);
@@ -77,41 +85,28 @@ export default function FreeLessonPackDirectory() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f7f6f2] text-[#2f3a2f]">
-      <section className="border-b border-violet-200 bg-[#f5efff]">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-14">
-          <div className="flex items-start justify-between gap-5">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-4 py-2 text-sm font-semibold text-violet-800">
-                <BookOpen size={16} /> Free printable resources
-              </div>
-              <h1 className="mt-5 text-4xl font-semibold tracking-tight md:text-6xl">Free Lesson Packs</h1>
-              <p className="mt-5 text-lg leading-8 text-[#5c665c]">
-                Browse ready-to-teach beginner ESL packs. Choose focused 6 Card Packs or expanded 12 Card Lesson Packs with flashcards, worksheets, teacher guidance and a movement activity.
-              </p>
-            </div>
-            <Link href="/" className="btn btn-secondary shrink-0 px-4 py-2.5 text-sm">
-              <Home size={17} /> Return home
-            </Link>
-          </div>
-
-          <label className="mt-9 flex max-w-3xl items-center gap-3 rounded-2xl border border-[#d8e6ce] bg-white px-4 py-3 shadow-sm">
-            <Search className="text-[#6f9560]" size={21} />
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Search packs, topics or vocabulary…"
-              className="w-full bg-transparent text-base outline-none placeholder:text-[#879083]"
-              aria-label="Search free lesson packs"
-            />
-          </label>
+    <section id="lesson-packs" aria-labelledby="lesson-packs-heading" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10 sm:px-6 lg:py-14">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <Heading id="lesson-packs-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">Browse free lesson packs</Heading>
+          <p className="mt-2 text-sm leading-6 text-[#536052] sm:text-base">Find a topic for your class in our 6-card and 12-card collections.</p>
         </div>
-      </section>
+        <label className="flex w-full items-center gap-3 rounded-2xl border border-[#d8e6ce] bg-white px-4 py-3 shadow-sm focus-within:ring-2 focus-within:ring-[#648057] lg:max-w-sm">
+          <Search className="shrink-0 text-[#58724f]" size={21} aria-hidden="true" />
+          <input
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
+            placeholder="Search packs, topics or vocabulary…"
+            className="w-full bg-transparent text-base outline-none placeholder:text-[#879083]"
+            aria-label="Search free lesson packs"
+          />
+        </label>
+      </div>
 
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mt-6">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
           <div className="flex flex-wrap gap-2">
             {filters.map((item) => (
@@ -119,7 +114,8 @@ export default function FreeLessonPackDirectory() {
                 key={item.value}
                 type="button"
                 onClick={() => setFilterAndReset(item.value)}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${filter === item.value ? "border-[#7fa36a] bg-[#7fa36a] text-white hover:bg-[#6f955b]" : "border-[#d8e6ce] bg-[#fcfcf8] text-[#596456] hover:border-[#9fbc91] hover:bg-white"}`}
+                aria-pressed={filter === item.value}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${filter === item.value ? "border-[#46643b] bg-[#46643b] text-white hover:bg-[#385430]" : "border-[#d8e6ce] bg-[#fcfcf8] text-[#596456] hover:border-[#9fbc91] hover:bg-white"}`}
               >
                 {item.label}
               </button>
@@ -141,13 +137,14 @@ export default function FreeLessonPackDirectory() {
 
         <div className="mt-4 flex flex-wrap gap-2" aria-label="Lesson pack format">
           {formatFilters.map((item) => (
-            <button key={item.value} type="button" onClick={() => setFormatAndReset(item.value)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${format === item.value ? "border-violet-500 bg-violet-600 text-white" : "border-violet-200 bg-violet-50 text-violet-800 hover:border-violet-400 hover:bg-violet-100"}`}>
+            <button key={item.value} type="button" onClick={() => setFormatAndReset(item.value)} aria-pressed={format === item.value} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${format === item.value ? "border-violet-500 bg-violet-600 text-white" : "border-violet-200 bg-violet-50 text-violet-800 hover:border-violet-400 hover:bg-violet-100"}`}>
               {item.value === "twelve-card" && <Sparkles size={15} />}{item.label}
             </button>
           ))}
         </div>
 
-        <p className="mt-7 text-sm font-medium text-[#6b756b]">
+        {activity && <div className="mt-4"><ActivityFilter onChange={value => { setStatus(value); setPage(1); }} /></div>}
+        <p aria-live="polite" className="mt-7 text-sm font-medium text-[#596456]">
           {results.length} lesson pack{results.length === 1 ? "" : "s"} found
         </p>
 
@@ -162,7 +159,9 @@ export default function FreeLessonPackDirectory() {
                 <span className={`rounded-full border px-3 py-1 text-xs font-bold capitalize ${pack.format === "twelve-card" ? "border-violet-200 bg-violet-50 text-violet-800" : colours[pack.type]}`}>{pack.format === "twelve-card" ? "12 Card Lesson Pack" : pack.type}</span>
                 <ArrowRight className="text-[#6f9560] transition group-hover:translate-x-1" size={19} />
               </div>
-              <h2 className="mt-6 text-xl font-semibold leading-7">{pack.title}</h2>
+              {activity?.downloaded.includes(pack.slug) && <p className="mt-2 text-sm font-semibold">Downloaded</p>}
+              {activity?.saved.includes(pack.slug) && <p className="mt-2 text-sm font-semibold">Favourite</p>}
+              <h3 className="mt-6 text-xl font-semibold leading-7">{pack.title}</h3>
               <p className="mt-2 text-sm text-[#6b756b]">{pack.topic} · {pack.worksheet}</p>
               <p className="mt-6 text-sm font-semibold text-[#5d854d]">{pack.format === "twelve-card" ? "View 12 card lesson pack" : "View free pack"}</p>
             </Link>
@@ -188,10 +187,19 @@ export default function FreeLessonPackDirectory() {
           </nav>
         )}
 
-        <nav className="sr-only" aria-label="All free lesson packs">
-          {FREE_LESSON_PACKS.map((pack) => <Link key={pack.slug} href={`/free-resources/${pack.slug}`}>{pack.title}</Link>)}
-        </nav>
-      </section>
-    </main>
+        <details className="mt-8 rounded-2xl border border-[#dce5d7] bg-[#fcfcf8] px-4">
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-[#405b35]">
+            View all {FREE_LESSON_PACKS.length} pack links
+          </summary>
+          <nav className="grid gap-x-6 gap-y-1 pb-4 text-sm sm:grid-cols-2 lg:grid-cols-3" aria-label="All free lesson packs">
+            {FREE_LESSON_PACKS.map((pack) => (
+              <Link key={pack.slug} href={`/free-resources/${pack.slug}`} className="py-1 text-[#405b35] hover:underline">
+                {pack.title}
+              </Link>
+            ))}
+          </nav>
+        </details>
+      </div>
+    </section>
   );
 }

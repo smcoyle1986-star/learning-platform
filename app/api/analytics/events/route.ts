@@ -20,6 +20,9 @@ const EVENT_TYPES = new Set([
   "onboarding_started",
   "onboarding_completed",
   "page_view",
+  "premium_checkout_clicked",
+  "premium_checkout_redirect_started",
+  "premium_checkout_cancelled_returned",
 ]);
 
 const SAFE_LABEL = /^[\p{L}\p{N}\s'&_-]+$/u;

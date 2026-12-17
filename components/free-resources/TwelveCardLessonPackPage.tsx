@@ -1,10 +1,11 @@
+import LessonPackActivity from "@/app/free-resources/LessonPackActivity";
 import Link from "next/link";
 import { Check, Download, FileText, Home, MoveRight, Presentation, Printer, Sparkles } from "lucide-react";
 import BrandButton from "@/components/BrandButton";
 import type { TwelveCardLessonPack } from "@/lib/twelve-card-lesson-packs/catalog";
 
 export default function TwelveCardLessonPackPage({ pack }: { pack: TwelveCardLessonPack }) {
-  const included = ["Teacher lesson plan", "12 full-page image-only flashcards", "12 four-per-page image-and-word cards", "Two study worksheets", "Two play worksheets", "Movement and speaking game"];
+  const included = ["Teacher lesson plan", "12 full-page picture-and-word cards", "12 four-per-page image-and-word cards", "Two study worksheets", "Two play worksheets", "Movement and speaking game"];
   const previewImages = pack.previewImages ?? [];
   const seo = pack.seo;
 
@@ -21,7 +22,7 @@ export default function TwelveCardLessonPackPage({ pack }: { pack: TwelveCardLes
           <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-6xl">Free {pack.title} 12 Card Lesson Pack for Beginner ESL</h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-[#596456]">{seo?.intro ?? `A complete, ready-to-teach ${pack.topic.toLowerCase()} lesson with 12 visual cards, four Classendo worksheets, teacher guidance and an active speaking game.`}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            {pack.pdfPath && <a href={pack.pdfPath} download className="btn btn-primary px-6 py-3 text-base"><Download size={19} />Download the free PDF</a>}
+            {pack.pdfPath && <a href={pack.pdfPath} download className="btn btn-primary px-6 py-3 text-base"><Download size={19} />Download the free PDF</a>}<LessonPackActivity resourceId={pack.slug} pdf={pack.pdfPath} />
             <a href="#preview" className="btn btn-secondary px-6 py-3 text-base">See what&apos;s inside</a>
           </div>
           <p className="mt-4 text-sm text-[#6c7669]">No email gate. No sign-up required. {pack.level} · {pack.duration}</p>

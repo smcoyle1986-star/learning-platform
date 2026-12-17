@@ -16,7 +16,10 @@ type AnalyticsEvent = {
     | "dashboard_opened"
     | "onboarding_started"
     | "onboarding_completed"
-    | "page_view";
+    | "page_view"
+    | "premium_checkout_clicked"
+    | "premium_checkout_redirect_started"
+    | "premium_checkout_cancelled_returned";
   itemKey?: string;
   itemLabel: string;
   category?: string;

@@ -1,0 +1,31 @@
+.pricing {
+  border: 1px solid #edc86c;
+  background: #fff0c9;
+  color: #784200;
+  box-shadow: 0 2px 6px #854a001a;
+}
+
+.pricing:hover,
+.pricing:focus-visible {
+  border-color: #d9a83d;
+  background: #ffe6a3;
+  color: #673900;
+  box-shadow: 0 5px 12px #854a0026;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pricing {
+    animation: pricing-accent 780ms ease-out;
+    transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .pricing:hover,
+  .pricing:focus-visible {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes pricing-accent {
+  from { box-shadow: 0 0 0 4px #edc86c33; }
+  to { box-shadow: 0 2px 6px #854a001a; }
+}

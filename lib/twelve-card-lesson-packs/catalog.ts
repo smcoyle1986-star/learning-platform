@@ -1,3 +1,5 @@
+import { getLessonPackCorrection } from "@/lib/free-resources/lesson-pack-corrections";
+
 export type TwelveCardLessonPack = {
   slug: string;
   title: string;
@@ -177,14 +179,14 @@ const draftPacks: TwelveCardLessonPack[] = [
 type PublishedSeed = [slug: string, title: string, topic: string, type: TwelveCardLessonPack["type"], words: string[], targetLanguage: string, movementGame: string, intro: string];
 
 const publishedSeeds: PublishedSeed[] = [
-  ["daily-routines-12-card-lesson-pack-beginner-esl", "Daily Routines", "daily routine verbs", "verb", ["wake up", "get dressed", "brush your teeth", "eat breakfast", "go to school", "study", "play", "eat dinner", "do homework", "read", "watch TV", "sleep"], "What do you do in the morning? I ___.", "Human Routine Line", "Teach familiar daily actions in a clear sequence, then help beginner learners describe their own routine with simple, useful English."],
+  ["daily-routines-12-card-lesson-pack-beginner-esl", "Daily Routines", "daily routine verbs", "verb", ["wake up", "get dressed", "brush my teeth", "eat breakfast", "go to school", "study", "play", "eat dinner", "do homework", "read", "watch TV", "sleep"], "What do you do in the morning? I ___.", "Human Routine Line", "Teach familiar daily actions in a clear sequence, then help beginner learners describe their own routine with simple, useful English."],
   ["food-drinks-cafe-12-card-lesson-pack-beginner-esl", "Food, Drinks & Cafe English", "food, drinks and cafe English", "noun", ["apple", "banana", "bread", "cheese", "pizza", "rice", "chicken", "water", "milk", "juice", "tea", "coffee"], "Can I have ___, please?", "Cafe Corners", "Build food and drink vocabulary before giving learners supported practice with simple cafe requests and responses."],
   ["classroom-english-actions-12-card-lesson-pack-beginner-esl", "Classroom English & Actions", "classroom action verbs", "verb", ["listen", "look", "read", "write", "draw", "cut", "glue", "color", "open", "ask", "answer", "raise your hand"], "Please ___.", "Classroom Action Relay", "Make everyday classroom English meaningful through visual action cards, writing practice, speaking games and an active relay."],
   ["places-town-directions-12-card-lesson-pack-beginner-esl", "Places in Town & Directions", "places in town and directions", "mixed", ["school", "park", "hospital", "supermarket", "bank", "library", "zoo", "post office", "museum", "cafe", "turn left", "turn right"], "Where is the ___? Turn ___.", "Walk the Map", "Introduce useful town places and simple direction language with a visual, beginner-friendly map and movement activity."],
   ["weather-12-card-lesson-pack-beginner-esl", "Weather", "weather vocabulary", "noun", ["sunny", "stormy", "windy", "blizzard", "cloudy", "raining", "hot", "warm", "cold", "foggy", "lightning", "rainbow"], "How is the weather? It is ___.", "Weather Forecast Walk", "Give beginners the language to name common weather conditions and respond to a simple weather question."],
   ["clothes-12-card-lesson-pack-beginner-esl", "Clothes", "clothes vocabulary", "noun", ["t-shirt", "shirt", "dress", "skirt", "jeans", "shorts", "jacket", "coat", "hat", "socks", "shoes", "boots"], "I am wearing ___.", "Clothes Forecast Walk", "Use familiar clothing vocabulary to support simple descriptions, sorting and speaking about what learners wear."],
   ["body-health-12-card-lesson-pack-beginner-esl", "Body & Health", "body and health vocabulary", "noun", ["head", "eyes", "ears", "mouth", "hand", "feet", "headache", "toothache", "medicine", "tired", "hungry", "thirsty"], "My ___ hurts. I feel ___.", "Health Helper Relay", "Help learners name body parts and communicate simple health needs with clear visual support and controlled speaking."],
-  ["feelings-12-card-lesson-pack-beginner-esl", "Feelings", "feelings vocabulary", "adjective", ["happy", "sad", "angry", "scared", "tired", "hungry", "thirsty", "excited", "bored", "worried", "surprised"], "How do you feel? I feel ___.", "Feelings Mingle", "Give beginner learners confident language for recognising, naming and talking about everyday feelings."],
+  ["feelings-12-card-lesson-pack-beginner-esl", "Feelings", "feelings vocabulary", "adjective", ["happy", "sad", "angry", "scared", "tired", "hungry", "thirsty", "excited", "bored", "worried", "surprised", "headache"], "How do you feel? I feel ___.", "Feelings Mingle", "Give beginner learners confident language for recognising, naming and talking about everyday feelings."],
   ["jobs-12-card-lesson-pack-beginner-esl", "Jobs", "jobs and community helpers", "noun", ["teacher", "doctor", "nurse", "firefighter", "police officer", "chef", "farmer", "mechanic", "artist", "vet", "builder", "dentist"], "What does a ___ do? A ___ ___.", "Job Interview Relay", "Present common jobs and community helpers, then guide learners into simple questions, answers and job role-play."],
   ["rooms-at-home-12-card-lesson-pack-beginner-esl", "Rooms at Home", "rooms at home vocabulary", "noun", ["home", "kitchen", "bedroom", "bathroom", "living room", "dining room", "garage", "balcony", "basement", "attic", "door", "window"], "Where is the ___? It is in the ___.", "Room Hunt", "Teach familiar rooms and home words while practising simple location sentences that beginners can use right away."],
   ["transport-12-card-lesson-pack-beginner-esl", "Transport", "transport vocabulary", "noun", ["car", "bus", "train", "airplane", "bike", "boat", "taxi", "truck", "scooter", "helicopter", "van", "subway"], "How do you go? I go by ___.", "Transport Stations", "Build practical transport vocabulary and give learners repeated speaking practice for talking about how they travel."],
@@ -204,20 +206,40 @@ const publishedSeeds: PublishedSeed[] = [
   ["sports-12-card-lesson-pack-beginner-esl", "Sports", "sports vocabulary", "noun", ["baseball", "basketball", "bowling", "golf", "soccer", "tennis", "badminton", "American football", "cricket", "darts", "ice hockey", "ice skating"], "What sport do you like? I like ___.", "Sports Team Relay", "Teach twelve real sports cards and help learners say their preferences through visual practice, Classendo games and a team relay."],
 ];
 
-const PDF_STORAGE_BASE_URL =
-  "https://tsccyjrniiamnwgrtvpw.supabase.co/storage/v1/object/public/free-resources/12-card-packs";
+const publishedPacks: TwelveCardLessonPack[] = publishedSeeds.map(([slug, title, topic, type, words, targetLanguage, movementTitle, intro]) => {
+  const correction = getLessonPackCorrection(slug);
+  const movement = correction?.activityTitle ?? movementTitle;
+  const routineSequence = slug.startsWith("daily-routines-");
+  const cafeOrder = slug.startsWith("food-drinks-cafe-");
+  const writtenWorksheet = routineSequence
+    ? { title: "Write and sequence", description: "Write the daily routines. Put four routines in a possible order." }
+    : cafeOrder
+      ? { title: "Café order", description: "Write the food and drinks. Take turns ordering at a café." }
+      : { title: "Write and respond", description: "Write each picture word. Take turns asking and answering." };
 
-const publishedPacks: TwelveCardLessonPack[] = publishedSeeds.map(([slug, title, topic, type, words, targetLanguage, movementTitle, intro]) => ({
-  slug, title, topic, type, words, level: "A0-A1", duration: "35-45 minutes", published: true,
-  studyWorksheets: [{ title: "Picture match", description: `Match each ${topic} picture to the correct word.` }, { title: "Write and respond", description: `Write the ${topic} words, then complete and say the target language.` }],
-  playWorksheets: [{ title: "Classendo four-board Tic-Tac-Toe", description: "Say the pictured card correctly before writing X or O." }, { title: "Classendo Bullseye", description: "Drop a token, say the target sentence, then take the printed score." }],
-  movementGame: { title: movementTitle, description: `An active speaking review using the ${topic} cards and target language.` },
-  lessonSteps: ["Present the image-only flashcards.", "Practise with the image-and-word cards.", "Complete the two study worksheets.", "Use the official Classendo play worksheets for supported speaking.", `Finish with ${movementTitle} and a spoken review.`],
-  coverImage: `/resources/${slug}/${slug}-cover.png`,
-  previewImages: [`/resources/${slug}/${slug}-cover.png`, `/resources/${slug}/${slug}-study-preview.png`, `/resources/${slug}/${slug}-play-preview.png`],
-  pdfPath: `${PDF_STORAGE_BASE_URL}/${slug}.pdf`,
-  seo: { title: `Free ${title} ESL Lesson Pack: 12 Flashcards & Worksheets`, description: `Download a free printable ${title} ESL lesson pack with 12 visual flashcards, writing worksheets, Classendo speaking games and a movement activity.`, intro, targetLanguage },
-}));
+  return {
+    slug, title, topic, type, words, level: "A0-A1", duration: "35-45 minutes", published: true,
+    studyWorksheets: [{ title: "Picture match", description: "Draw a line from each picture to its word." }, writtenWorksheet],
+    playWorksheets: [
+      { title: "Classendo four-board Tic-Tac-Toe", description: "Say the word in the square. Then mark X or O. Get three in a row." },
+      { title: "Classendo Bullseye", description: "Drop a token. Say the word or use the model sentence. Add the points." },
+    ],
+    movementGame: { title: movement, description: correction?.activity ?? `An active speaking review using the ${topic} cards and target language.` },
+    lessonSteps: ["Show the full-page cards. Cover the word for a recall check.",
+      "Practise with the smaller picture-and-word cards.",
+      "Choose one study worksheet. Save the other for review or homework.",
+      "Choose Tic-Tac-Toe or Bullseye for speaking practice.", `Finish with ${movement} and a spoken review.`],
+    coverImage: `/resources/${slug}/${slug}-cover.png`,
+    previewImages: [`/resources/${slug}/${slug}-cover.png`, `/resources/${slug}/${slug}-study-preview.png`, `/resources/${slug}/${slug}-play-preview.png`],
+    pdfPath: `/free-resources/${slug}.pdf`,
+    seo: {
+      title: `Free ${title} ESL Lesson Pack: 12 Flashcards & Worksheets`,
+      description: `Download a free printable ${title} ESL lesson pack with 12 visual flashcards, writing worksheets, Classendo speaking games and a movement activity.`,
+      intro,
+      targetLanguage: correction ? `${correction.question} ${correction.answer} ${correction.examples.replaceAll(" / ", " ")}` : targetLanguage,
+    },
+  };
+});
 
 export const TWELVE_CARD_LESSON_PACKS = publishedPacks;
 export const PUBLISHED_TWELVE_CARD_LESSON_PACKS = publishedPacks;

@@ -1,13 +1,16 @@
+import { CollectionOverview, collectionListingMetadata } from "../CatalogueView";
+import { isLibraryCollection, libraryCollections } from "@/lib/free-resources/resource-catalogue/browse";
 import { notFound } from "next/navigation";
 import TwelveCardLessonPackPage from "@/components/free-resources/TwelveCardLessonPackPage";
 import { getTwelveCardLessonPack, PUBLISHED_TWELVE_CARD_LESSON_PACKS } from "@/lib/twelve-card-lesson-packs/catalog";
 
 export function generateStaticParams() {
-  return PUBLISHED_TWELVE_CARD_LESSON_PACKS.map((pack) => ({ slug: pack.slug }));
+  return [...PUBLISHED_TWELVE_CARD_LESSON_PACKS.map((pack) => pack.slug), ...libraryCollections].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/free-resources/[slug]">) {
   const { slug } = await params;
+  if (isLibraryCollection(slug)) return collectionListingMetadata(slug);
   const pack = getTwelveCardLessonPack(slug);
   if (!pack) return {};
   const path = `/free-resources/${pack.slug}`;
@@ -25,6 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/free-resources/[s
 
 export default async function Page({ params }: PageProps<"/free-resources/[slug]">) {
   const { slug } = await params;
+  if (isLibraryCollection(slug)) return <CollectionOverview id={slug} />;
   const pack = getTwelveCardLessonPack(slug);
   if (!pack) notFound();
   return <TwelveCardLessonPackPage pack={pack} />;

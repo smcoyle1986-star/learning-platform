@@ -1,4 +1,6 @@
 "use client";
+import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+
 
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -220,7 +222,7 @@ function LandingPageContent() {
         sticky={false}
         primaryItems={[
           { label: "Flashcards", href: "/flashcards" },
-          { label: "My Lessons", href: "/dashboard" },
+          { label: "My Page", href: "/dashboard" },
           { label: "Community", href: "/teacher/community" },
         ]}
         rightSlot={<HeaderAuth />}
@@ -281,7 +283,7 @@ function LandingPageContent() {
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <Link href="/dashboard" className="btn btn-primary px-6 py-3">
-              Go to My Lessons
+              Go to My Page
             </Link>
             <Link href="/faq" className="btn btn-secondary px-6 py-3">
               View FAQ
@@ -318,10 +320,10 @@ function LandingPageContent() {
                 "All worksheet types",
                 "Community access",
                 "Teacher editor access",
-                "Unlimited My Lessons saves",
+                "Unlimited lesson saves",
                 "Premium image variations",
                 "Advanced printables options",
-                "Featured tools unlocked year-round",
+                ...(resourceLibraryEnabled() ? ["All editable Word resources", "Separate programme progress in My Classes"] : ["Featured tools unlocked year-round"]),
               ].map((feature) => (
                 <div
                   key={feature}

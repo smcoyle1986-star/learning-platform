@@ -5,6 +5,37 @@ const blockedPrefixes = ["STRIPE_", "NEXT_PUBLIC_STRIPE_", "OPENAI_", "REPLICATE
 
 type Env = Record<string, string | undefined>;
 
+const stripeSandboxSettings = {
+  STRIPE_SANDBOX_SECRET_KEY: /^(?:sk|rk)_test_[a-zA-Z0-9]+$/,
+  STRIPE_SANDBOX_WEBHOOK_SECRET: /^whsec_[a-zA-Z0-9]+$/,
+  STRIPE_PRICE_PREMIUM_MONTHLY: /^price_[a-zA-Z0-9]+$/,
+  STRIPE_PRICE_PREMIUM_YEARLY: /^price_[a-zA-Z0-9]+$/,
+} as const;
+const stagingMailSettings = {
+  RESEND_API_KEY: /^re_[a-zA-Z0-9_]+$/,
+  RESEND_FROM_EMAIL: /^(?:onboarding@resend\.dev|[^<>\r\n]+ <onboarding@resend\.dev>)$/i,
+} as const;
+
+function integrationEnabled(env: Env, settings: Record<string, RegExp>) {
+  const entries = Object.entries(settings);
+  if (!entries.some(([name]) => env[name]?.trim())) return false;
+  for (const [name, valuePattern] of entries) {
+    if (!valuePattern.test(env[name]?.trim() ?? "")) throw new Error(`Invalid staging integration setting: ${name}`);
+  }
+  return true;
+}
+
+export const stagingStripeEnabled = (env: Env) => integrationEnabled(env, stripeSandboxSettings);
+export function stagingMailEnabled(env: Env) {
+  const configured = integrationEnabled(env, stagingMailSettings);
+  const recipient = env.STAGING_VERIFICATION_EMAIL_RECIPIENT?.trim();
+  if (!recipient) return false;
+  if (!configured || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+    throw new Error("Invalid staging verification email setup");
+  }
+  return true;
+}
+
 function requireStagingJwt(name: string, value: string | undefined, role: string) {
   if (!value) throw new Error(`Staging requires ${name}`);
   const parts = value.split(".");
@@ -39,7 +70,12 @@ export function assertStagingConfig(env: Env): void {
   for (const key of ["NODE_EXTRA_CA_CERTS", "NODE_TLS_REJECT_UNAUTHORIZED", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"]) {
     if (env[key]?.trim()) throw new Error(`Staging forbids network override: ${key}`);
   }
+  const stripeEnabled = stagingStripeEnabled(env);
+  stagingMailEnabled(env);
+  const mailConfigured = integrationEnabled(env, stagingMailSettings);
   for (const [key, value] of Object.entries(env)) {
+    if (stripeEnabled && Object.hasOwn(stripeSandboxSettings, key)) continue;
+    if (mailConfigured && Object.hasOwn(stagingMailSettings, key)) continue;
     if (value?.trim() && blockedPrefixes.some((prefix) => key.startsWith(prefix))) {
       throw new Error(`Staging integration must remain disabled: ${key}`);
     }

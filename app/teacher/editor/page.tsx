@@ -320,7 +320,7 @@ export default function TeacherLessonTrayEditor() {
 
   function isDashboardSaveLimitError(error: unknown) {
     const message = String((error as { message?: string } | null)?.message ?? "").toLowerCase();
-    return /free accounts can save up to \d+ (dashboard resources|saved resources(?: in my lessons)?|lesson sets|worksheets)/.test(message);
+    return /free accounts can save up to \d+ (dashboard resources|saved resources(?: in my (?:lessons|page))?|lesson sets|worksheets)/.test(message);
   }
 
   function applySavedLessonState(savedLesson: { id: string; name: string; cards: LessonCard[]; isPublic?: boolean }) {
@@ -371,7 +371,7 @@ export default function TeacherLessonTrayEditor() {
             { label: "Classroom", href: "/flashcards/classroom", tone: "classroom" },
           ]}
           secondaryItems={[
-            { label: "My Lessons", href: "/dashboard" },
+            { label: "My Page", href: "/dashboard" },
             { label: "Printables", href: "/printables" },
             { label: "Worksheets", href: "/worksheets" },
             { label: "Lesson Plans", href: "/lessons" },
@@ -395,7 +395,7 @@ export default function TeacherLessonTrayEditor() {
           { label: "Classroom", onClick: () => navigateDirect("/flashcards/classroom"), tone: "classroom" },
         ]}
         secondaryItems={[
-          { label: "My Lessons", onClick: () => navigateDirect("/dashboard") },
+          { label: "My Page", onClick: () => navigateDirect("/dashboard") },
           { label: "Printables", onClick: () => navigateDirect("/printables") },
           { label: "Worksheets", onClick: () => navigateDirect("/worksheets") },
           { label: "Lesson Plans", onClick: () => navigateDirect("/lessons") },
@@ -448,7 +448,7 @@ export default function TeacherLessonTrayEditor() {
             {trayCards.length > 0 && (
               <>
                 <button onClick={() => setShowSaveModal(true)} className="btn btn-primary px-4 py-2">
-                  Save to My Lessons
+                  Save to My Page
                 </button>
 
                 <button
@@ -479,7 +479,7 @@ export default function TeacherLessonTrayEditor() {
       <main className="max-w-7xl mx-auto px-6 pt-10 pb-32">
         <div className="mb-6">
           <h1 className="text-2xl font-bold">Edit Lesson Tray Cards</h1>
-          <p className="text-sm text-gray-600 mt-1">Edit the front/back text for each card. Click Save to keep the set in My Lessons.</p>
+          <p className="text-sm text-gray-600 mt-1">Edit the front/back text for each card. Click Save to keep the set in My Page.</p>
           <p className="text-xs text-gray-500 mt-2">
             Use this lesson card editor to update vocabulary, phrases, and classroom flashcards for future lessons, printable activities, worksheet creation, and interactive teaching games.
           </p>
@@ -490,7 +490,7 @@ export default function TeacherLessonTrayEditor() {
             <p className="text-gray-700">No cards in the lesson tray. Add cards from Flashcards to edit them here.</p>
             <div className="mt-4 flex gap-2">
               <button onClick={() => navigateDirect("/dashboard")} className="btn btn-primary px-3 py-2">
-                Go to My Lessons
+                Go to My Page
               </button>
             </div>
           </div>

@@ -79,8 +79,8 @@ export default function SuggestedLessonPacks({ userId, empty, onSaved, onTeach }
         try {
           const lessons = await loadLessonsWithAccessFromServer(); setOwned(lessons);
           const existing = lessons.find((lesson) => lesson.id === cause.existingLessonId);
-          if (existing) setError(`You already have a lesson named “${existing.name}”. Open it in My Lessons.`);
-          else setError("A lesson with this name already exists. Find it in My Lessons.");
+          if (existing) setError(`You already have a lesson named “${existing.name}”. Open it in My Page.`);
+          else setError("A lesson with this name already exists. Find it in My Page.");
         } catch { setError("A lesson with this name already exists. Refresh to open it."); }
       } else setError(cause instanceof Error ? cause.message : "Could not save this lesson. Please try again.");
     } finally { saving.current = false; setPending(null); }
@@ -117,7 +117,7 @@ export default function SuggestedLessonPacks({ userId, empty, onSaved, onTeach }
           <span role="tooltip" className="pointer-events-none absolute bottom-full right-0 z-10 mb-2 hidden whitespace-nowrap rounded-lg bg-[#2f3a2f] px-3 py-2 text-xs font-normal text-white shadow-md group-hover/saved:block group-focus/saved:block">{savedLabel}</span>
         </span> : null}</div>
         <p className="mb-4 text-sm text-[var(--color-text-muted)]">{topic.cards.length} vocabulary cards</p>
-        <div className="mt-auto flex flex-wrap gap-2">{existing ? <button type="button" className="btn btn-primary" onClick={() => void onTeach(existing)} disabled={existing.isLocked}>{existing.isLocked ? "Lesson locked" : "Open saved lesson"}</button> : <button type="button" className="btn btn-primary" disabled={!owned || Boolean(pending)} onClick={() => void save(topic)}>{pending === topic.id ? "Saving…" : "Save to My Lessons"}</button>}
+        <div className="mt-auto flex flex-wrap gap-2">{existing ? <button type="button" className="btn btn-primary" onClick={() => void onTeach(existing)} disabled={existing.isLocked}>{existing.isLocked ? "Lesson locked" : "Open saved lesson"}</button> : <button type="button" className="btn btn-primary" disabled={!owned || Boolean(pending)} onClick={() => void save(topic)}>{pending === topic.id ? "Saving…" : "Save to My Page"}</button>}
           <button type="button" className="btn btn-secondary" onClick={() => { selection(topic, "preview_selected"); setPreview(topic); }}>Preview</button>
           <button type="button" className="btn btn-secondary" onClick={() => customise(topic)}>Customise</button></div>
         {existing && <p className="mt-2 text-xs text-[var(--color-text-muted)]">Your lesson: {existing.name}</p>}

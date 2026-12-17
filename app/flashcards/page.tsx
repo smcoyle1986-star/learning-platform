@@ -498,7 +498,7 @@ export default function FlashcardsPage() {
             persistLessonTray();
             router.push("/creator");
           } },
-          { label: "My Lessons", onClick: () => {
+          { label: "My Page", onClick: () => {
             persistLessonTray();
             router.push("/dashboard");
           } },

@@ -121,7 +121,7 @@ export default function SaveLessonDialogs({
         <ModalShell onClose={onCancelSave} labelledBy="save-lesson-title">
           <ModalHeading
             eyebrow="Save lesson set"
-            title="Save to My Lessons"
+            title="Save to My Page"
             description={`Save this ${lessonCardCount}-card lesson so it is ready to reuse across Classendo.`}
             id="save-lesson-title"
           />
@@ -176,7 +176,7 @@ export default function SaveLessonDialogs({
                   <span className="mt-0.5 block text-xs leading-5 text-[#687268]">
                     {isPublic
                       ? "Other teachers can discover and copy this set from Community."
-                      : "Only you can access this set from My Lessons."}
+                      : "Only you can access this set from My Page."}
                   </span>
                 </span>
               </label>
@@ -189,7 +189,7 @@ export default function SaveLessonDialogs({
               {onSaveCopy ? <button type="button" onClick={onSaveCopy} disabled={isSaving || !lessonName.trim()} className="btn btn-secondary px-5 py-2.5 disabled:opacity-50">Save a copy</button> : null}
               <button data-quick-start="save-confirm" type="submit" disabled={isSaving || !lessonName.trim()} className="btn btn-primary px-5 py-2.5 disabled:cursor-not-allowed disabled:opacity-55">
                 <Save size={16} />
-                {isSaving ? "Saving…" : "Save to My Lessons"}
+                {isSaving ? "Saving…" : "Save to My Page"}
               </button>
             </div>
           </form>
@@ -226,9 +226,9 @@ export default function SaveLessonDialogs({
       {showSaveLimitModal ? (
         <ModalShell onClose={onCloseSaveLimitModal} labelledBy="save-limit-title" layer="z-[60]">
           <ModalHeading
-            eyebrow="My Lessons storage"
-            title="My Lessons save limit reached"
-            description="Manage your saved sets to make space, or upgrade to Premium for additional My Lessons storage."
+            eyebrow="My Page storage"
+            title="My Page save limit reached"
+            description="Manage your saved sets to make space, or upgrade to Premium for additional My Page storage."
             id="save-limit-title"
           />
 
@@ -254,7 +254,7 @@ export default function SaveLessonDialogs({
           <div className="mt-4">
             <ModalHeading
               eyebrow="Save complete"
-              title="Saved to My Lessons"
+              title="Saved to My Page"
               description={`Your ${lessonCardCount}-card lesson set is saved and ready to use again.`}
               id="save-success-title"
             />
@@ -265,7 +265,7 @@ export default function SaveLessonDialogs({
               Keep building
             </button>
             <button type="button" onClick={onGoDashboardAfterSave} className="btn btn-secondary px-5 py-2.5">
-              <LayoutDashboard size={16} /> Open My Lessons
+              <LayoutDashboard size={16} /> Open My Page
             </button>
             <button data-quick-start="classroom-success" type="button" onClick={onGoClassroomAfterSave} className="btn btn-primary px-5 py-2.5">
               <Presentation size={16} /> Go to Classroom

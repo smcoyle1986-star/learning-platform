@@ -64,8 +64,8 @@ const FALLBACK_SLIDES: Slide[] = [
   },
   {
     path: "landing/dashboard_1.png",
-    alt: "Classendo landing slide: my lessons",
-    label: "my lessons",
+    alt: "Classendo landing slide: my page",
+    label: "my page",
     caption: SLIDE_CAPTIONS.dashboard_1,
   },
   {

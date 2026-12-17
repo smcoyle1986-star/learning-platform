@@ -1,3 +1,4 @@
+import { recordLibraryRegistration } from "@/lib/free-resources/resource-catalogue/library-server";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { track } from "@vercel/analytics/server";
@@ -168,6 +169,9 @@ export async function POST(request: NextRequest) {
       email,
       password,
       options: {
+        ...(process.env.CLASSENDO_ENV === "staging" && {
+          emailRedirectTo: "https://staging.classendo.com/auth/callback",
+        }),
         data: {
           [SIGNUP_ATTEMPT_KEY]: signupAttemptId,
           username,
@@ -195,6 +199,7 @@ export async function POST(request: NextRequest) {
     if (!signupConversionId) {
       return await fail("existing_account", 409, "An account already exists with this email address. Please sign in instead.");
     }
+    await recordLibraryRegistration(request, data.user.id, body.nextPath);
     const observed = observedCountry(request);
     if (observed) {
       const { error: countryError } = await getSupabaseAdmin().from("analytics_account_countries").insert({
