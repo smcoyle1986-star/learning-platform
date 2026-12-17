@@ -1,8 +1,16 @@
 # Classendo production baseline and development workflow
 
-## Current production deployment check — 17 December 2026
+## Current production release — 17 December 2026
 
-The live `classendo.com` alias resolves to READY deployment `dpl_6YKBm7SZXNyY1BeLCEWVF5ciSDtT` in the `learning-platform` project. Its Vercel source type is CLI and the deployment metadata does not identify a Git commit. The Free Resources release candidate uses documented production baseline `db0a1ddb96c80ddecb9fd9ecfb7a9a4dbc135b49`; do not claim that Vercel independently proves this deployment-to-commit mapping. The release candidate must remain a reviewed commit and be rebuilt with production configuration after explicit approval.
+- Application commit: `04a9e9de0aa43bd004033647ba5dee2866bbd798` on `codex/free-resources-release`.
+- Live Vercel deployment: `dpl_CfTMJgyNUEXdti24SvNgTjHgQbjs` in `learning-platform`. The tested production candidate was promoted to `classendo.com` without a rebuild.
+- Immediate application rollback: `dpl_6YKBm7SZXNyY1BeLCEWVF5ciSDtT`, verified READY. If a critical regression requires rollback, run `vercel rollback dpl_6YKBm7SZXNyY1BeLCEWVF5ciSDtT --scope classendo` and recheck the live alias. Application rollback preserves the additive schema and storage changes.
+- Production preparation: both additive resource-library and My Classes migrations committed after an isolated restore rehearsal. All 2,760 private resource assets and 25 replacement lesson-pack PDFs passed checksum verification. The original lesson-pack PDFs were backed up locally before replacement.
+- Post-promotion checks: homepage, Free Resources, spelling resource page, login route, authenticated dashboard and saved lesson access, and existing teaching-tool routes passed. Live PDF and DOCX bytes matched the manifest. The production sitemap returned 770 URLs and included pages from all four new resource collections.
+
+## Pre-release production baseline — 17 December 2026
+
+Before promotion, the `classendo.com` alias resolved to READY deployment `dpl_6YKBm7SZXNyY1BeLCEWVF5ciSDtT` in the `learning-platform` project. Its Vercel source type is CLI and the deployment metadata does not identify a Git commit. The Free Resources release candidate uses documented production baseline `db0a1ddb96c80ddecb9fd9ecfb7a9a4dbc135b49`; do not claim that Vercel independently proves this deployment-to-commit mapping. The release candidate must remain a reviewed commit and be rebuilt with production configuration after explicit approval.
 
 The production Supabase project is `tsccyjrniiamnwgrtvpw`. Read-only catalog checks on 17 December found none of the required `resource_library_settings`, `resource_guest_windows`, `resource_favourites`, `resource_recent_downloads`, `resource_library_events`, or `resource_classes` tables, or `record_resource_download(uuid,text,text,text)`. A read-only check confirmed all seven objects in the isolated staging project. The migration SQL is additive: it creates new service-role-only tables and a download RPC referencing `auth.users`; it does not alter saved lesson, worksheet, subscription, entitlement, or authentication tables. Existing staging application tests exercise these flows. A fresh idempotent migration replay was not performed because the isolated Supabase SQL editor required an authenticated dashboard session that was unavailable during this pass; production must not be used as a rehearsal environment.
 
