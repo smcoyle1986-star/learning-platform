@@ -40,6 +40,8 @@ The Phase 4 release was deployed on 30 November 2026 as Vercel deployment `dpl_C
 
 ## Future development and release
 
+Every staging deployment must be built from an identifiable Git commit in a durable development worktree, with its commit and deployment ID recorded. Incorporate production fixes made after the development baseline before deploying a new staging candidate. Temporary directories may be used for builds, but must never be the authoritative source. Protect existing production functionality with focused regression checks. Production releases must use reviewed, reproducible commits, require explicit owner approval, and have a documented rollback procedure.
+
 1. Start from the reviewed release baseline in the authoritative worktree and create a feature branch. Preserve unrelated work in the original checkout. Confirm the branch and working tree before changing code.
 2. Implement and run focused checks, including the Google critical-feature build guard. Deploy the candidate to the existing protected staging project with staging configuration and synthetic data; review the affected workflows.
 3. Record the reviewed commit and obtain explicit production approval. Verify the source tree matches that commit, the project is `learning-platform`, production configuration and assets are selected, migrations and compatibility have been reviewed, and a rollback deployment is available. Build and deploy that commit using production configuration; never promote a staging-configured artifact.
