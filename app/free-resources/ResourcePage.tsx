@@ -7,7 +7,7 @@ import {
 import { getDownloadAsset } from "@/lib/free-resources/resource-catalogue/download-assets";
 import ResourceDownloadButton, { ResourceDownloadFeedback } from "./ResourceDownloadButton";
 import ResourceFavourite from "./ResourceFavourite";
-import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import { resourceLibraryEnabledOnServer } from "@/lib/free-resources/resource-catalogue/library-feature-server";
 import { minimumDownloadAudience } from "@/lib/free-resources/resource-catalogue/download-policy";
 import { isLibraryCollection, resourceLabel } from "@/lib/free-resources/resource-catalogue/browse";
 import { LevelNavigation, LibraryBreadcrumbs, LibraryNavigation } from "./CatalogueView";
@@ -49,7 +49,7 @@ function Downloads({ resource }: { resource: CatalogueResource }) {
     <section className={styles.downloadPanel} aria-labelledby="resource-downloads">
       <div className={styles.downloadHeading}>
         <h2 id="resource-downloads">Download options</h2>
-        {resourceLibraryEnabled() && <ResourceFavourite resourceId={resource.id} />}
+        {resourceLibraryEnabledOnServer() && <ResourceFavourite resourceId={resource.id} />}
       </div>
       <p id="staging-download-note" className={styles.downloadStatus}>
         {hasDownloads ? "PDFs are free. Editable Word files are marked Free or Premium."
@@ -121,7 +121,7 @@ export default function ResourcePage({ resource }: { resource: CatalogueResource
           <div className={styles.detailContent}>
             <TeachingNotes resource={resource} />
             <Downloads resource={resource} />
-            {resourceLibraryEnabled() && resource.kind === "weekly-pack" && resource.week && resource.level &&
+            {resourceLibraryEnabledOnServer() && resource.kind === "weekly-pack" && resource.week && resource.level &&
               (resource.collection === "spelling" || resource.collection === "guided-writing") &&
               <ClassWeekControl programme={resource.collection} level={resource.level} week={resource.week} />}
             {related.length > 0 && <section aria-labelledby="related-resources">

@@ -2,14 +2,14 @@ import type { NextRequest } from "next/server";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 import { getBillingAccessForUser } from "@/lib/billing/access";
-import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import { resourceLibraryEnabledOnServer } from "@/lib/free-resources/resource-catalogue/library-feature-server";
 import { isLevel, isWeek, programmes, progressKey, type ClassLevels, type Programme, type TeachingClass } from "@/lib/free-resources/resource-catalogue/classes";
 
 const columns = "id,name,levels,progress,archived,revision";
 const reply = (data: object, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 
 async function account(request: NextRequest) {
-  if (!resourceLibraryEnabled()) return reply({}, 404);
+  if (!resourceLibraryEnabledOnServer()) return reply({}, 404);
   const user = await getRequestUser(request).catch(() => null);
   if (!user) return reply({}, 401);
   const admin = getSupabaseAdmin();

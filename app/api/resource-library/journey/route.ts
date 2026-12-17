@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getResource } from "@/lib/free-resources/resource-catalogue";
 import { setResourceJourney } from "@/lib/free-resources/resource-catalogue/library-server";
-import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import { resourceLibraryEnabledOnServer } from "@/lib/free-resources/resource-catalogue/library-feature-server";
 
 export async function GET(request: NextRequest) {
-  if (!resourceLibraryEnabled()) return new Response(null, { status: 404 });
+  if (!resourceLibraryEnabledOnServer()) return new Response(null, { status: 404 });
   const { searchParams } = request.nextUrl;
   const resource = getResource(searchParams.get("resource") ?? "");
   const to = searchParams.get("to");

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { claimAuthRateLimit } from "@/lib/auth/server-verification";
-import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import { resourceLibraryEnabledOnServer } from "@/lib/free-resources/resource-catalogue/library-feature-server";
 import { browserGuestHash, downloadBrowserId, setDownloadBrowser } from "@/lib/free-resources/resource-catalogue/library-server";
 import { getBillingAccessForUser } from "@/lib/billing/access";
 import { getResource, downloadId } from "@/lib/free-resources/resource-catalogue";
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/res
   if (!audience || !asset) return reply({ code: "unavailable" }, 404);
 
   try {
-    const library = resourceLibraryEnabled();
+    const library = resourceLibraryEnabledOnServer();
     const user = library || audience !== "guest" ? await getRequestUser(request) : null;
     if (audience !== "guest") {
       if (!user) return reply({ code: "sign_in_required" }, 401);

@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { getResource, downloadId } from "@/lib/free-resources/resource-catalogue";
-import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import { resourceLibraryEnabledOnServer } from "@/lib/free-resources/resource-catalogue/library-feature-server";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 
 export async function POST(request: NextRequest) {
-  if (!resourceLibraryEnabled()) return new Response(null, { status: 404 });
+  if (!resourceLibraryEnabledOnServer()) return new Response(null, { status: 404 });
   if (request.headers.get("origin") !== request.nextUrl.origin) return new Response(null, { status: 403 });
   const user = await getRequestUser(request).catch(() => null);
   if (!user) return new Response(null, { status: 401 });

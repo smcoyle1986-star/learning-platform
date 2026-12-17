@@ -5,7 +5,8 @@ import type { NextRequest, NextResponse } from "next/server";
 import { privateSubjectHash } from "@/lib/auth/server-verification";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 import { getResource } from "./index";
-import { resourceBrowserCookie, resourceLibraryEnabled } from "./library-feature";
+import { resourceBrowserCookie } from "./library-feature";
+import { resourceLibraryEnabledOnServer } from "./library-feature-server";
 
 const acquisitionCookie = "classendo-resource-journey";
 const acquisitionSeconds = 7 * 24 * 60 * 60;
@@ -55,7 +56,7 @@ type EventType = "registration" | "premium_checkout_started" | "premium_checkout
 export type Acquisition = "platform" | "free_resources";
 
 async function recordConversion(event: EventType, userId: string, key: string, source: Acquisition, resourceId?: string) {
-  if (!resourceLibraryEnabled()) return;
+  if (!resourceLibraryEnabledOnServer()) return;
   try {
     const { error } = await getSupabaseAdmin().from("resource_library_events").upsert({
       event_type: event, acquisition: source, event_key: `${event}:${key}`,
@@ -69,7 +70,7 @@ async function recordConversion(event: EventType, userId: string, key: string, s
 }
 
 export async function recordLibraryRegistration(request: NextRequest, userId: string, nextPath?: unknown) {
-  if (!resourceLibraryEnabled()) return;
+  if (!resourceLibraryEnabledOnServer()) return;
   let resourceId: string | undefined;
   try {
     const candidate = attributedResource(request, "signup");
@@ -82,7 +83,7 @@ export async function recordLibraryRegistration(request: NextRequest, userId: st
 }
 
 export async function resourceCheckoutAttribution(request: NextRequest, userId: string) {
-  if (!resourceLibraryEnabled()) return null;
+  if (!resourceLibraryEnabledOnServer()) return null;
   try {
     const clicked = attributedResource(request, "upgrade");
     if (clicked) return { acquisition: "free_resources" as const, resourceId: clicked };

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
-import { resourceLibraryEnabled } from "./library-feature";
+import { resourceLibraryEnabledOnServer } from "./library-feature-server";
 import { wholeResourceDownloaded, type Download, type ResourceActivity } from "./activity";
 
 export async function readResourceActivity(userId: string): Promise<ResourceActivity> {
@@ -33,7 +33,7 @@ async function readPages<T>(fetchPage: (from: number, to: number) => PromiseLike
 }
 
 export const currentResourceActivity = cache(async () => {
-  if (!resourceLibraryEnabled() || !(await cookies()).getAll().some(cookie => /^sb-.+-auth-token(?:\.\d+)?$/.test(cookie.name))) return null;
+  if (!resourceLibraryEnabledOnServer() || !(await cookies()).getAll().some(cookie => /^sb-.+-auth-token(?:\.\d+)?$/.test(cookie.name))) return null;
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   return user ? readResourceActivity(user.id).catch(() => null) : null;

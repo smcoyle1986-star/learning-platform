@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import { resourceLibraryEnabledOnServer } from "@/lib/free-resources/resource-catalogue/library-feature-server";
 import { getResource } from "@/lib/free-resources/resource-catalogue";
 import { wholeResourceDownloaded } from "@/lib/free-resources/resource-catalogue/activity";
 import { getRequestUser } from "@/lib/server/request-auth";
@@ -10,7 +10,7 @@ function reply(data: object, status = 200) {
 }
 
 export async function GET(request: NextRequest) {
-  if (!resourceLibraryEnabled()) return reply({}, 404);
+  if (!resourceLibraryEnabledOnServer()) return reply({}, 404);
   const resource = getResource(request.nextUrl.searchParams.get("resource") ?? "");
   if (!resource) return reply({}, 404);
   const user = await getRequestUser(request).catch(() => null);
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!resourceLibraryEnabled()) return reply({}, 404);
+  if (!resourceLibraryEnabledOnServer()) return reply({}, 404);
   if (request.headers.get("origin") !== request.nextUrl.origin) return reply({}, 403);
   const { resourceId, saved } = await request.json().catch(() => ({})) as { resourceId?: unknown; saved?: unknown };
   const resource = typeof resourceId === "string" ? getResource(resourceId) : undefined;

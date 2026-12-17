@@ -5,7 +5,7 @@ import { readResourceActivity } from "@/lib/free-resources/resource-catalogue/ac
 import { getResource, collectionPath, getCollectionResources } from "@/lib/free-resources/resource-catalogue";
 import { collections } from "@/app/free-resources/library-content";
 import ProgrammeProgress from "@/app/free-resources/ProgrammeProgress";
-import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
+import { resourceLibraryEnabledOnServer } from "@/lib/free-resources/resource-catalogue/library-feature-server";
 import { createPrivateMetadata } from "@/lib/seo/page-content";
 import ResourceFavourite from "@/app/free-resources/ResourceFavourite";
 
@@ -15,7 +15,7 @@ const panel = "rounded-2xl border border-[#dae5d8] bg-white p-5 sm:p-7";
 const resourceLink = "font-semibold text-[#25548b] underline-offset-2 hover:underline";
 
 export default async function MyResourcesPage({ searchParams }: PageProps<"/dashboard/resources">) {
-  if (!resourceLibraryEnabled()) notFound();
+  if (!resourceLibraryEnabledOnServer()) notFound();
   const session = await createServerSupabaseClient();
   const { data: { user } } = await session.auth.getUser();
   if (!user) redirect("/login?next=%2Fdashboard%2Fresources");
