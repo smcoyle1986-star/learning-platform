@@ -1,5 +1,13 @@
 # Classendo production baseline and development workflow
 
+## Current production release — 18 December 2026
+
+- Application commit: `2485861539b773fffd19cf6bf014031c86fd2808` on `codex/class-download-progress`; the same source was approved in staging.
+- Live production deployment: `dpl_EEjxQZAXd27QAgnPvQXbjhMurQZm` in `learning-platform`, built using production configuration and promoted after candidate checks.
+- Immediate application rollback: `dpl_CfTMJgyNUEXdti24SvNgTjHgQbjs` (previous release, commit `04a9e9de0aa43bd004033647ba5dee2866bbd798`). If a critical regression requires rollback, run `vercel rollback dpl_CfTMJgyNUEXdti24SvNgTjHgQbjs --scope classendo` and verify the live alias. This is an application rollback; no database or storage changes were made in this release.
+- Scope: membership-aware download modals and animation, class completion preferences and independent progress, and read-only class summaries after Premium or trial expiry.
+- Verification: staging membership and trial tests passed; production candidate routes and a free PDF download passed; after promotion the live alias, homepage, library, resource page, login, games, sitemap, signed-in My Page and My Classes controls passed focused smoke checks.
+
 ## Current production release — 12 December 2026
 
 Future development and release work must consult this record and verify the current Vercel production deployment before choosing a baseline. The authoritative development worktree is `/Users/Sean/.codex/worktrees/classendo-homepage-redesign/learning-platform`, on branch `codex/homepage-navigation-redesign`.
