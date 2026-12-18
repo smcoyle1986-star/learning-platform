@@ -6,6 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
 import { classProgramme, classWeekPath, programmeNames, weeks, type Programme, type TeachingClass } from "@/lib/free-resources/resource-catalogue/classes";
+import { mayShowMembershipPrompt, recordMembershipPrompt } from "@/app/free-resources/membership-prompt";
 
 const endpoint = "/api/resource-classes";
 const changed = "classendo-classes-changed";
@@ -101,17 +102,24 @@ export function ClassProgrammeProgress({ item, programme, level, showWeeks = fal
 
 export function ClassWeekControl({ programme, level, week, resourceId }: { programme: Programme; level: number; week: number; resourceId: string }) {
   const { premium, user } = useClassAccess();
-  const result = useTeachingClasses(premium, user?.id, programme, level);
+  const result = useTeachingClasses(premium, user?.id);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [selected, setSelected] = useState("");
   const [prompt, setPrompt] = useState<TeachingClass | null>(null);
   const [undo, setUndo] = useState<TeachingClass | null>(null);
+  const [membershipNotice, setMembershipNotice] = useState(false);
+  const matching = result?.items.filter(item => !item.archived && item.levels[programme] === level) ?? [];
   useEffect(() => {
     function downloaded(event: Event) {
       if ((event as CustomEvent<string>).detail !== resourceId || !user?.id || !premium) return;
-      const item = result?.items.find(entry => entry.id === selected);
-      if (!item || busy || undo?.id === item.id || classProgramme(item, programme, level).completed.has(week)) return;
+      if (!result || result.error) return;
+      const item = matching.find(entry => entry.id === selected);
+      if (!item) {
+        if (mayShowMembershipPrompt()) { recordMembershipPrompt(); setMembershipNotice(true); }
+        return;
+      }
+      if (busy || undo?.id === item.id || classProgramme(item, programme, level).completed.has(week)) return;
       const preference = getCompletionPreference(user.id);
       if (preference === "ask") { setUndo(null); setPrompt(item); }
       if (preference === "automatic") { setPrompt(null); void toggle(item, true); }
@@ -119,7 +127,7 @@ export function ClassWeekControl({ programme, level, week, resourceId }: { progr
     window.addEventListener("classendo-weekly-download", downloaded);
     return () => window.removeEventListener("classendo-weekly-download", downloaded);
   });
-  if (!result?.items.length) return null;
+  if (!result || result.error || (!matching.length && !membershipNotice)) return null;
   async function toggle(item: TeachingClass, completed: boolean) {
     setBusy(item.id);
     setMessage("");
@@ -132,27 +140,29 @@ export function ClassWeekControl({ programme, level, week, resourceId }: { progr
     finally { setBusy(""); }
   }
   return <div className="mt-3 rounded-xl border border-[#d1e0cc] bg-[#f6faf5] p-3 text-sm text-[#36573b]">
-    <label className="flex flex-wrap items-center gap-2 font-semibold">Download for class
-      <select value={selected} onChange={event => { setSelected(event.target.value); setPrompt(null); setUndo(null); setMessage(""); }} className="max-w-full rounded-lg border border-[#c9dbc5] bg-white p-2 font-normal">
+    {matching.length > 0 && <label className="flex flex-wrap items-center gap-2 font-semibold">Download for class
+      <select value={selected} onChange={event => { setSelected(event.target.value); setMembershipNotice(false); setPrompt(null); setUndo(null); setMessage(""); }} className="max-w-full rounded-lg border border-[#c9dbc5] bg-white p-2 font-normal">
         <option value="">No class selected</option>
-        {result.items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        {matching.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
-    </label>
+    </label>}
+    {membershipNotice && <div role="status" className="mt-2 space-y-2"><p>{matching.length ? "Choose a class above to track its progress, or create another class." : result.items.some(item => !item.archived) ? "Assign this level to a class, or create another class to track its progress." : "Create a class to track its spelling and writing progress."} <Link href="/dashboard/classes" className="underline">My Classes</Link></p>
+      <button type="button" onClick={() => setMembershipNotice(false)}>Dismiss</button>{" · "}<button type="button" onClick={() => { recordMembershipPrompt(true); setMembershipNotice(false); }}>Don’t show again</button></div>}
     {prompt && <div role="status" className="mt-3 space-y-2"><p>{prompt.name} · Week {week} downloaded. Mark this week as complete?</p>
       <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => void toggle(prompt, true)}>Mark week as complete</button>
       <button type="button" className="btn btn-secondary" onClick={() => setPrompt(null)}>Not yet</button></div></div>}
     {message && <p role="status" className="mt-2">{message} {undo && <button type="button" className="font-semibold underline" disabled={Boolean(busy)} onClick={() => void toggle(undo, false)}>Undo</button>}</p>}
-    <details className="mt-3">
+    {matching.length > 0 && <details className="mt-3">
     <summary className="cursor-pointer font-semibold">Class progress</summary>
     <fieldset className="mt-2 space-y-2" disabled={Boolean(busy)}>
       <legend>Mark Week {week} complete</legend>
-      {result.items.map(item => <label key={item.id} className="flex items-center gap-2">
+      {matching.map(item => <label key={item.id} className="flex items-center gap-2">
         <input type="checkbox" checked={classProgramme(item, programme, level).completed.has(week)}
           onChange={event => void toggle(item, event.target.checked)} />
         {item.name}
       </label>)}
     </fieldset>
-    </details>
+    </details>}
   </div>;
 }
 

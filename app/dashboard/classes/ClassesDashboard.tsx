@@ -6,6 +6,35 @@ import { Plus } from "lucide-react";
 import { programmeNames, programmes, progressKey, weeks, type ClassLevels, type TeachingClass } from "@/lib/free-resources/resource-catalogue/classes";
 import { changeClass, ClassProgrammeProgress, useClassAccess, useTeachingClasses, getCompletionPreference, setCompletionPreference, type CompletionPreference } from "./ClassProgress";
 
+type ClassSummary = { id: string; name: string; levels: ClassLevels; archived: boolean; counts: Record<string, number> };
+
+function SavedClasses({ userId }: { userId: string }) {
+  const [items, setItems] = useState<ClassSummary[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/resource-classes", { cache: "no-store", signal: controller.signal })
+      .then(async response => { if (!response.ok) throw Error(); return response.json(); })
+      .then(data => setItems(data.classes)).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [userId]);
+  if (failed) return <p role="alert">Could not load your saved classes. Please try again.</p>;
+  if (!items) return <p role="status">Loading your saved classes…</p>;
+  return <section className="space-y-4 rounded-2xl border border-[#dae5d8] bg-white p-5">
+    <h2 className="text-xl font-semibold">{items.length ? "Your saved classes" : "Organise your classes with Premium"}</h2>
+    <p>{items.length ? "Your class progress is saved. Upgrade to view weekly details and continue tracking." : "Create a class for each group you teach, choose spelling and writing levels, and track their progress separately."}</p>
+    {items.map(item => <article key={item.id} className="space-y-3 rounded-xl border border-[#dae5d8] p-4">
+      <h3 className="font-semibold">{item.name}{item.archived && " · Archived"}</h3>
+      {programmes.flatMap(programme => { const level = item.levels[programme]; if (!level) return [];
+        const count = item.counts[programme] ?? 0;
+        return [<div key={programme} className="space-y-1 text-sm"><p>{programmeNames[programme]} · Level {level}</p>
+          <p>{count} of 42 weeks completed</p><div role="progressbar" aria-label={`${programmeNames[programme]} progress`} aria-valuenow={count} aria-valuemin={0} aria-valuemax={42} className="h-2 overflow-hidden rounded-full bg-[#dce8d8]"><div className="h-full bg-[#719861]" style={{ width: `${count / 42 * 100}%` }} /></div></div>];
+      })}
+    </article>)}
+    <Link className="btn btn-primary inline-flex" href="/upgrade">Explore Premium</Link>
+  </section>;
+}
+
 function ClassEditor({ item, onClose }: { item?: TeachingClass; onClose: () => void }) {
   const [name, setName] = useState(item?.name ?? "");
   const [levels, setLevels] = useState<ClassLevels>(item?.levels ?? {});
@@ -102,11 +131,7 @@ export default function MyClassesPage() {
     {loading || (premium && !result) ? <p role="status">Loading My Classes…</p>
       : accessError || result?.error ? <p role="alert">Could not load My Classes. Please refresh and try again.</p>
       : !user ? <p><Link className="underline" href="/login?next=%2Fdashboard%2Fclasses">Sign in</Link> to open My Classes.</p>
-      : !premium ? <section className="space-y-3 rounded-2xl border border-[#dae5d8] bg-white p-5">
-        <h2 className="text-xl font-semibold">Organise your classes with Premium</h2>
-        <p>Create a class for each group you teach, choose spelling and writing levels, and pick up at the next week that class needs.</p>
-        <Link className="btn btn-primary inline-flex" href="/upgrade">Explore Premium</Link>
-      </section> : <>
+      : !premium ? <SavedClasses userId={user.id} /> : <>
         <label className="flex flex-wrap items-center gap-2 rounded-xl border border-[#dae5d8] bg-white p-4 text-sm font-semibold">After downloading a weekly pack
           <select value={preference} onChange={event => {
             const value = event.target.value as CompletionPreference;

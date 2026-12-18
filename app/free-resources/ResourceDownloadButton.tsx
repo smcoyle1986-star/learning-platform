@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useClassAccess, useTeachingClasses } from "@/app/dashboard/classes/ClassProgress";
+import { mayShowMembershipPrompt, recordMembershipPrompt } from "./membership-prompt";
 import { libraryJourney, resourceBrowserCookie } from "@/lib/free-resources/resource-catalogue/library-feature";
 import styles from "./catalogue.module.css";
 
@@ -19,8 +21,23 @@ function browserId() {
   return fallbackId;
 }
 
-export function ResourceDownloadFeedback({ resourceId, children }: { resourceId: string; children: ReactNode }) {
+export function ResourceDownloadFeedback({ resourceId, children, weekly = false }: { resourceId: string; children: ReactNode; weekly?: boolean }) {
   const [allowance, setAllowance] = useState<Allowance | null>(null);
+  const { user, premium, loading } = useClassAccess();
+  const classes = useTeachingClasses(premium && !weekly, user?.id);
+  const [notice, setNotice] = useState<"guest" | "free" | "classes" | null>(null);
+  useEffect(() => {
+    function downloaded(event: Event) {
+      if ((event as CustomEvent<string>).detail !== resourceId || loading || !mayShowMembershipPrompt()) return;
+      if (!user) setNotice("guest");
+      else if (!premium) setNotice("free");
+      else if (!weekly && classes && !classes.error && !classes.items.some(item => !item.archived)) setNotice("classes");
+      else return;
+      recordMembershipPrompt();
+    }
+    window.addEventListener("classendo-resource-download", downloaded);
+    return () => window.removeEventListener("classendo-resource-download", downloaded);
+  }, [resourceId, user, premium, loading, weekly, classes]);
   const reset = allowance?.resetsAt && new Intl.DateTimeFormat(undefined, {
     weekday: "short", hour: "numeric", minute: "2-digit",
   }).format(new Date(allowance.resetsAt));
@@ -36,6 +53,12 @@ export function ResourceDownloadFeedback({ resourceId, children }: { resourceId:
           One guest resource left. <a href={libraryJourney(resourceId, "signup")}>Create a free account</a> for unlimited free-resource downloads. No paid subscription needed.
         </p>}
       </div>
+      {notice && <div className={styles.downloadStatus} role="status">
+        {notice === "guest" && <p>A free account keeps your download history, favourites and personal resource progress together. <a href={libraryJourney(resourceId, "signup")}>Create a free account</a>.</p>}
+        {notice === "free" && <p>With Premium, create classes and track each class’s progress separately. <a href={libraryJourney(resourceId, "upgrade")}>Explore Premium</a>.</p>}
+        {notice === "classes" && <p>Create a class to track its spelling and writing progress. <a href="/dashboard/classes">Create a class</a>.</p>}
+        <button type="button" onClick={() => setNotice(null)}>Dismiss</button>{" · "}<button type="button" onClick={() => { recordMembershipPrompt(true); setNotice(null); }}>Don’t show again</button>
+      </div>}
       {children}
     </onAllowance.Provider>
   );

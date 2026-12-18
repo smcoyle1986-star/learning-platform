@@ -55,7 +55,7 @@ function Downloads({ resource }: { resource: CatalogueResource }) {
         {hasDownloads ? "PDFs are free. Editable Word files are marked Free or Premium."
           : "Downloads for this resource are unavailable on staging."}
       </p>
-      <ResourceDownloadFeedback resourceId={resource.id}>
+      <ResourceDownloadFeedback resourceId={resource.id} weekly={resource.kind === "weekly-pack" && Boolean(resource.week && resource.level) && (resource.collection === "spelling" || resource.collection === "guided-writing")}>
       {resourceLibraryEnabledOnServer() && resource.kind === "weekly-pack" && resource.week && resource.level &&
         (resource.collection === "spelling" || resource.collection === "guided-writing") &&
         <ClassWeekControl programme={resource.collection} level={resource.level} week={resource.week} resourceId={resource.id} />}

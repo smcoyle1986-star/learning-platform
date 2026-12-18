@@ -15,7 +15,7 @@ async function account(request: NextRequest) {
   const admin = getSupabaseAdmin();
   try {
     const access = await getBillingAccessForUser(admin, user.id);
-    return access.isPremium ? { admin, userId: user.id } : reply({}, 403);
+    return { admin, userId: user.id, premium: access.isPremium };
   } catch { return reply({}, 503); }
 }
 
@@ -30,7 +30,15 @@ export async function GET(request: NextRequest) {
     query = query.eq("archived", false).contains("levels", { [programme]: level });
   }
   const { data, error } = await query.order("created_at").order("id");
-  return error ? reply({}, 503) : reply({ classes: data });
+  if (error) return reply({}, 503);
+  if (auth.premium) return reply({ classes: data });
+  return reply({ classes: (data as TeachingClass[]).map(item => ({
+    id: item.id, name: item.name, levels: item.levels, archived: item.archived,
+    counts: Object.fromEntries(programmes.flatMap(programme => {
+      const level = item.levels[programme];
+      return level ? [[programme, new Set(item.progress[progressKey(programme, level)] ?? []).size]] : [];
+    })),
+  })) });
 }
 
 function readSetup(body: Record<string, unknown>) {
@@ -56,6 +64,7 @@ export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== request.nextUrl.origin) return reply({}, 403);
   const auth = await account(request);
   if (auth instanceof Response) return auth;
+  if (!auth.premium) return reply({}, 403);
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return reply({}, 400);
   const setup = body.action === "create" || body.action === "edit" ? readSetup(body) : null;
