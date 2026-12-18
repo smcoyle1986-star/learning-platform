@@ -26,18 +26,24 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
   const { user, premium, loading } = useClassAccess();
   const classes = useTeachingClasses(premium && !weekly, user?.id);
   const [notice, setNotice] = useState<"guest" | "free" | "classes" | null>(null);
+  const [downloaded, setDownloaded] = useState(false);
   useEffect(() => {
-    function downloaded(event: Event) {
-      if ((event as CustomEvent<string>).detail !== resourceId || loading || !mayShowMembershipPrompt()) return;
-      if (!user) setNotice("guest");
-      else if (!premium) setNotice("free");
-      else if (!weekly && classes && !classes.error && !classes.items.some(item => !item.archived)) setNotice("classes");
-      else return;
-      recordMembershipPrompt();
+    function onDownload(event: Event) {
+      if ((event as CustomEvent<string>).detail === resourceId) setDownloaded(true);
     }
-    window.addEventListener("classendo-resource-download", downloaded);
-    return () => window.removeEventListener("classendo-resource-download", downloaded);
-  }, [resourceId, user, premium, loading, weekly, classes]);
+    window.addEventListener("classendo-resource-download", onDownload);
+    return () => window.removeEventListener("classendo-resource-download", onDownload);
+  }, [resourceId]);
+  useEffect(() => {
+    if (!downloaded || loading || (premium && !weekly && !classes)) return;
+    setDownloaded(false);
+    if (!mayShowMembershipPrompt()) return;
+    if (!user) setNotice("guest");
+    else if (!premium) setNotice("free");
+    else if (!weekly && classes && !classes.error && !classes.items.some(item => !item.archived)) setNotice("classes");
+    else return;
+    recordMembershipPrompt();
+  }, [downloaded, user, premium, loading, weekly, classes]);
   const reset = allowance?.resetsAt && new Intl.DateTimeFormat(undefined, {
     weekday: "short", hour: "numeric", minute: "2-digit",
   }).format(new Date(allowance.resetsAt));

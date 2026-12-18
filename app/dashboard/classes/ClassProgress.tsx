@@ -101,7 +101,7 @@ export function ClassProgrammeProgress({ item, programme, level, showWeeks = fal
 }
 
 export function ClassWeekControl({ programme, level, week, resourceId }: { programme: Programme; level: number; week: number; resourceId: string }) {
-  const { premium, user } = useClassAccess();
+  const { premium, user, loading } = useClassAccess();
   const result = useTeachingClasses(premium, user?.id);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
@@ -109,11 +109,19 @@ export function ClassWeekControl({ programme, level, week, resourceId }: { progr
   const [prompt, setPrompt] = useState<TeachingClass | null>(null);
   const [undo, setUndo] = useState<TeachingClass | null>(null);
   const [membershipNotice, setMembershipNotice] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const matching = result?.items.filter(item => !item.archived && item.levels[programme] === level) ?? [];
   useEffect(() => {
-    function downloaded(event: Event) {
-      if ((event as CustomEvent<string>).detail !== resourceId || !user?.id || !premium) return;
-      if (!result || result.error) return;
+    function onDownload(event: Event) {
+      if ((event as CustomEvent<string>).detail === resourceId) setDownloaded(true);
+    }
+    window.addEventListener("classendo-weekly-download", onDownload);
+    return () => window.removeEventListener("classendo-weekly-download", onDownload);
+  }, [resourceId]);
+  useEffect(() => {
+      if (!downloaded || loading || (premium && !result)) return;
+      setDownloaded(false);
+      if (!user?.id || !premium || !result || result.error) return;
       const item = matching.find(entry => entry.id === selected);
       if (!item) {
         if (mayShowMembershipPrompt()) { recordMembershipPrompt(); setMembershipNotice(true); }
@@ -123,9 +131,6 @@ export function ClassWeekControl({ programme, level, week, resourceId }: { progr
       const preference = getCompletionPreference(user.id);
       if (preference === "ask") { setUndo(null); setPrompt(item); }
       if (preference === "automatic") { setPrompt(null); void toggle(item, true); }
-    }
-    window.addEventListener("classendo-weekly-download", downloaded);
-    return () => window.removeEventListener("classendo-weekly-download", downloaded);
   });
   if (!result || result.error || (!matching.length && !membershipNotice)) return null;
   async function toggle(item: TeachingClass, completed: boolean) {
