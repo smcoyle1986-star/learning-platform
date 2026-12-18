@@ -11,6 +11,9 @@
 .arrow, .check { stroke-linecap: round; stroke-linejoin: round; stroke-width: 3.5; }
 .arrow { stroke: #255bb4; animation: arrow-out .85s ease forwards; }
 .check { stroke: #47956b; stroke-dasharray: 35; stroke-dashoffset: 35; animation: check-in .4s .6s ease forwards; }
+.preparing .ring { stroke-dasharray: 44 132; stroke-dashoffset: 0; animation: spin 1s linear infinite; }
+.preparing .arrow { animation: none; opacity: 1; }
+.preparing .check { animation: none; stroke-dashoffset: 35; }
 .eyebrow { color: #4770a6; font-size: .68rem; font-weight: 800; letter-spacing: .15em; }
 .title { margin: .45rem 0 .75rem; color: #102f61; font-size: clamp(1.45rem, 4vw, 1.85rem); font-weight: 750; line-height: 1.18; }
 .body { color: #4a5d77; line-height: 1.55; }
@@ -27,5 +30,7 @@
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes arrow-out { 0%, 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(4px); } }
 @keyframes check-in { to { stroke-dashoffset: 0; } }
+@keyframes spin { to { transform: rotate(270deg); } }
 @media (max-width: 480px) { .modal { padding: 1.5rem; border-radius: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { .modal, .ring, .arrow, .check { animation: none; } .ring, .check { stroke-dashoffset: 0; } .arrow { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .preparing .ring { animation: none; stroke-dasharray: 176; } .preparing .arrow { opacity: 1; } .preparing .check { stroke-dashoffset: 35; } }

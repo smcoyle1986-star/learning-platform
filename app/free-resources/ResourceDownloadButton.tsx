@@ -10,6 +10,7 @@ import modal from "./download-modal.module.css";
 
 type Allowance = { allowed: boolean; limit: number | null; remaining: number | null; resetsAt: string | null };
 const onAllowance = createContext<(value: Allowance | null) => void>(() => {});
+const onPreparing = createContext<(value: boolean) => void>(() => {});
 let fallbackId: string | undefined;
 
 function browserId() {
@@ -25,6 +26,7 @@ function browserId() {
 
 export function ResourceDownloadFeedback({ resourceId, children, weekly = false }: { resourceId: string; children: ReactNode; weekly?: boolean }) {
   const [allowance, setAllowance] = useState<Allowance | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const { user, premium, loading } = useClassAccess();
   const classes = useTeachingClasses(premium && !weekly, user?.id);
   const [notice, setNotice] = useState<"guest" | "free" | "classes" | null>(null);
@@ -50,7 +52,7 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
     weekday: "short", hour: "numeric", minute: "2-digit",
   }).format(new Date(allowance.resetsAt));
   return (
-    <onAllowance.Provider value={setAllowance}>
+    <onAllowance.Provider value={setAllowance}><onPreparing.Provider value={setPreparing}>
       <div role="status" aria-live="polite">
         {allowance && !allowance.allowed && <div className={styles.downloadStatus}>
           <strong>You’ve used your guest downloads for this window.</strong>
@@ -61,6 +63,10 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
           One guest resource left. <a href={libraryJourney(resourceId, "signup")}>Create a free account</a> for unlimited free-resource downloads. No paid subscription needed.
         </p>}
       </div>
+      {preparing && <DownloadModal preparing title="Getting your download ready" onClose={() => setPreparing(false)}>
+        <p className={modal.body}>Your download will start shortly. You can close this message while it prepares.</p>
+        <div className={modal.actions}><button type="button" className={modal.secondary} onClick={() => setPreparing(false)}>Close</button></div>
+      </DownloadModal>}
       {notice && <DownloadModal title={notice === "guest" ? "Keep your resources together" : notice === "free" ? "Track progress for every class" : "Make it yours with My Classes"} onClose={() => setNotice(null)}>
         <p className={modal.body}>{notice === "guest" ? "Create a free account to save favourites, find your download history and follow your personal resource progress." : notice === "free" ? "With Premium, create classes and follow each class’s spelling and writing progress separately." : "Create a class to track its spelling and writing progress."}</p>
         <div className={modal.actions}>
@@ -70,7 +76,7 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
         </div>
       </DownloadModal>}
       {children}
-    </onAllowance.Provider>
+    </onPreparing.Provider></onAllowance.Provider>
   );
 }
 
@@ -80,10 +86,12 @@ export default function ResourceDownloadButton({ endpoint, label, access, resour
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<"sign-in" | "premium" | "rate" | "unavailable" | null>(null);
   const reportAllowance = useContext(onAllowance);
+  const reportPreparing = useContext(onPreparing);
 
   async function requestDownload() {
     setPending(true);
     setMessage(null);
+    reportPreparing(true);
     try {
       const response = await fetch(endpoint, {
         method: "POST", cache: "no-store", headers: { "x-resource-browser": browserId() },
@@ -96,6 +104,7 @@ export default function ResourceDownloadButton({ endpoint, label, access, resour
         link.rel = "noreferrer";
         document.body.append(link);
         link.click();
+        reportPreparing(false);
         window.dispatchEvent(new CustomEvent("classendo-resource-download", { detail: resourceId }));
         if (endpoint.split("/").at(-2) === "complete") {
           window.dispatchEvent(new CustomEvent("classendo-weekly-download", { detail: resourceId }));
@@ -109,6 +118,7 @@ export default function ResourceDownloadButton({ endpoint, label, access, resour
     } catch {
       setMessage("unavailable");
     } finally {
+      reportPreparing(false);
       setPending(false);
     }
   }
