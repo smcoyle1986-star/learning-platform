@@ -5,6 +5,8 @@ import { useClassAccess, useTeachingClasses } from "@/app/dashboard/classes/Clas
 import { mayShowMembershipPrompt, recordMembershipPrompt } from "./membership-prompt";
 import { libraryJourney, resourceBrowserCookie } from "@/lib/free-resources/resource-catalogue/library-feature";
 import styles from "./catalogue.module.css";
+import DownloadModal from "./DownloadModal";
+import modal from "./download-modal.module.css";
 
 type Allowance = { allowed: boolean; limit: number | null; remaining: number | null; resetsAt: string | null };
 const onAllowance = createContext<(value: Allowance | null) => void>(() => {});
@@ -59,12 +61,14 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
           One guest resource left. <a href={libraryJourney(resourceId, "signup")}>Create a free account</a> for unlimited free-resource downloads. No paid subscription needed.
         </p>}
       </div>
-      {notice && <div className={styles.downloadStatus} role="status">
-        {notice === "guest" && <p>A free account keeps your download history, favourites and personal resource progress together. <a href={libraryJourney(resourceId, "signup")}>Create a free account</a>.</p>}
-        {notice === "free" && <p>With Premium, create classes and track each class’s progress separately. <a href={libraryJourney(resourceId, "upgrade")}>Explore Premium</a>.</p>}
-        {notice === "classes" && <p>Create a class to track its spelling and writing progress. <a href="/dashboard/classes">Create a class</a>.</p>}
-        <button type="button" onClick={() => setNotice(null)}>Dismiss</button>{" · "}<button type="button" onClick={() => { recordMembershipPrompt(true); setNotice(null); }}>Don’t show again</button>
-      </div>}
+      {notice && <DownloadModal title={notice === "guest" ? "Keep your resources together" : notice === "free" ? "Track progress for every class" : "Make it yours with My Classes"} onClose={() => setNotice(null)}>
+        <p className={modal.body}>{notice === "guest" ? "Create a free account to save favourites, find your download history and follow your personal resource progress." : notice === "free" ? "With Premium, create classes and follow each class’s spelling and writing progress separately." : "Create a class to track its spelling and writing progress."}</p>
+        <div className={modal.actions}>
+          <a className={modal.primary} href={notice === "guest" ? libraryJourney(resourceId, "signup") : notice === "free" ? libraryJourney(resourceId, "upgrade") : "/dashboard/classes"}>{notice === "guest" ? "Create a free account" : notice === "free" ? "Explore Premium" : "Create a class"}</a>
+          <button type="button" className={modal.secondary} onClick={() => setNotice(null)}>Maybe later</button>
+          <button type="button" className={modal.quiet} onClick={() => { recordMembershipPrompt(true); setNotice(null); }}>Don’t show again</button>
+        </div>
+      </DownloadModal>}
       {children}
     </onAllowance.Provider>
   );

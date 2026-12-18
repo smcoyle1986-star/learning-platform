@@ -7,6 +7,8 @@ import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { resourceLibraryEnabled } from "@/lib/free-resources/resource-catalogue/library-feature";
 import { classProgramme, classWeekPath, programmeNames, weeks, type Programme, type TeachingClass } from "@/lib/free-resources/resource-catalogue/classes";
 import { mayShowMembershipPrompt, recordMembershipPrompt } from "@/app/free-resources/membership-prompt";
+import DownloadModal from "@/app/free-resources/DownloadModal";
+import modal from "@/app/free-resources/download-modal.module.css";
 
 const endpoint = "/api/resource-classes";
 const changed = "classendo-classes-changed";
@@ -109,6 +111,7 @@ export function ClassWeekControl({ programme, level, week, resourceId }: { progr
   const [prompt, setPrompt] = useState<TeachingClass | null>(null);
   const [undo, setUndo] = useState<TeachingClass | null>(null);
   const [membershipNotice, setMembershipNotice] = useState(false);
+  const [modalChoice, setModalChoice] = useState("");
   const [downloaded, setDownloaded] = useState(false);
   const matching = result?.items.filter(item => !item.archived && item.levels[programme] === level) ?? [];
   useEffect(() => {
@@ -151,11 +154,20 @@ export function ClassWeekControl({ programme, level, week, resourceId }: { progr
         {matching.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     </label>}
-    {membershipNotice && <div role="status" className="mt-2 space-y-2"><p>{matching.length ? "Choose a class above to track its progress, or create another class." : result.items.some(item => !item.archived) ? "Assign this level to a class, or create another class to track its progress." : "Create a class to track its spelling and writing progress."} <Link href="/dashboard/classes" className="underline">My Classes</Link></p>
-      <button type="button" onClick={() => setMembershipNotice(false)}>Dismiss</button>{" · "}<button type="button" onClick={() => { recordMembershipPrompt(true); setMembershipNotice(false); }}>Don’t show again</button></div>}
-    {prompt && <div role="status" className="mt-3 space-y-2"><p>{prompt.name} · Week {week} downloaded. Mark this week as complete?</p>
-      <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => void toggle(prompt, true)}>Mark week as complete</button>
-      <button type="button" className="btn btn-secondary" onClick={() => setPrompt(null)}>Not yet</button></div></div>}
+    {membershipNotice && <DownloadModal title={matching.length ? "Choose a class" : "Track progress with My Classes"} onClose={() => setMembershipNotice(false)}>
+      <p className={modal.body}>{matching.length ? "Choose a class to track this week’s progress, or create another class." : result.items.some(item => !item.archived) ? "Assign this level to a class, or create another class to track its progress." : "Create a class to track its spelling and writing progress."}</p>
+      {matching.length > 0 && <label className={modal.body}>Class<select className={modal.select} value={modalChoice} onChange={event => setModalChoice(event.target.value)}><option value="">Choose a class</option>{matching.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+      <div className={modal.actions}>
+        {matching.length > 0 ? <><button type="button" className={modal.primary} disabled={!modalChoice} onClick={() => { setSelected(modalChoice); setMembershipNotice(false); setDownloaded(true); }}>Continue</button><Link className={modal.secondary} href="/dashboard/classes">Create another class</Link></> : <Link className={modal.primary} href="/dashboard/classes">Open My Classes</Link>}
+        <button type="button" className={modal.secondary} onClick={() => setMembershipNotice(false)}>Maybe later</button>
+        <button type="button" className={modal.quiet} onClick={() => { recordMembershipPrompt(true); setMembershipNotice(false); }}>Don’t show again</button>
+      </div>
+    </DownloadModal>}
+    {prompt && <DownloadModal title="Mark this week as complete?" onClose={() => setPrompt(null)}>
+      <p className={modal.body}>{prompt.name} · Week {week} is ready. You can change this later in My Classes.</p>
+      <div className={modal.actions}><button type="button" className={modal.primary} disabled={Boolean(busy)} onClick={() => void toggle(prompt, true)}>Mark week as complete</button>
+      <button type="button" className={modal.secondary} onClick={() => setPrompt(null)}>Not yet</button></div>
+    </DownloadModal>}
     {message && <p role="status" className="mt-2">{message} {undo && <button type="button" className="font-semibold underline" disabled={Boolean(busy)} onClick={() => void toggle(undo, false)}>Undo</button>}</p>}
     {matching.length > 0 && <details className="mt-3">
     <summary className="cursor-pointer font-semibold">Class progress</summary>
