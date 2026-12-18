@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import { programmeNames, programmes, progressKey, weeks, type ClassLevels, type TeachingClass } from "@/lib/free-resources/resource-catalogue/classes";
-import { changeClass, ClassProgrammeProgress, useClassAccess, useTeachingClasses } from "./ClassProgress";
+import { changeClass, ClassProgrammeProgress, useClassAccess, useTeachingClasses, getCompletionPreference, setCompletionPreference, type CompletionPreference } from "./ClassProgress";
 
 function ClassEditor({ item, onClose }: { item?: TeachingClass; onClose: () => void }) {
   const [name, setName] = useState(item?.name ?? "");
@@ -82,6 +82,8 @@ export default function MyClassesPage() {
   const [editor, setEditor] = useState<TeachingClass | "new" | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [preference, setPreference] = useState<CompletionPreference>("ask");
+  useEffect(() => { if (user?.id) setPreference(getCompletionPreference(user.id)); }, [user?.id]);
   async function archive(item: TeachingClass) {
     setBusy(true);
     setError("");
@@ -105,6 +107,18 @@ export default function MyClassesPage() {
         <p>Create a class for each group you teach, choose spelling and writing levels, and pick up at the next week that class needs.</p>
         <Link className="btn btn-primary inline-flex" href="/upgrade">Explore Premium</Link>
       </section> : <>
+        <label className="flex flex-wrap items-center gap-2 rounded-xl border border-[#dae5d8] bg-white p-4 text-sm font-semibold">After downloading a weekly pack
+          <select value={preference} onChange={event => {
+            const value = event.target.value as CompletionPreference;
+            try { setCompletionPreference(user!.id, value); setPreference(value); setError(""); }
+            catch { setError("Could not save your preference on this device."); }
+          }} className="max-w-full rounded-lg border border-[#c9dbc5] bg-white p-2 font-normal">
+            <option value="ask">Ask me</option>
+            <option value="automatic">Automatically mark as complete</option>
+            <option value="manual">Manual completion only</option>
+          </select>
+          <span className="font-normal">Saved on this device.</span>
+        </label>
         {error && <p role="alert">{error}</p>}
         {!active.length && <p>Create a class to start tracking weekly progress.</p>}
         {active.filter(item => !expanded || item.id === expanded).map(item => {

@@ -56,6 +56,9 @@ function Downloads({ resource }: { resource: CatalogueResource }) {
           : "Downloads for this resource are unavailable on staging."}
       </p>
       <ResourceDownloadFeedback resourceId={resource.id}>
+      {resourceLibraryEnabledOnServer() && resource.kind === "weekly-pack" && resource.week && resource.level &&
+        (resource.collection === "spelling" || resource.collection === "guided-writing") &&
+        <ClassWeekControl programme={resource.collection} level={resource.level} week={resource.week} resourceId={resource.id} />}
       {resource.variants.map((variant) => (
         <div key={variant.id} className={styles.downloadRow}>
           <div>
@@ -121,9 +124,6 @@ export default function ResourcePage({ resource }: { resource: CatalogueResource
           <div className={styles.detailContent}>
             <TeachingNotes resource={resource} />
             <Downloads resource={resource} />
-            {resourceLibraryEnabledOnServer() && resource.kind === "weekly-pack" && resource.week && resource.level &&
-              (resource.collection === "spelling" || resource.collection === "guided-writing") &&
-              <ClassWeekControl programme={resource.collection} level={resource.level} week={resource.week} />}
             {related.length > 0 && <section aria-labelledby="related-resources">
               <h2 id="related-resources">Related resources</h2>
               <ul className={styles.related}>{related.map((item) => <li key={item.id}>

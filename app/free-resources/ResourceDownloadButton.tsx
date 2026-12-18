@@ -64,6 +64,9 @@ export default function ResourceDownloadButton({ endpoint, label, access, resour
         document.body.append(link);
         link.click();
         window.dispatchEvent(new CustomEvent("classendo-resource-download", { detail: resourceId }));
+        if (endpoint.split("/").at(-2) === "complete") {
+          window.dispatchEvent(new CustomEvent("classendo-weekly-download", { detail: resourceId }));
+        }
         link.remove();
       } else if (data.code !== "guest_limit") {
         setMessage(data.code === "sign_in_required" ? "sign-in"

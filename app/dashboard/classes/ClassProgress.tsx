@@ -9,6 +9,17 @@ import { classProgramme, classWeekPath, programmeNames, weeks, type Programme, t
 
 const endpoint = "/api/resource-classes";
 const changed = "classendo-classes-changed";
+export type CompletionPreference = "ask" | "automatic" | "manual";
+const preferenceKey = (userId: string) => `classendo-class-completion:${userId}`;
+export function getCompletionPreference(userId: string): CompletionPreference {
+  try {
+    const value = localStorage.getItem(preferenceKey(userId));
+    return value === "automatic" || value === "manual" ? value : "ask";
+  } catch { return "ask"; }
+}
+export function setCompletionPreference(userId: string, value: CompletionPreference) {
+  localStorage.setItem(preferenceKey(userId), value);
+}
 
 export function useClassAccess() {
   const { user, loading: authLoading } = useAuth();
@@ -88,11 +99,26 @@ export function ClassProgrammeProgress({ item, programme, level, showWeeks = fal
   </section>;
 }
 
-export function ClassWeekControl({ programme, level, week }: { programme: Programme; level: number; week: number }) {
+export function ClassWeekControl({ programme, level, week, resourceId }: { programme: Programme; level: number; week: number; resourceId: string }) {
   const { premium, user } = useClassAccess();
   const result = useTeachingClasses(premium, user?.id, programme, level);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
+  const [selected, setSelected] = useState("");
+  const [prompt, setPrompt] = useState<TeachingClass | null>(null);
+  const [undo, setUndo] = useState<TeachingClass | null>(null);
+  useEffect(() => {
+    function downloaded(event: Event) {
+      if ((event as CustomEvent<string>).detail !== resourceId || !user?.id || !premium) return;
+      const item = result?.items.find(entry => entry.id === selected);
+      if (!item || busy || undo?.id === item.id || classProgramme(item, programme, level).completed.has(week)) return;
+      const preference = getCompletionPreference(user.id);
+      if (preference === "ask") { setUndo(null); setPrompt(item); }
+      if (preference === "automatic") { setPrompt(null); void toggle(item, true); }
+    }
+    window.addEventListener("classendo-weekly-download", downloaded);
+    return () => window.removeEventListener("classendo-weekly-download", downloaded);
+  });
   if (!result?.items.length) return null;
   async function toggle(item: TeachingClass, completed: boolean) {
     setBusy(item.id);
@@ -100,10 +126,23 @@ export function ClassWeekControl({ programme, level, week }: { programme: Progra
     try {
       await changeClass({ action: "week", id: item.id, programme, level, week, completed });
       setMessage(`${item.name} · ${completed ? "Week marked complete." : "Week marked incomplete."}`);
+      setUndo(completed ? item : null);
+      setPrompt(null);
     } catch (error) { setMessage((error as Error).message); }
     finally { setBusy(""); }
   }
-  return <details className="mt-3 rounded-xl border border-[#d1e0cc] bg-[#f6faf5] p-3 text-sm text-[#36573b]">
+  return <div className="mt-3 rounded-xl border border-[#d1e0cc] bg-[#f6faf5] p-3 text-sm text-[#36573b]">
+    <label className="flex flex-wrap items-center gap-2 font-semibold">Download for class
+      <select value={selected} onChange={event => { setSelected(event.target.value); setPrompt(null); setUndo(null); setMessage(""); }} className="max-w-full rounded-lg border border-[#c9dbc5] bg-white p-2 font-normal">
+        <option value="">No class selected</option>
+        {result.items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select>
+    </label>
+    {prompt && <div role="status" className="mt-3 space-y-2"><p>{prompt.name} · Week {week} downloaded. Mark this week as complete?</p>
+      <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => void toggle(prompt, true)}>Mark week as complete</button>
+      <button type="button" className="btn btn-secondary" onClick={() => setPrompt(null)}>Not yet</button></div></div>}
+    {message && <p role="status" className="mt-2">{message} {undo && <button type="button" className="font-semibold underline" disabled={Boolean(busy)} onClick={() => void toggle(undo, false)}>Undo</button>}</p>}
+    <details className="mt-3">
     <summary className="cursor-pointer font-semibold">Class progress</summary>
     <fieldset className="mt-2 space-y-2" disabled={Boolean(busy)}>
       <legend>Mark Week {week} complete</legend>
@@ -113,8 +152,8 @@ export function ClassWeekControl({ programme, level, week }: { programme: Progra
         {item.name}
       </label>)}
     </fieldset>
-    {message && <p role="status" className="mt-2">{message}</p>}
-  </details>;
+    </details>
+  </div>;
 }
 
 export function MyClassesShortcut() {
