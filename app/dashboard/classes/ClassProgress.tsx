@@ -146,7 +146,7 @@ export function ClassWeekControl({ programme, level, week, resourceId }: { progr
   }
   return <div className="mt-3 rounded-xl border border-[#d1e0cc] bg-[#f6faf5] p-3 text-sm text-[#36573b]">
     {matching.length > 0 && <label className="flex flex-wrap items-center gap-2 font-semibold">Download for class
-      <select value={selected} onChange={event => { setSelected(event.target.value); setMembershipNotice(false); setPrompt(null); setUndo(null); setMessage(""); }} className="max-w-full rounded-lg border border-[#c9dbc5] bg-white p-2 font-normal">
+      <select value={selected} onChange={event => { const value = event.target.value; setSelected(value); if (membershipNotice && value) setDownloaded(true); setMembershipNotice(false); setPrompt(null); setUndo(null); setMessage(""); }} className="max-w-full rounded-lg border border-[#c9dbc5] bg-white p-2 font-normal">
         <option value="">No class selected</option>
         {matching.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
