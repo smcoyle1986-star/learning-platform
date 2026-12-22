@@ -909,7 +909,7 @@ export default function ConnectFourPage({ demo = false }: { demo?: boolean }) {
                 exit={{ scale: 0.98 }}
                 className="flex min-h-0 w-full flex-1 flex-col items-center gap-3"
               >
-                <div className="w-full flex justify-center">
+                <div className="flex min-h-0 min-w-0 w-full flex-1 flex-col items-stretch justify-center">
                   <div
                     className="game-question-modal__image-frame flex min-h-0 min-w-0 w-full flex-1 items-center justify-center overflow-hidden rounded-[2rem] border border-black/5 bg-gray-100 shadow cursor-pointer"
                     onClick={() => setShowLearningLabel((s) => !s)}
