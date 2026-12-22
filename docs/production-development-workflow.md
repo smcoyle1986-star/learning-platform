@@ -1,6 +1,14 @@
 # Classendo production baseline and development workflow
 
-## Current release control — 22 December 2026
+## Authoritative production baseline — 22 December 2026
+
+- Released application source: `e41caebb09c07e90da9ec4b2d0567fc1326bd39e`; live production deployment `dpl_3RZhQaBSxGy5NsJAm1zNrxV9tPW1`, READY and assigned to `classendo.com` after owner approval. The immediate prior READY production deployment `dpl_7QX7Tn6RL327XK2sgRxMU9XQ4oMg` is the application rollback candidate; verify compatibility and availability before rollback.
+- **Single development baseline:** GitHub `smcoyle1986-star/learning-platform`, branch `codex/production-baseline`, checked out in `/Users/Sean/.codex/worktrees/resource-modal-recovery/learning-platform`. The branch tip is a descendant of the released application SHA and includes release tooling and records; documentation-only commits after the application release do not change what was deployed. Fetch this branch and verify the current live deployment source before starting any feature, including the flashcards redesign. Create feature branches from its current tip, preserve all other worktrees, and integrate later production fixes before staging.
+- Mandatory release checks: use `npm run test:release`, TypeScript, targeted lint, the Google guard and production/staging environment gates; deploy through `scripts/deploy-staging.mjs` or `scripts/deploy-production.mjs`, which require clean committed source and verify ancestry from the live production commit. Production additionally requires explicit approval, production configuration, candidate verification and rollback readiness. Every deployment must record its exact source SHA and ID. The staging and production artifacts must use the same reviewed application source, while each build uses its own environment.
+- The production Git integration is disconnected. Repository scripts do not prevent a privileged direct Vercel CLI/API deployment from bypassing them; global enforcement requires separately approved platform controls. Do not reconnect Git or update `main` without approval. Do not treat the old original checkout or historical worktrees as release baselines.
+- No database or Storage migration was performed. Live checks confirmed the homepage showcase, valid PDF and Word files, guest allowance and limit modal, guest registration modal, guest Premium denial and Image Reveal topic preview. Controlled tests cover Free and Premium prompts, class selection and completion preferences; no real customer account was modified to simulate those states.
+
+## Historical release preparation — 22 December 2026
 
 The live alias was verified at `dpl_7QX7Tn6RL327XK2sgRxMU9XQ4oMg`, documented source `46b465abfe434fab0bea26d265a4b42a92c370f9`. The Vercel deployment API now reports `gitCommitSha=46b465abfe434fab0bea26d265a4b42a92c370f9`; retain the original local deployment record as corroboration. The production project is `learning-platform`; staging is the separate protected `classendo-staging` project. The record below for 17 December is historical, not the current baseline. The earlier worktree and branch references below are historical as well.
 
