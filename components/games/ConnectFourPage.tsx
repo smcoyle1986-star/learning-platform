@@ -911,7 +911,7 @@ export default function ConnectFourPage({ demo = false }: { demo?: boolean }) {
               >
                 <div className="w-full flex justify-center">
                   <div
-                    className="flex h-[min(48vh,32rem)] min-h-0 w-[min(82vw,40rem)] max-h-full items-center justify-center overflow-hidden rounded-[2rem] border border-black/5 bg-gray-100 shadow cursor-pointer"
+                    className="game-question-modal__image-frame flex min-h-0 min-w-0 w-full flex-1 items-center justify-center overflow-hidden rounded-[2rem] border border-black/5 bg-gray-100 shadow cursor-pointer"
                     onClick={() => setShowLearningLabel((s) => !s)}
                   >
                     {modalDisplayMode !== "text" && learningCard.image ? (
@@ -935,7 +935,7 @@ export default function ConnectFourPage({ demo = false }: { demo?: boolean }) {
                   </div>
                 </div>
 
-                <div className="min-h-[2rem]">
+                <div className="min-h-[2rem] w-full min-w-0 shrink-0">
                   {modalDisplayMode === "image+text" && showLearningLabel && (
                     <div className="game-question-modal__text text-2xl md:text-3xl font-semibold text-center">{learningCard.word}</div>
                   )}
@@ -944,7 +944,7 @@ export default function ConnectFourPage({ demo = false }: { demo?: boolean }) {
                   )}
                 </div>
 
-                <div className="text-xs text-gray-500 mt-3">Selected column: {selectedColForModal + 1}</div>
+                <div className="shrink-0 text-xs text-gray-500 mt-3">Selected column: {selectedColForModal + 1}</div>
               </motion.div>
             </KaboomStyleDecisionModal>
           )}

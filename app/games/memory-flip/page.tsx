@@ -546,7 +546,7 @@ export default function MemoryFlipPage() {
       lineHeight: 1.2,
       maxWidth: "92%",
       maxHeight: "100%",
-      overflowY: "auto" as const,
+      overflowY: "hidden" as const,
       whiteSpace: "normal" as const,
       overflowWrap: "break-word" as const,
       wordBreak: "normal" as const,
