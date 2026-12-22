@@ -27,6 +27,7 @@ function browserId() {
 export function ResourceDownloadFeedback({ resourceId, children, weekly = false }: { resourceId: string; children: ReactNode; weekly?: boolean }) {
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [preparing, setPreparing] = useState(false);
+  const [limitNotice, setLimitNotice] = useState(false);
   const { user, premium, loading } = useClassAccess();
   const classes = useTeachingClasses(premium && !weekly, user?.id);
   const [notice, setNotice] = useState<"guest" | "free" | "classes" | null>(null);
@@ -48,11 +49,15 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
     else return;
     recordMembershipPrompt();
   }, [downloaded, user, premium, loading, weekly, classes]);
+  function reportAllowance(value: Allowance | null) {
+    setAllowance(value);
+    if (value && !value.allowed) setLimitNotice(true);
+  }
   const reset = allowance?.resetsAt && new Intl.DateTimeFormat(undefined, {
     weekday: "short", hour: "numeric", minute: "2-digit",
   }).format(new Date(allowance.resetsAt));
   return (
-    <onAllowance.Provider value={setAllowance}><onPreparing.Provider value={setPreparing}>
+    <onAllowance.Provider value={reportAllowance}><onPreparing.Provider value={setPreparing}>
       <div role="status" aria-live="polite">
         {allowance && !allowance.allowed && <div className={styles.downloadStatus}>
           <strong>You’ve used your guest downloads for this window.</strong>
@@ -67,8 +72,18 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
         <p className={modal.body}>Your download will start shortly. You can close this message while it prepares.</p>
         <div className={modal.actions}><button type="button" className={modal.secondary} onClick={() => setPreparing(false)}>Close</button></div>
       </DownloadModal>}
+      {limitNotice && <DownloadModal statusLabel="GUEST DOWNLOAD LIMIT" title="Guest download limit reached" onClose={() => setLimitNotice(false)}>
+        <p className={modal.body}>You’ve used your guest downloads for this window. You can still download the same resources again.{reset && ` Your allowance resets ${reset}.`}</p>
+        <p className={modal.body}>Create a free account for unlimited free-resource downloads. No paid subscription needed.</p>
+        <div className={modal.actions}>
+          <a className={modal.primary} href={libraryJourney(resourceId, "signup")}>Create a free account</a>
+          <a className={modal.secondary} href={libraryJourney(resourceId, "login")}>Log in</a>
+          <button type="button" className={modal.quiet} onClick={() => setLimitNotice(false)}>Close</button>
+        </div>
+      </DownloadModal>}
       {notice && <DownloadModal title={notice === "guest" ? "Keep your resources together" : notice === "free" ? "Track progress for every class" : "Make it yours with My Classes"} onClose={() => setNotice(null)}>
         <p className={modal.body}>{notice === "guest" ? "Create a free account to save favourites, find your download history and follow your personal resource progress." : notice === "free" ? "With Premium, create classes and follow each class’s spelling and writing progress separately." : "Create a class to track its spelling and writing progress."}</p>
+        {notice === "guest" && allowance?.allowed && allowance.remaining !== null && <p className={modal.body}>{allowance.remaining === 1 ? "You have one guest resource left." : `You have ${allowance.remaining} guest resources left.`}</p>}
         <div className={modal.actions}>
           <a className={modal.primary} href={notice === "guest" ? libraryJourney(resourceId, "signup") : notice === "free" ? libraryJourney(resourceId, "upgrade") : "/dashboard/classes"}>{notice === "guest" ? "Create a free account" : notice === "free" ? "Explore Premium" : "Create a class"}</a>
           <button type="button" className={modal.secondary} onClick={() => setNotice(null)}>Maybe later</button>

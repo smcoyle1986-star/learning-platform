@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import styles from "./download-modal.module.css";
 
-export default function DownloadModal({ title, children, onClose, preparing = false }: { title: string; children: ReactNode; onClose: () => void; preparing?: boolean }) {
+export default function DownloadModal({ title, children, onClose, preparing = false, statusLabel }: { title: string; children: ReactNode; onClose: () => void; preparing?: boolean; statusLabel?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useEffect(() => {
@@ -19,7 +19,7 @@ export default function DownloadModal({ title, children, onClose, preparing = fa
         <path className={styles.check} d="m25 36 8 8 15-17" />
       </svg>
     </div>
-    <p className={styles.eyebrow}>{preparing ? "PREPARING YOUR DOWNLOAD" : "DOWNLOAD STARTED"}</p>
+    <p className={styles.eyebrow}>{statusLabel ?? (preparing ? "PREPARING YOUR DOWNLOAD" : "DOWNLOAD STARTED")}</p>
     <h2 id={heading} className={styles.title}>{title}</h2>
     {children}
   </dialog>;

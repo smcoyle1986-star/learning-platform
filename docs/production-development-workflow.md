@@ -1,5 +1,17 @@
 # Classendo production baseline and development workflow
 
+## Current release control — 22 December 2026
+
+The live alias was verified at `dpl_7QX7Tn6RL327XK2sgRxMU9XQ4oMg`, documented source `46b465abfe434fab0bea26d265a4b42a92c370f9`. Its CLI metadata does not independently identify the source. The production project is `learning-platform`; staging is the separate protected `classendo-staging` project. The record below for 17 December is historical, not the current baseline. The earlier worktree and branch references below are historical as well.
+
+The authoritative candidate development worktree is `/Users/Sean/.codex/worktrees/resource-modal-recovery/learning-platform` in the separate release repository, branch `codex/resource-modal-recovery`. Until the candidate is reviewed and approved, `46b465abfe434fab0bea26d265a4b42a92c370f9` remains the recorded production baseline. Preserve the other repositories, branches and uncommitted changes; reconcile approved work explicitly, never by replacing the tree with an older worktree. The release repository currently has a local-only history: make it durably available to release operators before relying on another checkout.
+
+For every release, independently inspect the current `classendo.com` deployment and its recorded source; if its source mapping is unknown or disagrees with the ledger, stop and reconcile it. In the release worktree, run `node scripts/check-release-source.mjs <live-production-full-sha> <candidate-full-sha>`: it requires a clean tree, an exact HEAD, and ancestry from the verified live source. Run `npm run test:release`, the Google critical-feature guard, TypeScript and the applicable real staging integration checks. The automated browser tests use synthetic identities and intercepted API writes; they do not replace a real staging download, guest limit, or account-entitlement check.
+
+Deploy only the exact tested commit. Tag **every** CLI deployment with `--meta sourceCommit=<full-sha>` and record deployment ID, project, source SHA, environment, build settings, verification, and rollback in this ledger. Verify the returned deployment metadata; no metadata or a dirty upload blocks release. Never use the branded staging alias as evidence of a current candidate without checking its deployment ID. Preview uses staging Supabase and staging settings; production must be rebuilt from the approved source using production settings after explicit owner approval. Do not promote a Preview artifact.
+
+Production builds require `NEXT_PUBLIC_CLASSENDO_ENV=production`, `NEXT_PUBLIC_RESOURCE_LIBRARY_ENABLED=true`, `NEXT_PUBLIC_SUPABASE_URL=https://tsccyjrniiamnwgrtvpw.supabase.co`, `CLASSENDO_ENV=production`, `RESOURCE_LIBRARY_ENABLED=true` and Vercel's `VERCEL_ENV=production`. Verify the private resource bucket, catalogue manifest and guest limit before production approval. The public flags are compiled into the build. The currently recorded rollback is `dpl_CP3np56DYk6jtyY5ET9sZtpRYXtD`; confirm availability and database compatibility before any rollback.
+
 ## Current production release — 17 December 2026
 
 - Application commit: `04a9e9de0aa43bd004033647ba5dee2866bbd798` on `codex/free-resources-release`.
