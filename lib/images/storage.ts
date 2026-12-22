@@ -16,7 +16,9 @@ function parseVocabularyStorageUrl(value: string) {
     if (bucket !== VOCABULARY_BUCKET) return null;
 
     const sourcePath = objectPath.slice(`${VOCABULARY_BUCKET}/`.length);
-    if (!sourcePath || sourcePath.startsWith("derived/")) return null;
+    // Staging fixtures have only master files, so request those directly instead
+    // of a generated responsive variant that is not present in the staging bucket.
+    if (!sourcePath || sourcePath.startsWith("derived/") || sourcePath.startsWith("fixtures/")) return null;
 
     return { url, sourcePath };
   } catch {
