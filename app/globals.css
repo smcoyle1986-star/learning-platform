@@ -176,7 +176,7 @@ body.classendo-game-page .game-question-modal__image {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: min(42dvh, 28rem);
+  max-height: min(58dvh, 36rem);
   object-fit: contain;
 }
 
@@ -925,7 +925,7 @@ body.classendo-demo-immersive [aria-controls="site-information-drawer"] {
 
   body.classendo-game-page .game-question-modal__content > img,
   body.classendo-game-page .game-question-modal__image {
-    max-height: min(40dvh, 18rem) !important;
+    max-height: min(52dvh, 24rem) !important;
   }
 
   body.classendo-game-page .game-question-modal__text {
