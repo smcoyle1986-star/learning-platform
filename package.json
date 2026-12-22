@@ -18,7 +18,8 @@
     "vocab-images:variants": "tsx scripts/generate-vocab-static-variants.ts",
     "vocab-images:smoke": "tsx scripts/verify-static-vocab-image-smoke.ts",
     "vocab-images:integrity": "tsx scripts/check-vocab-static-variants.ts",
-    "test:release": "node scripts/test-release.mjs"
+    "test:release": "node scripts/test-release.mjs",
+    "deploy:staging": "node scripts/deploy-staging.mjs"
   },
   "dependencies": {
     "@sparticuz/chromium": "^147.0.2",

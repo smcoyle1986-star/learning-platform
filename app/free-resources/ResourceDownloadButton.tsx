@@ -41,13 +41,18 @@ export function ResourceDownloadFeedback({ resourceId, children, weekly = false 
   }, [resourceId]);
   useEffect(() => {
     if (!downloaded || loading || (premium && !weekly && !classes)) return;
-    setDownloaded(false);
-    if (!mayShowMembershipPrompt()) return;
-    if (!user) setNotice("guest");
-    else if (!premium) setNotice("free");
-    else if (!weekly && classes && !classes.error && !classes.items.some(item => !item.archived)) setNotice("classes");
-    else return;
-    recordMembershipPrompt();
+    // Wait until membership and class data settle, then process the pending download.
+    // Cancellation prevents stale account data from opening a prompt after a change.
+    const timer = window.setTimeout(() => {
+      setDownloaded(false);
+      if (!mayShowMembershipPrompt()) return;
+      if (!user) setNotice("guest");
+      else if (!premium) setNotice("free");
+      else if (!weekly && classes && !classes.error && !classes.items.some(item => !item.archived)) setNotice("classes");
+      else return;
+      recordMembershipPrompt();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [downloaded, user, premium, loading, weekly, classes]);
   function reportAllowance(value: Allowance | null) {
     setAllowance(value);

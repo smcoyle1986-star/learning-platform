@@ -16,6 +16,7 @@ const run = (command,args,options={}) => new Promise((resolve,reject)=>{
   const child=spawn(command,args,{stdio:'inherit',...options});
   child.on('error',reject); child.on('exit',code=>code===0?resolve():reject(new Error(`${command} exited ${code}`)));
 });
+await run(process.execPath,['tests/production-build-guard.mjs']);
 await run('./node_modules/.bin/tsx',['--test','lib/free-resources/resource-catalogue/library-feature.test.ts','lib/free-resources/resource-catalogue/release-policy.test.ts']);
 const server=spawn('./node_modules/.bin/next',['dev','-p',port],{env,stdio:'inherit'});
 try {

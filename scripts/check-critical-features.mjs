@@ -50,3 +50,21 @@ if (failures.length) {
 }
 
 console.log("Critical feature check passed: Google sign-up and login are wired to the Google Identity sign-in flow.");
+
+// Public values are compiled into the client bundle; a production build with a
+// missing library flag silently removes released catalogue functionality.
+if (process.env.VERCEL_ENV === "production") {
+  const expected = {
+    NEXT_PUBLIC_CLASSENDO_ENV: "production",
+    NEXT_PUBLIC_RESOURCE_LIBRARY_ENABLED: "true",
+    NEXT_PUBLIC_SUPABASE_URL: "https://tsccyjrniiamnwgrtvpw.supabase.co",
+    CLASSENDO_ENV: "production",
+    RESOURCE_LIBRARY_ENABLED: "true",
+  };
+  const invalid = Object.entries(expected).filter(([key, value]) => process.env[key] !== value).map(([key]) => key);
+  if (invalid.length) {
+    console.error(`Production build blocked: required configuration missing or incorrect: ${invalid.join(", ")}`);
+    process.exit(1);
+  }
+  console.log("Production resource library configuration verified.");
+}
