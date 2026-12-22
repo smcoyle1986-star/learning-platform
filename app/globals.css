@@ -144,8 +144,9 @@ body.classendo-game-page .game-question-modal[data-display-mode="image"] .game-q
 }
 
 body.classendo-game-page .game-question-modal__content {
+  min-height: 0;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 
 body.classendo-game-page .game-question-modal__image {
@@ -851,14 +852,14 @@ body.classendo-demo-immersive [aria-controls="site-information-drawer"] {
   body.classendo-game-page .game-question-modal__content {
     gap: 0.45rem;
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: hidden;
   }
 
   body.classendo-game-page .game-question-modal__card {
     gap: 0.35rem !important;
     padding: 0.5rem !important;
     justify-content: flex-start;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   body.classendo-game-page .game-question-modal__card .game-question-modal__image-frame {
@@ -882,11 +883,11 @@ body.classendo-demo-immersive [aria-controls="site-information-drawer"] {
   body.classendo-game-page .game-question-modal__body,
   body.classendo-game-page .game-question-modal__content > img,
   body.classendo-game-page .game-question-modal__image {
-    max-height: min(42dvh, 16rem) !important;
+    max-height: min(40dvh, 18rem) !important;
   }
 
   body.classendo-game-page .game-question-modal__body img {
-    max-height: min(38dvh, 14rem) !important;
+    max-height: min(36dvh, 16rem) !important;
     max-width: min(72vw, 32rem) !important;
     width: auto;
     height: auto;
@@ -906,7 +907,7 @@ body.classendo-demo-immersive [aria-controls="site-information-drawer"] {
   }
 
   body.classendo-game-page .game-question-modal[data-display-mode="image"] .game-question-modal__image {
-    max-height: min(54dvh, 28rem) !important;
+    max-height: min(58dvh, 28rem) !important;
     max-width: 88vw !important;
   }
 
@@ -923,6 +924,15 @@ body.classendo-demo-immersive [aria-controls="site-information-drawer"] {
     min-height: 2.6rem;
     padding: 0.5rem 1.1rem;
     font-size: 1rem;
+  }
+
+  body.classendo-game-page .game-question-modal__panel {
+    box-sizing: border-box;
+  }
+
+  body.classendo-game-page .game-question-modal__image {
+    flex-shrink: 1;
+    object-fit: contain;
   }
 }
 
