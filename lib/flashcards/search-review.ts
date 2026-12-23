@@ -5,6 +5,47 @@ import { normalizeSearchTerm, possibleInflectionRoots } from "@/lib/flashcards/s
 const TABLES = ["nouns", "verbs", "adjectives", "phonics", "prepositions"] as const;
 const PAGE_SIZE = 1000;
 
+// These are spelling alternatives, not corrections. Keep the form the teacher entered.
+const SPELLING_VARIANTS = [
+  ["color", "colour"], ["colors", "colours"], ["colored", "coloured"],
+  ["favorite", "favourite"], ["favorites", "favourites"], ["flavor", "flavour"],
+  ["neighbor", "neighbour"], ["neighbors", "neighbours"], ["honor", "honour"],
+  ["gray", "grey"], ["center", "centre"], ["centers", "centres"],
+  ["meter", "metre"], ["meters", "metres"], ["liter", "litre"], ["liters", "litres"],
+  ["theater", "theatre"], ["theaters", "theatres"], ["fiber", "fibre"],
+  ["organize", "organise"], ["organizing", "organising"], ["organizer", "organiser"],
+  ["realize", "realise"], ["realizing", "realising"], ["recognize", "recognise"],
+  ["practice", "practise"], ["traveling", "travelling"], ["traveled", "travelled"],
+  ["canceled", "cancelled"], ["catalog", "catalogue"], ["dialog", "dialogue"],
+  ["jewelry", "jewellery"], ["pajamas", "pyjamas"], ["airplane", "aeroplane"],
+] as const;
+const PROTECTED_SPELLINGS = new Set<string>(SPELLING_VARIANTS.flat());
+
+/** Return a known regional spelling without changing the teacher's query. */
+export function alternativeSpelling(term: string): string | null {
+  const key = normalizeSearchTerm(term);
+  for (const [first, second] of SPELLING_VARIANTS) {
+    if (key === first) return second;
+    if (key === second) return first;
+  }
+  return null;
+}
+
+function vocabularyIndex(vocabulary: string[]) {
+  const known = new Map<string, string>();
+  for (const word of vocabulary) {
+    const key = normalizeSearchTerm(word);
+    if (key && !known.has(key)) known.set(key, word);
+  }
+  for (const [first, second] of SPELLING_VARIANTS) {
+    if (known.has(first) || known.has(second)) {
+      if (!known.has(first)) known.set(first, first);
+      if (!known.has(second)) known.set(second, second);
+    }
+  }
+  return known;
+}
+
 /** Vocabulary only: no user data is needed to identify possible corrections. */
 export async function loadSearchVocabulary(supabase: SupabaseClient): Promise<string[]> {
   const tables = await Promise.all(TABLES.map(async (table) => {
@@ -44,7 +85,7 @@ export function isOneTypingEdit(first: string, second: string) {
 
 /** Suggest a unique typing correction; repeated keystrokes may occur more than once. */
 function correctSingleWord(key: string, known: Map<string, string>): string | null {
-  if (!/^[\p{L}]+$/u.test(key) || key.length < 3 || key.length > 40 || known.has(key)) return null;
+  if (!/^[\p{L}]+$/u.test(key) || key.length < 3 || key.length > 40 || known.has(key) || PROTECTED_SPELLINGS.has(key)) return null;
   const chars = Array.from(key), repeated = new Set<string>();
   for (let start = 0; start < chars.length;) {
     let end = start + 1;
@@ -75,14 +116,14 @@ function correctSingleWord(key: string, known: Map<string, string>): string | nu
   return candidates.length === 1 ? known.get(candidates[0])! : null;
 }
 
-/** Find one unambiguous full segmentation, optionally allowing one spelling fix. */
-function segmentCatalogueWords(term: string, known: Map<string, string>, allowSpelling = false, minimumExact = 2) {
+/** Segment the complete item, preferring recognised multiword phrases. */
+function segmentCatalogueWords(term: string, known: Map<string, string>, allowSpelling = false, minimumPieces = 3) {
   const words = term.split(/\s+/u);
   if (words.length < 2 || words.length > 12) return null;
-  type Segment = { pieces: string[]; corrections: number; exact: number };
+  type Segment = { pieces: string[]; corrections: number; exact: number; phraseScore: number };
   const memo = new Map<string, Segment[]>();
   function visit(offset: number, corrections: number): Segment[] {
-    if (offset === words.length) return [{ pieces: [], corrections, exact: 0 }];
+    if (offset === words.length) return [{ pieces: [], corrections, exact: 0, phraseScore: 0 }];
     const cacheKey = `${offset}:${corrections}`;
     const cached = memo.get(cacheKey);
     if (cached) return cached;
@@ -91,45 +132,55 @@ function segmentCatalogueWords(term: string, known: Map<string, string>, allowSp
       const part = words.slice(offset, end).join(" ");
       const key = normalizeSearchTerm(part);
       const exact = known.has(key);
-      const corrected = !exact && allowSpelling && corrections === 0 && end === offset + 1 ? correctSingleWord(key, known) : null;
+      const corrected = !exact && allowSpelling && corrections < 2 && end === offset + 1 ? correctSingleWord(key, known) : null;
       if (!exact && !corrected) continue;
       for (const rest of visit(end, corrections + (corrected ? 1 : 0))) {
-        options.push({ pieces: [corrected ?? part, ...rest.pieces], corrections: rest.corrections, exact: rest.exact + (exact ? 1 : 0) });
+        options.push({ pieces: [corrected ?? part, ...rest.pieces], corrections: rest.corrections, exact: rest.exact + (exact ? 1 : 0), phraseScore: rest.phraseScore + (exact ? end - offset - 1 : 0) });
       }
     }
     memo.set(cacheKey, options);
     return options;
   }
-  const options = visit(0, 0).filter((result) => result.pieces.length > 1 && (!allowSpelling || result.corrections === 1));
-  if (options.length !== 1) return null;
-  if (allowSpelling && (options[0].exact < minimumExact || options[0].pieces.length < minimumExact + 1)) return null;
-  return options[0].pieces;
+  const options = visit(0, 0).filter(result => result.pieces.length > 1 && (!allowSpelling || result.corrections > 0));
+  if (!options.length) return null;
+  // Prefer a real catalogue phrase to a split into its constituent words. If
+  // equally strong interpretations remain, preserve the original phrase.
+  const bestPhrase = Math.max(...options.map(option => option.phraseScore));
+  const phraseOptions = options.filter(option => option.phraseScore === bestPhrase);
+  const fewestCorrections = Math.min(...phraseOptions.map(option => option.corrections));
+  const best = phraseOptions.filter(option => option.corrections === fewestCorrections);
+  if (best.length !== 1) return null;
+  if (allowSpelling && (best[0].exact < 1 || best[0].pieces.length < minimumPieces)) return null;
+  return best[0].pieces;
 }
 
 export function buildSearchReview(terms: string[], vocabulary: string[]): SearchReview {
-  const known = new Map<string, string>();
-  for (const word of vocabulary) {
-    const key = normalizeSearchTerm(word);
-    if (key && !known.has(key)) known.set(key, word);
-  }
+  const known = vocabularyIndex(vocabulary);
   const suggestions: SearchSuggestion[] = [], correctedTerms: string[] = [];
-  const knownTermCount = terms.filter((term) => known.has(normalizeSearchTerm(term))).length;
-  for (const term of terms) {
+  // A distinct, credibly misspelled list item can provide context just as an
+  // exact item can; assess all items before deciding whether to split any one.
+  const listEvidence = terms.map(term => {
     const key = normalizeSearchTerm(term);
+    return known.has(key) || PROTECTED_SPELLINGS.has(key) || Boolean(correctSingleWord(key, known));
+  });
+  const evidenceCount = listEvidence.filter(Boolean).length;
+  for (const [index, term] of terms.entries()) {
+    const key = normalizeSearchTerm(term);
+    const hasNeighbour = evidenceCount - (listEvidence[index] ? 1 : 0) > 0;
     // Exact vocabulary and unsupported punctuation are always left as entered.
-    if (!key || known.has(key) || !/^[\p{L}\p{N}\s'’-]+$/u.test(term)) { correctedTerms.push(term); continue; }
+    if (!key || known.has(key) || PROTECTED_SPELLINGS.has(key) || !/^[\p{L}\p{N}\s'’-]+$/u.test(term)) { correctedTerms.push(term); continue; }
     const pieces = segmentCatalogueWords(term, known);
     // A lone two-word phrase is ambiguous; a separated list with a known neighbour is stronger evidence.
-    if (pieces && ((terms.length === 1 && pieces.length >= 3) || (terms.length > 1 && knownTermCount > 0))) {
+    if (pieces && ((terms.length === 1 && pieces.length >= 3) || (terms.length > 1 && hasNeighbour))) {
       suggestions.push({ original: term, suggested: pieces.join(", "), reason: "commas" });
       correctedTerms.push(...pieces);
       continue;
     }
     // A spelling error within a likely list is considered only when all the
     // other segments are known and the complete interpretation is unique.
-    const hasKnownNeighbour = terms.length > 1 && knownTermCount > 0;
-    const mixed = segmentCatalogueWords(term, known, true, hasKnownNeighbour ? 1 : 2);
-    if (mixed && (terms.length === 1 || knownTermCount > 0)) {
+    const hasKnownNeighbour = terms.length > 1 && hasNeighbour;
+    const mixed = segmentCatalogueWords(term, known, true, hasKnownNeighbour ? 2 : 3);
+    if (mixed && (terms.length === 1 || hasNeighbour)) {
       suggestions.push({ original: term, suggested: mixed.join(", "), reason: "commas-and-spelling" });
       correctedTerms.push(...mixed);
       continue;
@@ -147,7 +198,7 @@ export function buildSearchReview(terms: string[], vocabulary: string[]): Search
 
 /** Apply only aggregated, high-confidence local feedback; never change a known term. */
 export function applyLearnedReview(terms: string[], vocabulary: string[], review: SearchReview, learned: LearningPair[]): SearchReview {
-  const known = new Set(vocabulary.map(normalizeSearchTerm));
+  const known = new Set([...vocabularyIndex(vocabulary).keys(), ...PROTECTED_SPELLINGS]);
   const suggestions: SearchSuggestion[] = [], correctedTerms: string[] = [];
   for (const term of terms) {
     const key = normalizeSearchTerm(term);

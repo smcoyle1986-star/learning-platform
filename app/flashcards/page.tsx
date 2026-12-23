@@ -19,7 +19,7 @@ import FlashcardResultsGrid from "@/components/flashcards/FlashcardResultsGrid";
 import FlashcardSearchResults from "@/components/flashcards/FlashcardSearchResults";
 import InlineCreatorDialog from "@/components/flashcards/InlineCreatorDialog";
 import SearchReviewDialog from "@/components/flashcards/SearchReviewDialog";
-import { applyLearnedReview, buildSearchReview, loadSearchVocabulary, type SearchReview } from "@/lib/flashcards/search-review";
+import { alternativeSpelling, applyLearnedReview, buildSearchReview, loadSearchVocabulary, type SearchReview } from "@/lib/flashcards/search-review";
 import { readLearnedSuggestions, recordSuggestionFeedback } from "@/lib/flashcards/search-learning-client";
 import { shouldOfferSavedLessonReload } from "@/lib/flashcards/lesson-reload";
 import { catalogQueryTerm, groupSearchResults, isCurrentBillingSnapshot, parseSearchTerms, possibleInflectionRoots, SEARCH_WORD_TYPES, type SearchGroup } from "@/lib/flashcards/search";
@@ -438,7 +438,7 @@ export default function FlashcardsPage() {
         const cards = [...batches.flatMap((batch) => batch.cards), ...personalMatches];
         let group = groupSearchResults(term, cards);
         if (safeTerm && group.matches.length === 0 && group.suggestions.length === 0) {
-          for (const root of possibleInflectionRoots(safeTerm)) {
+          for (const root of new Set([...possibleInflectionRoots(safeTerm), alternativeSpelling(safeTerm)].filter((value): value is string => Boolean(value)))) {
             const alternatives = await Promise.all(wordTypes.map(async (type) => {
               const matches = await fetchSearchResults({ supabase, activeWordType: type, activeTheme: null, query: root, cardCounts });
               const exact = matches.filter((card) => card.word.toLocaleLowerCase() === root);

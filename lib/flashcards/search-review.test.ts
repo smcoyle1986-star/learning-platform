@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildSearchReview, isOneTypingEdit } from "./search-review";
+import { alternativeSpelling, buildSearchReview, isOneTypingEdit } from "./search-review";
 
 const words = ["cat", "dog", "bear", "drum", "chicken", "car", "play", "eat", "take", "school bus", "brush your teeth", "apple"];
 
@@ -121,4 +121,61 @@ test("mixed list review works across word positions and different typo patterns"
   for (const { input, expected } of examples) assert.deepEqual(buildSearchReview(input, vocabulary).correctedTerms, expected, input.join(" | "));
   assert.deepEqual(buildSearchReview(["carr dog"], vocabulary).suggestions, []);
   assert.deepEqual(buildSearchReview(["caat unicorn", "play"], vocabulary).suggestions, []);
+});
+
+test("reviews complete lists and gives catalogue phrases priority", async () => {
+  const { parseSearchTerms } = await import("./search");
+  const vocabulary = [...words, "plane", "school", "bus", "eat dinner", "teeth", "brush", "your"];
+  const cases = [
+    { input: "cat dog plane", expected: ["cat", "dog", "plane"] },
+    { input: "cat, dog plane cat", expected: ["cat", "dog", "plane", "cat"] },
+    { input: "cattt dog, plaane", expected: ["cat", "dog", "plane"] },
+    { input: "cattt dog plaane", expected: ["cat", "dog", "plane"] },
+    { input: "dog school bus cat", expected: ["dog", "school bus", "cat"] },
+  ];
+  for (const { input, expected } of cases) {
+    const terms = parseSearchTerms(input), review = buildSearchReview(terms, vocabulary);
+    assert.ok(review.suggestions.length > 0, input);
+    assert.deepEqual(review.correctedTerms, expected, input);
+    assert.deepEqual(terms, parseSearchTerms(input), "input is never changed");
+  }
+  for (const input of ["dog, school bus, cat", "brush your teeth, eat dinner", "unknown creature, cat"]) {
+    const terms = parseSearchTerms(input), review = buildSearchReview(terms, vocabulary);
+    assert.deepEqual(review.suggestions, [], input);
+    assert.deepEqual(review.correctedTerms, terms, input);
+  }
+});
+
+test("recognises British and American spellings without proposing corrections", async () => {
+  const { applyLearnedReview } = await import("./search-review");
+  const cases = [["colour", "color"], ["color", "colour"], ["favourite", "favorite"], ["gray", "grey"], ["theatre", "theater"], ["travelling", "traveling"]];
+  for (const [input, libraryWord] of cases) {
+    const result = buildSearchReview([input], [libraryWord]);
+    assert.deepEqual(result.suggestions, [], input);
+    assert.deepEqual(result.correctedTerms, [input]);
+    const learned = [{original:input, suggested:libraryWord, verdict:'promote' as const}];
+    assert.deepEqual(applyLearnedReview([input], [libraryWord], result, learned).suggestions, []);
+  }
+  assert.equal(alternativeSpelling("COLOUR"), "color");
+  assert.equal(alternativeSpelling("color"), "colour");
+  assert.equal(alternativeSpelling("unfamiliar"), null);
+  assert.deepEqual(buildSearchReview(["colour"], ["collar"]).suggestions, []);
+  assert.deepEqual(buildSearchReview(["unfamiliar", "blue whale"], ["dog", "cat"]).suggestions, []);
+});
+
+test("does not guess when competing recognised phrases tie", () => {
+  const vocabulary = ["dog", "school", "bus", "cat", "school bus", "bus cat"];
+  const input = ["dog school bus cat"];
+  const review = buildSearchReview(input, vocabulary);
+  assert.deepEqual(review.suggestions, []);
+  assert.deepEqual(review.correctedTerms, input);
+});
+
+test("collects separate list issues in order without changing valid entries", () => {
+  const vocabulary = [...words, "plane", "school", "bus"];
+  const terms = ["cat dog plane", "school bus", "cattt", "dog school bus cat", "unfamiliar creature"];
+  const review = buildSearchReview(terms, vocabulary);
+  assert.deepEqual(review.suggestions.map(item => item.original), ["cat dog plane", "cattt", "dog school bus cat"]);
+  assert.deepEqual(review.correctedTerms, ["cat", "dog", "plane", "school bus", "cat", "dog", "school bus", "cat", "unfamiliar creature"]);
+  assert.deepEqual(terms, ["cat dog plane", "school bus", "cattt", "dog school bus cat", "unfamiliar creature"]);
 });
