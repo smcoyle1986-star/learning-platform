@@ -12,6 +12,8 @@ import {
 type FlashcardSearchControlsProps = {
   openDropdown: string | null;
   activeWordType: WordType;
+  searchAllTypes: boolean;
+  onSearchAllTypes: () => void;
   activeTheme: string | null;
   query: string;
   isMyCards: boolean;
@@ -24,9 +26,6 @@ type FlashcardSearchControlsProps = {
   onShowCatalog: () => void;
   onShowMyCards: () => Promise<void> | void;
   onClearGrid: () => void;
-  onGoDashboard: () => void;
-  onGoGames: () => void;
-  onGoCommunity: () => void;
 };
 
 function wordTypeButton(active: boolean) {
@@ -102,6 +101,8 @@ function adjectiveThemeButton(
 export default function FlashcardSearchControls({
   openDropdown,
   activeWordType,
+  searchAllTypes,
+  onSearchAllTypes,
   activeTheme,
   query,
   isMyCards,
@@ -114,9 +115,6 @@ export default function FlashcardSearchControls({
   onShowCatalog,
   onShowMyCards,
   onClearGrid,
-  onGoDashboard,
-  onGoGames,
-  onGoCommunity,
 }: FlashcardSearchControlsProps) {
   const adjectiveThemeLabel =
     activeWordType === "adjective" && activeTheme
@@ -132,16 +130,19 @@ export default function FlashcardSearchControls({
           <div className="mx-auto flex max-w-4xl flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
-              <input
+              <textarea
+                rows={2}
+                aria-label="Search flashcards"
                 value={query}
                 onChange={(event) => onSetQuery(event.target.value)}
                 onKeyDown={async (event) => {
-                  if (event.key === "Enter") {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
                     await onSearch();
                   }
                 }}
-                placeholder={isMyCards ? "Search My Uploads" : "Select a tab before searching"}
-                className="w-full pl-12 pr-4 py-2.5 rounded-xl border border-black/10 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] bg-white"
+                placeholder={isMyCards ? "Search My Uploads" : "Search words, or paste a list"}
+                className="w-full resize-y pl-12 pr-4 py-2.5 rounded-xl border border-black/10 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] bg-white"
               />
             </div>
 
@@ -159,9 +160,12 @@ export default function FlashcardSearchControls({
             </button>
           </div>
 
+          <p className="mx-auto mt-2 max-w-4xl text-xs text-[var(--color-text-muted)]">Separate words with commas or paste a list. Use Shift+Enter for a new line.</p>
+
           <div className="relative mt-4 flex flex-wrap justify-center gap-2 sm:gap-3">
+            <button type="button" className={wordTypeButton(searchAllTypes && !isMyCards)} onClick={onSearchAllTypes}>All words</button>
             {(["noun", "verb", "adjective", "phonics", "preposition"] as const).map((type) => {
-              const isSelectedType = !isMyCards && activeWordType === type;
+              const isSelectedType = !isMyCards && !searchAllTypes && activeWordType === type;
 
               return (
                 <div key={type} className="relative" data-dropdown-type={type}>
@@ -203,9 +207,6 @@ export default function FlashcardSearchControls({
                                 onSetActiveTheme(theme.value);
                                   onSetActiveWordType(type);
                                   onSetOpenDropdown(null);
-                                  setTimeout(() => {
-                                    void onSearch();
-                                  }, 0);
                                 }}
                                 {...adjectiveThemeButton(
                                   theme.value,
@@ -231,9 +232,6 @@ export default function FlashcardSearchControls({
                               onSetActiveTheme(theme);
                               onSetActiveWordType(type);
                               onSetOpenDropdown(null);
-                              setTimeout(() => {
-                                void onSearch();
-                              }, 0);
                             }}
                             className={`btn w-full px-3 py-2 text-left transition-all ${
                               activeTheme === theme ? "btn-primary" : "btn-secondary"

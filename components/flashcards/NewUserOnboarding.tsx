@@ -6,26 +6,32 @@ import { clearPendingEmailConfirmation } from "@/lib/auth/pending-confirmation";
 import { trackAnalyticsEvent } from "@/lib/analytics/client";
 
 type Step = "search" | "select" | "build" | "save" | "classroom";
-type Props = { user: User | null; authLoading: boolean; daysRemaining: number; resultCount: number; trayCount: number; selectionCount: number; trayReady: boolean; saved: boolean; saveDialogOpen: boolean; successDialogOpen: boolean };
+type Props = { user: User | null; authLoading: boolean; daysRemaining: number; resultCount: number; trayCount: number; selectionCount: number; trayReady: boolean; saved: boolean; saveDialogOpen: boolean; successDialogOpen: boolean; trayOpen: boolean };
 const tips: Record<Step, { selector: string; title: string; text: string }> = {
   search: { selector: '[data-quick-start="search"]', title: "1/5: Find flashcards", text: "Choose a word type or search for a topic to find cards for your lesson." },
   select: { selector: '[data-quick-start="results"]', title: "2/5: Select a flashcard", text: "Choose a card to add it to your lesson tray." },
-  build: { selector: '[data-quick-start="tray"]', title: "3/5: Build your lesson", text: "Add the cards you want. They stay together in your lesson tray." },
+  build: { selector: '[data-quick-start="tray-launcher"]', title: "3/5: Build your lesson", text: "Add the cards you want. They stay together in your lesson tray." },
   save: { selector: '[data-quick-start="save"]', title: "4/5: Save your lesson", text: "Save your selection to My Page so you can use it again." },
   classroom: { selector: '[data-quick-start="classroom"]', title: "5/5: Teach your lesson", text: "Open Classroom Mode to teach. Your dashboard checklist can help you earn seven extra Premium days at your own pace." },
 };
-export default function NewUserOnboarding({ user, authLoading, resultCount, trayCount, selectionCount, trayReady, saved, saveDialogOpen, successDialogOpen }: Props) {
+export default function NewUserOnboarding({ user, authLoading, resultCount, trayCount, selectionCount, trayReady, saved, saveDialogOpen, successDialogOpen, trayOpen }: Props) {
   const [step, setStep] = useState<Step | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const initialSelections = useRef(0);
   const highlights = useRef<Animation[]>([]);
   const [saveSlot, setSaveSlot] = useState<HTMLElement | null>(null);
+  const [traySlot, setTraySlot] = useState<HTMLElement | null>(null);
   const getTarget = useCallback(() => document.querySelector<HTMLElement>(step === "save" && saveDialogOpen ? '[data-quick-start="save-confirm"]' : step === "classroom" && successDialogOpen ? '[data-quick-start="classroom-success"]' : step ? tips[step].selector : "[data-guide-no-target]"), [step, saveDialogOpen, successDialogOpen]);
   useEffect(() => {
     if (!saveDialogOpen) return;
     const timer = window.setTimeout(() => setSaveSlot(document.querySelector<HTMLElement>('[data-quick-start-slot="save"]')), 0);
     return () => window.clearTimeout(timer);
   }, [saveDialogOpen]);
+  useEffect(() => {
+    if (!trayOpen) return;
+    const timer = window.setTimeout(() => setTraySlot(document.querySelector<HTMLElement>('[data-quick-start-slot="tray"]')), 0);
+    return () => window.clearTimeout(timer);
+  }, [trayOpen]);
   useEffect(() => () => { highlights.current.forEach((animation) => animation.cancel()); highlights.current = []; }, [step]);
   const showTarget = () => {
     const target = getTarget();
@@ -93,7 +99,7 @@ export default function NewUserOnboarding({ user, authLoading, resultCount, tray
     const frame = window.requestAnimationFrame(update);
     window.addEventListener("resize", update); window.addEventListener("scroll", update, true);
     return () => { target.removeEventListener("click", onClassroomLaunch); window.cancelAnimationFrame(frame); window.removeEventListener("resize", update); window.removeEventListener("scroll", update, true); target.classList.remove("ring-2", "ring-[#85a775]", "ring-offset-2"); };
-  }, [step, trayCount, resultCount, user, getTarget]);
+  }, [step, trayCount, resultCount, user, getTarget, trayOpen]);
   if (!user) return null;
   const inSaveDialog = step === "save" && saveDialogOpen && saveSlot;
   const tip = step && (position || inSaveDialog) ? <aside role="status" aria-live="polite" className={`${inSaveDialog ? "mb-4" : "fixed z-[90] w-[min(320px,calc(100vw-24px))]"} rounded-2xl border border-[#cbdcc3] bg-[#fffef9] p-4 text-sm text-[#31472e] shadow-xl`} style={inSaveDialog ? undefined : position ?? undefined}>
@@ -102,6 +108,6 @@ export default function NewUserOnboarding({ user, authLoading, resultCount, tray
   </aside> : null;
   return <>
     <div className="mx-auto max-w-7xl px-4 pt-2 text-right md:px-6"><button type="button" className="text-xs font-medium text-[#607b55] underline underline-offset-4" onClick={start}>Quick Start Guide</button></div>
-    {inSaveDialog ? createPortal(tip, saveSlot) : !saveDialogOpen && tip}
+    {inSaveDialog ? createPortal(tip, saveSlot) : !saveDialogOpen && trayOpen && traySlot && tip ? createPortal(tip, traySlot) : !saveDialogOpen && tip}
   </>;
 }

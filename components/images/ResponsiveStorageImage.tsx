@@ -14,6 +14,7 @@ type ResponsiveStorageImageProps = {
   fetchPriority?: "high" | "low" | "auto";
   style?: CSSProperties;
   onLoad?: ReactEventHandler<HTMLImageElement>;
+  onError?: ReactEventHandler<HTMLImageElement>;
   onTransitionEnd?: TransitionEventHandler<HTMLImageElement>;
 };
 
@@ -33,6 +34,7 @@ export function ResponsiveStorageImage({
   fetchPriority = "auto",
   style,
   onLoad,
+  onError,
   onTransitionEnd,
 }: ResponsiveStorageImageProps) {
   // Store the failed source rather than a boolean. A new card naturally gets
@@ -62,6 +64,7 @@ export function ResponsiveStorageImage({
         decoding="async"
         style={style}
         onLoad={onLoad}
+        onError={onError}
         onTransitionEnd={onTransitionEnd}
       />
     );

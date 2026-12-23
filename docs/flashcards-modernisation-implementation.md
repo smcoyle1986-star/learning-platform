@@ -1,0 +1,19 @@
+# Flashcards modernisation implementation
+
+This work starts from `codex/production-baseline` at `0e29378a9b2bd4c68e28622c13136111aebe06c6`, a descendant of the recorded released application commit `e41caebb09c07e90da9ec4b2d0567fc1326bd39e`. The owner approved the refined visual proposal and implementation, but did not approve deployment. Follow `docs/production-development-workflow.md` before any staging or production release.
+
+Explicit search defaults to all vocabulary types, splits comma/newline/tab-separated terms while preserving phrases and order, shows individual available variants (including legacy lemma variants), and separates exact results from possible matches. Inflection suggestions are conservative and require an explicit selection. Search strips PostgREST filter metacharacters, keeps the requested text visible, and limits each request to 40 terms with a visible message. Category browsing retains its existing per-word carousel and filtering. A missing word or unavailable image has one actionable creation placeholder. Bulk add excludes uncertain and locked results and enforces the guest tray limit.
+
+The persistent tray button opens the existing tray controls and data model. Inline creation calls the existing Creator APIs and retains a successfully uploaded image during a failed card-creation retry. Client entitlement decisions require a billing snapshot for the current account; the existing server checks remain authoritative. No schema, storage, production or staging data changes are included.
+
+## Same-lesson reload
+
+A direct link to the current saved lesson could leave an emptied or edited tray in place because the editing marker already matched the requested ID. Automatically replacing that tray would discard unsaved work. The page now offers an explicit choice to keep the current tray or restore the saved lesson when the two differ. The restore rechecks ownership and avoids replacing a tray that changes while the request is in flight. A normal prepared handoff with the saved cards already in the tray does not prompt. Unit and synthetic browser regression tests cover the decision and both choices.
+
+## Verification and remaining release work
+
+- `lib/flashcards/search.test.ts`, `lesson-reload.test.ts`, `catalog-variants.test.ts` and `lib/lessons/tray.test.ts` cover parsing, conservative suggestions, stale membership snapshots, variant scope and fallback, restore decisions and tray persistence/isolation.
+- `tests/flashcards-modernisation-browser.mjs` requires a **local loopback** app server configured with synthetic credentials and mocked network responses. Run server and browser in an OS network sandbox that denies outbound traffic; it is not a test against a real Supabase project. It covers grouped results, image failure, Premium locks, selection, guest limits, Creator upload/create retry and focus, tray reorder/removal, saved-lesson restoration and responsive widths.
+- The standard release suite, TypeScript, targeted lint and Google guard were run locally; the release suite used a network sandbox. Its fake staging-host configuration could not reach external services. Lint reports the pre-existing `<img>` warnings in `ResponsiveStorageImage` and unused `mode` warning in the catalogue.
+- Final local checks were repeated with supported Node `v24.24.0`; the OS network sandbox remained in place for browser and release-suite runs.
+- Synthetic tests do not prove deployed Creator authorization, real signed-image access, or every downstream game/export/Community flow. Run the permanent workflow's release checks and real isolated staging integration when separately authorized. The owner asked to defer live CDN measurements and investigation of intentionally absent staging images until release verification. Test old and mixed image references before any image-library cutover; this change does not modify those libraries.

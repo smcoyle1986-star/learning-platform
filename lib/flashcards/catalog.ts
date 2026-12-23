@@ -643,8 +643,9 @@ export async function loadImageVariants(params: {
   cards: Card[];
   category: Card["type"];
   activeTheme?: string | null;
+  includeAllVariants?: boolean;
 }) {
-  const { supabase, cards, category, activeTheme = null } = params;
+  const { supabase, cards, category, activeTheme = null, includeAllVariants = false } = params;
   const lemmas = Array.from(new Set(cards.map((card) => card.word).filter(Boolean)));
   const nounIds = Array.from(
     new Set(cards.map((card) => String(card.id ?? "").trim()).filter(Boolean))
@@ -718,7 +719,9 @@ export async function loadImageVariants(params: {
     ].filter((row) => !row.noun_id);
 
     const candidateRows =
-      category === "noun"
+      includeAllVariants
+        ? [...nounIdRows, ...legacyLemmaRows]
+        : category === "noun"
         ? nounIdRows.length > 0
           ? nounIdRows
           : legacyLemmaRows
@@ -765,7 +768,7 @@ export async function loadImageVariants(params: {
           })
           : [];
 
-    const rowsForCard = matchedRows.length > 0 ? matchedRows : themeRows;
+    const rowsForCard = includeAllVariants ? candidateRows : matchedRows.length > 0 ? matchedRows : themeRows;
 
     rowsForCard.forEach((row) => {
       if (!nextMap[key]) nextMap[key] = [];
