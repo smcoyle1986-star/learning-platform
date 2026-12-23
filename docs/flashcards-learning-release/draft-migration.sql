@@ -1,3 +1,4 @@
+-- OBSOLETE DRAFT: DO NOT APPLY. Superseded by migration.sql.
 -- DRAFT FOR REVIEW ONLY. Do not apply to staging or production without approval.
 -- Service-only storage for consented, validated spelling feedback. This does not
 -- enable learning; the server endpoints and operational controls remain required.

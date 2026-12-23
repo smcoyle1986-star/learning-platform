@@ -45,3 +45,7 @@ Search review considers the complete submitted list when judging whether a two-p
 The approach uses the catalogue and a finite spelling-variant list rather than a general English dictionary or a phrase-understanding model. It cannot guarantee that every correctly spelled word or phrase absent from the catalogue will be recognised, or that every typo will be detected. Suggestions require an explicit choice and the original search remains available. This limitation must be addressed and reviewed before treating correction as reliable for every valid search or enabling a persistent learning service; user feedback is not a substitute for that work.
 
 The isolated preview adds synthetic `plane`, `go`, `eat dinner` and `color` entries for representative local tests; these do not establish that the production catalogue contains those entries. Persistent suggestion learning remains unimplemented and requires the separately documented migration and staging review.
+
+## Persistent learning candidate
+
+A disabled-by-default persistent adapter, additive candidate migration, site-wide consent integration and daily expiry endpoint are implemented. Local tests use an embedded PostgreSQL database and synthetic authentication; no staging or production changes have been made. The earlier in-memory fixture remains solely for the interactive preview. The staging prerequisites, operational limitations and approval steps are in `docs/flashcards-learning-release/staging-review.md`.

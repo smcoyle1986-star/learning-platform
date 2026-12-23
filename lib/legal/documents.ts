@@ -132,7 +132,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "Account information: email address, username, country or region, encrypted authentication credentials, profile details and account identifiers.",
           "Teaching content: lesson sets, cards, worksheets, prompts, uploaded images, filenames and choices about whether content is public or private.",
           "Billing information: Stripe customer and subscription identifiers, plan, billing interval, payment status, country, transaction and refund records. Stripe, not Classendo, handles complete payment-card details.",
-          "Usage information: features used, searches, resource interactions, session identifiers and timestamps when analytics consent is given or where collection is strictly necessary.",
+          "Usage information: features used, searches, resource interactions, session identifiers and timestamps when analytics consent is given or where collection is strictly necessary. With analytics consent, a spelling suggestion and your choice to accept it or search the original may be used to improve suggestions; complete searches and uploaded vocabulary are not collected for this purpose. Aggregated spelling patterns meeting a minimum account threshold may be made available to power suggestions seen by others.",
           "Technical and security information: IP address, browser and device information, authentication logs, error logs and information used to prevent abuse and secure the service.",
           "Communications: support, feedback, refund, safety, copyright and complaint correspondence.",
         ],
@@ -174,6 +174,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "Security and access logs: normally up to 12 months, longer where needed to investigate an incident or prevent abuse.",
           "Content reports, complaints and enforcement records: normally up to three years after closure, longer where litigation, safeguarding or legal obligations require.",
           "Cookie-consent records: for as long as needed to demonstrate and respect the latest preference.",
+          "Suggestion feedback: excluded from learning after 30 days and normally deleted by the next daily cleanup; pseudonymous withdrawal markers are normally deleted after 31 days by the next daily cleanup to prevent delayed requests restoring withdrawn feedback.",
         ],
       },
       {
@@ -223,13 +224,13 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         paragraphs: [
           "With permission, Classendo records limited product events such as page visits, vocabulary searches, flashcard interactions, games and worksheet selections. A random browser identifier is stored in local storage as `classendo-analytics-anonymous-id` to recognise return visits, and a session identifier is stored in session storage as `classendo-analytics-session`. If you create an account, prior consented activity from that browser may be linked to it. We use this information to understand and improve the service, not for behavioural advertising.",
           "Where available, we record a country code estimated from the request location supplied by our deployment provider. This can reflect a VPN or proxy and is not an exact location. We keep the country you supply at signup separate from the observed signup and later activity countries. We do not store your raw IP address in analytics records.",
-          "Optional analytics does not run until you select Accept analytics. Rejecting it does not affect core Classendo features.",
+          "Optional analytics does not run until you select Accept analytics. This choice also controls learning from individual spelling suggestions. Rejecting it does not affect core Classendo features. When learning is enabled, a signed, HTTP-only guest identifier and consent grant support abuse limits and withdrawal; they are used only with analytics consent.",
         ],
       },
       {
         title: "4. Your choices",
         paragraphs: [
-          "Use the cookie banner or the Cookie preferences control in the footer to accept or reject optional analytics. You can change your decision later. Rejecting analytics removes the Classendo anonymous and session identifiers from this browser where technically possible.",
+          "Use the cookie banner or the Cookie preferences control in the footer to accept or reject optional analytics. You can change your decision later. Acceptance is remembered; rejection is remembered for the current browser session. Rejecting analytics removes the Classendo anonymous and session identifiers from this browser where technically possible and requests removal of associated suggestion feedback. If removal is temporarily unavailable, this browser retries when the same account is active; feedback otherwise stops influencing suggestions after 30 days and is normally deleted by the next daily cleanup.",
           "Browser controls can delete or block storage, but blocking strictly necessary authentication or feature storage may prevent parts of Classendo from working.",
         ],
       },

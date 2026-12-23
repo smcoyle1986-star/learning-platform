@@ -10,10 +10,14 @@ import {
 } from "@/lib/privacy/consent";
 import { clearSignupAttribution } from "@/lib/analytics/attribution";
 import { clearAnalyticsIdentity } from "@/lib/analytics/client";
+import { useAuth } from "@/components/AuthProvider";
+import { retryLearningWithdrawal, withdrawLearningFeedback } from "@/lib/flashcards/search-learning-client";
 
 export function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const { user, loading: authLoading } = useAuth();
+  useEffect(() => { if (!authLoading) void retryLearningWithdrawal(user?.id ?? null); }, [authLoading, user?.id]);
 
   useEffect(() => {
     const revealIfNeeded = window.setTimeout(() => setVisible(!readCookieConsent()), 0);
@@ -48,6 +52,7 @@ export function CookieConsentBanner() {
   const choose = (analytics: boolean) => {
     saveCookieConsent(analytics);
     if (!analytics) {
+      void withdrawLearningFeedback(authLoading ? undefined : user?.id ?? null);
       clearAnalyticsIdentity();
       clearSignupAttribution();
     }
@@ -65,7 +70,7 @@ export function CookieConsentBanner() {
         <div className="max-w-xl">
           <h2 className="text-base font-semibold">Your privacy choices</h2>
           <p className="mt-1 text-xs leading-5 text-[#5c665c]">
-            {process.env.NEXT_PUBLIC_CLASSENDO_ENV === "local"
+            {(process.env.NEXT_PUBLIC_CLASSENDO_ENV === "local" || process.env.NEXT_PUBLIC_FLASHCARD_LEARNING_ENABLED === "true")
               ? "Necessary storage keeps Classendo working. Optional analytics helps us improve search suggestions using your choices. We do not use behavioural advertising."
               : "Necessary storage keeps Classendo working. Optional analytics helps us improve it; we do not use behavioural advertising."}
           </p>

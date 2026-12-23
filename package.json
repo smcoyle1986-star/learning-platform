@@ -19,7 +19,9 @@
     "vocab-images:smoke": "tsx scripts/verify-static-vocab-image-smoke.ts",
     "vocab-images:integrity": "tsx scripts/check-vocab-static-variants.ts",
     "test:release": "node scripts/test-release.mjs",
-    "deploy:staging": "node scripts/deploy-staging.mjs"
+    "deploy:staging": "node scripts/deploy-staging.mjs",
+    "test:flashcard-learning:db": "node tests/flashcards-learning-database.mjs",
+    "test:flashcard-learning:policy": "tsx --test lib/flashcards/learning-policy.test.ts lib/flashcards/learning-environment.test.ts lib/flashcards/learning-withdrawal.test.ts lib/flashcards/search-learning.test.ts lib/privacy/consent-learning.test.ts"
   },
   "dependencies": {
     "@sparticuz/chromium": "^147.0.2",
@@ -42,6 +44,7 @@
     "tone": "^15.1.22"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

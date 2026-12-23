@@ -1,1 +1,3 @@
-{}
+{
+  "crons": [{ "path": "/api/cron/flashcard-learning", "schedule": "0 4 * * *" }]
+}
