@@ -32,10 +32,10 @@ export default function FlashcardSearchResults({ groups, tray, canUsePremium, ge
       aria-pressed={selected}
       aria-label={`${displayWord}${variant.isPremium ? locked ? ", Premium image locked" : ", Premium image" : ""}${suggestion ? ", possible match" : ""}${total > 1 ? `, image ${index + 1} of ${total}` : ""}`}
       onClick={() => onSelect(card, variant)}
-      className={`relative w-28 shrink-0 scroll-mt-28 scroll-mb-24 rounded-xl border bg-white p-1.5 text-left shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356d42] ${selected ? "border-[#5b9656] ring-1 ring-[#5b9656]" : "border-[#dbe5d8]"} ${locked ? "cursor-not-allowed" : "hover:border-[#8eae89]"}`}
+      className={`relative w-36 shrink-0 sm:w-40 lg:w-36 xl:w-[11.5rem] scroll-mt-28 scroll-mb-24 rounded-xl border bg-white p-1.5 text-left shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356d42] ${selected ? "border-[#5b9656] ring-1 ring-[#5b9656]" : "border-[#dbe5d8]"} ${locked ? "cursor-not-allowed" : "hover:border-[#8eae89]"}`}
     >
       <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#eef5eb]">
-        <ResponsiveStorageImage src={variant.url} alt="" sizes="112px" widths={[160, 480]} className="h-full w-full object-contain" onError={(event) => { if (locked) event.currentTarget.style.visibility = "hidden"; else onImageUnavailable(variant.url); }} />
+        <ResponsiveStorageImage src={variant.url} alt="" sizes="(max-width: 639px) 144px, (max-width: 1023px) 160px, (max-width: 1279px) 144px, 184px" widths={[160, 480]} className="h-full w-full object-contain" onError={(event) => { if (locked) event.currentTarget.style.visibility = "hidden"; else onImageUnavailable(variant.url); }} />
         {variant.isPremium ? <span className="absolute left-1 top-1 rounded-full bg-[#fff3d7] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#806125]">Premium</span> : null}
         {locked ? <span className="absolute inset-0 grid place-items-center bg-black/15"><Lock className="h-5 w-5 text-[#5f4825]" aria-hidden="true" /></span> : null}
       </span>
@@ -59,7 +59,7 @@ export default function FlashcardSearchResults({ groups, tray, canUsePremium, ge
           <h3 className="mb-2 text-sm font-bold">{index + 1}. {group.term} {missing ? <span className="ml-1 text-xs font-normal text-[#687b6c]">{missing}</span> : null}</h3>
           <div className="flex flex-wrap gap-2" data-quick-start={index === 0 ? "results" : undefined}>
             {exact}
-            <button type="button" data-search-create-index={index} onClick={() => onCreate(group.term, index)} aria-label={`${missing ? `${missing}. ` : ""}Create your own image for ${group.term}`} className="w-28 shrink-0 scroll-mt-28 scroll-mb-24 rounded-xl border border-dashed border-[#a7c4a4] bg-[#f9fcf8] p-1.5 text-left hover:border-[#5e9563]">
+            <button type="button" data-search-create-index={index} onClick={() => onCreate(group.term, index)} aria-label={`${missing ? `${missing}. ` : ""}Create your own image for ${group.term}`} className="w-36 shrink-0 scroll-mt-28 sm:w-40 lg:w-36 xl:w-[11.5rem] scroll-mb-24 rounded-xl border border-dashed border-[#a7c4a4] bg-[#f9fcf8] p-1.5 text-left hover:border-[#5e9563]">
               <span className="grid aspect-square place-items-center rounded-lg bg-[#eef6ec] text-[#5c9561]"><span className="text-center"><Plus className="mx-auto h-6 w-6" aria-hidden="true" />{missing ? <span className="block px-1 text-[10px] text-[#667a69]">{missing}</span> : null}</span></span>
               <span className="mt-1 block text-xs font-semibold">Create image</span>
             </button>

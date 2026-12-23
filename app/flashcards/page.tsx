@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Presentation } from "lucide-react";
 import GameVocabularyReturn from "@/components/games/GameVocabularyReturn";
 import { GameFlowDialog } from "@/components/games/GameFlowDialog";
@@ -17,6 +18,8 @@ import FlashcardSearchControls from "@/components/flashcards/FlashcardSearchCont
 import FlashcardResultsGrid from "@/components/flashcards/FlashcardResultsGrid";
 import FlashcardSearchResults from "@/components/flashcards/FlashcardSearchResults";
 import InlineCreatorDialog from "@/components/flashcards/InlineCreatorDialog";
+import SearchReviewDialog from "@/components/flashcards/SearchReviewDialog";
+import { buildSearchReview, loadSearchVocabulary, type SearchReview } from "@/lib/flashcards/search-review";
 import { shouldOfferSavedLessonReload } from "@/lib/flashcards/lesson-reload";
 import { catalogQueryTerm, groupSearchResults, isCurrentBillingSnapshot, parseSearchTerms, possibleInflectionRoots, SEARCH_WORD_TYPES, type SearchGroup } from "@/lib/flashcards/search";
 import LessonTrayBar from "@/components/flashcards/LessonTrayBar";
@@ -67,6 +70,10 @@ export default function FlashcardsPage() {
   const [searchAllTypes, setSearchAllTypes] = useState(true);
   const [searchError, setSearchError] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchReview, setSearchReview] = useState<{ original: string; review: SearchReview; unavailable?: boolean } | null>(null);
+  const searchInputRef = useRef<HTMLTextAreaElement>(null);
+  const vocabularyRef = useRef<Promise<string[]> | null>(null);
+  const [traySlot, setTraySlot] = useState<HTMLElement | null>(null);
   const [creatingTerm, setCreatingTerm] = useState<{ term: string; index: number; owner: string | null } | null>(null);
   const [trayOpen, setTrayOpen] = useState(false);
   const [reloadLessonId, setReloadLessonId] = useState<string | null>(null);
@@ -113,6 +120,10 @@ export default function FlashcardsPage() {
   const isGuest = !authLoading && !user;
 
   useEffect(() => {
+    setTraySlot(document.getElementById("flashcards-tray-slot"));
+  }, []);
+
+  useEffect(() => {
     if (authLoading) return;
     const nextOwner = userId ?? null;
     if (previousOwner.current !== undefined && previousOwner.current !== nextOwner) {
@@ -123,6 +134,7 @@ export default function FlashcardsPage() {
       setIsMyCards(false);
       setCreatingTerm(null);
       setSearchLoading(false);
+      setSearchReview(null);
       setReloadLessonId(null);
     }
     previousOwner.current = nextOwner;
@@ -358,12 +370,13 @@ export default function FlashcardsPage() {
     imageVariants,
   });
 
-  async function handleSearch() {
+  async function handleSearch(inputOverride?: string, skipReview = false) {
+    const input = inputOverride ?? query;
     const version = ++searchVersion.current;
     setSearchError("");
     try {
       if (isMyCards) {
-        const normalizedQuery = query.trim().toLocaleLowerCase();
+        const normalizedQuery = input.trim().toLocaleLowerCase();
         setSearchGroups(null);
         setResults(creatorCards.filter((card) => normalizedQuery ? card.word.toLocaleLowerCase().includes(normalizedQuery) : true));
         return;
@@ -378,7 +391,7 @@ export default function FlashcardsPage() {
         setImageVariants(variants);
         return;
       }
-      const terms = parseSearchTerms(query);
+      const terms = parseSearchTerms(input);
       if (!terms.length) { setSearchGroups(null); setResults([]); return; }
       if (terms.length > 40) { setSearchError("Search up to 40 terms at a time. Previous results remain below."); return; }
       setSearchLoading(true);
@@ -387,6 +400,23 @@ export default function FlashcardsPage() {
       if (canUseCreator) {
         try { personal = (await listCreatorCards()).map(creatorCardToFlashcard); }
         catch { if (version === searchVersion.current) setSearchError("My Uploads could not be searched. Your library results are shown below."); }
+      }
+      if (!skipReview) {
+        if (!vocabularyRef.current) {
+          vocabularyRef.current = loadSearchVocabulary(supabase).catch((error) => { vocabularyRef.current = null; throw error; });
+        }
+        let vocabulary: string[];
+        try { vocabulary = await vocabularyRef.current; }
+        catch {
+          if (version === searchVersion.current) setSearchReview({ original: input, review: { suggestions: [], correctedTerms: terms }, unavailable: true });
+          return;
+        }
+        if (version !== searchVersion.current) return;
+        const review = buildSearchReview(terms, [...vocabulary, ...personal.map((card) => card.word)]);
+        if (review.suggestions.length > 0) {
+          setSearchReview({ original: input, review });
+          return;
+        }
       }
       const nextGroups: SearchGroup[] = [];
       const nextVariants: Record<string, FlashcardImageVariant[]> = {};
@@ -694,13 +724,14 @@ export default function FlashcardsPage() {
         onSearchAllTypes={() => { searchVersion.current += 1; setSearchLoading(false); setSearchError(""); setResults([]); setSearchGroups(null); setImageVariants({}); setIsMyCards(false); setSearchAllTypes(true); setActiveTheme(null); setOpenDropdown(null); }}
         activeTheme={activeTheme}
         query={query}
+        searchInputRef={searchInputRef}
         isMyCards={isMyCards}
         canUseCreator={canUseCreator}
         onSetOpenDropdown={setOpenDropdown}
         onSetActiveWordType={(type) => { searchVersion.current += 1; setSearchLoading(false); setResults([]); setSearchGroups(null); setSearchAllTypes(false); setActiveWordType(type); }}
         onSetActiveTheme={(theme) => { searchVersion.current += 1; setSearchLoading(false); setActiveTheme(theme); }}
         onSetQuery={(value) => { searchVersion.current += 1; setSearchLoading(false); setQuery(value); if (activeTheme) setActiveTheme(null); }}
-        onSearch={handleSearch}
+        onSearch={() => handleSearch()}
         onShowCatalog={() => { if (isMyCards) { setResults([]); setSearchGroups(null); setImageVariants({}); } setIsMyCards(false); }}
         onShowMyCards={showMyCards}
         onClearGrid={() => {
@@ -741,6 +772,20 @@ export default function FlashcardsPage() {
               : "Choose a topic or search for words to find flashcards."
           }
         /> : null}
+
+        {searchReview ? <SearchReviewDialog review={searchReview.review} unavailable={searchReview.unavailable} onEdit={() => {
+          setSearchReview(null);
+          window.requestAnimationFrame(() => searchInputRef.current?.focus({ preventScroll: true }));
+        }} onSearchOriginal={() => {
+          const original = searchReview.original;
+          setSearchReview(null);
+          void handleSearch(original, true);
+        }} onUseSuggestions={() => {
+          const corrected = searchReview.review.correctedTerms.join(", ");
+          setSearchReview(null);
+          setQuery(corrected);
+          void handleSearch(corrected, true);
+        }} /> : null}
 
         {creatingTerm ? <InlineCreatorDialog key={`${creatingTerm.index}:${creatingTerm.term}`} term={creatingTerm.term} canCreate={canUseCreator} accessLoading={billingLoading || !currentBilling && !billingError} accessError={billingError} onRetryAccess={refreshBilling} onClose={() => setCreatingTerm(null)} onCreated={(created) => {
           if (currentOwner.current !== creatingTerm.owner) { setCreatingTerm(null); return; }
@@ -860,7 +905,7 @@ export default function FlashcardsPage() {
         }}>Recover my tray</button></div>
       </GameFlowDialog> : null}
 
-      <button type="button" data-quick-start="tray-launcher" onClick={() => setTrayOpen(true)} aria-label={`View Lesson Tray, ${lessonTray.length} ${lessonTray.length === 1 ? "card" : "cards"}`} className="fixed bottom-4 right-4 z-[80] inline-flex items-center gap-2 rounded-full bg-[#285b39] px-4 py-3 text-sm font-bold text-white shadow-xl hover:bg-[#214b30]">View Lesson Tray <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[#285b39]">{lessonTray.length}</span></button>
+      {traySlot ? createPortal(<button type="button" data-quick-start="tray-launcher" onClick={() => setTrayOpen(true)} aria-label={`View Lesson Tray, ${lessonTray.length} ${lessonTray.length === 1 ? "card" : "cards"}`} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#285b39] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#214b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356d42]">View Lesson Tray <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[#285b39]">{lessonTray.length}</span></button>, traySlot) : null}
       {trayOpen ? <GameFlowDialog title={`Your lesson tray · ${lessonTray.length} cards`} onClose={() => setTrayOpen(false)} placement="bottom">
       <div data-quick-start-slot="tray" />
       <LessonTrayBar

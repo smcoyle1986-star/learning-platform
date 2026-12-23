@@ -16,6 +16,7 @@ type FlashcardSearchControlsProps = {
   onSearchAllTypes: () => void;
   activeTheme: string | null;
   query: string;
+  searchInputRef: React.RefObject<HTMLTextAreaElement | null>;
   isMyCards: boolean;
   canUseCreator: boolean;
   onSetOpenDropdown: (value: string | null) => void;
@@ -105,6 +106,7 @@ export default function FlashcardSearchControls({
   onSearchAllTypes,
   activeTheme,
   query,
+  searchInputRef,
   isMyCards,
   canUseCreator,
   onSetOpenDropdown,
@@ -131,6 +133,7 @@ export default function FlashcardSearchControls({
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
               <textarea
+                ref={searchInputRef}
                 rows={2}
                 aria-label="Search flashcards"
                 value={query}
