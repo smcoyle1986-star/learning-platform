@@ -14,6 +14,11 @@ try {
  await dialog.getByRole('button',{name:'Edit search'}).click();await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Search flashcards');assert.equal(await input.inputValue(),query);
  await search.click();await dialog.waitFor();await dialog.getByRole('button',{name:'Search as entered'}).click();await page.getByRole('heading',{name:'8. caaat play jump'}).waitFor();assert.equal(await input.inputValue(),query);
  await search.click();await dialog.waitFor();await dialog.getByRole('button',{name:'Use suggestions'}).click();await page.getByRole('heading',{name:'10. jump'}).waitFor();assert.equal(await input.inputValue(),'dog, walk, eat, hospital, big, bigger, grow, cat, play, jump');
+ const second='caat dog, play, palne, go';
+ await input.fill(second);await search.click();await dialog.waitFor();const text=await dialog.innerText();assert.match(text,/caat dog[\s\S]*cat, dog/);assert.match(text,/palne[\s\S]*plane/);assert.equal(await page.getByRole('dialog',{name:'Check your search'}).count(),1);
+ await dialog.getByRole('button',{name:'Edit search'}).click();await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Search flashcards');assert.equal(await input.inputValue(),second);
+ await search.click();await dialog.waitFor();await dialog.getByRole('button',{name:'Search as entered'}).click();await page.getByRole('heading',{name:'1. caat dog'}).waitFor();assert.equal(await input.inputValue(),second);
+ await search.click();await dialog.waitFor();await dialog.getByRole('button',{name:'Use suggestions'}).click();await page.getByRole('heading',{name:'5. go'}).waitFor();assert.equal(await input.inputValue(),'cat, dog, play, plane, go');await page.getByRole('heading',{name:'4. plane'}).waitFor();
  await input.fill('school bus');await search.click();await page.getByRole('heading',{name:'1. school bus'}).waitFor();assert.equal(await dialog.count(),0);
- assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log('PASS mixed spelling and commas, original and corrected searches, focus and preserved phrase');
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log('PASS mixed spelling and commas, multiple suggestions, original and corrected searches, focus and preserved phrase');
 }finally{await context.close();await browser.close()}

@@ -76,7 +76,7 @@ function correctSingleWord(key: string, known: Map<string, string>): string | nu
 }
 
 /** Find one unambiguous full segmentation, optionally allowing one spelling fix. */
-function segmentCatalogueWords(term: string, known: Map<string, string>, allowSpelling = false) {
+function segmentCatalogueWords(term: string, known: Map<string, string>, allowSpelling = false, minimumExact = 2) {
   const words = term.split(/\s+/u);
   if (words.length < 2 || words.length > 12) return null;
   type Segment = { pieces: string[]; corrections: number; exact: number };
@@ -102,7 +102,7 @@ function segmentCatalogueWords(term: string, known: Map<string, string>, allowSp
   }
   const options = visit(0, 0).filter((result) => result.pieces.length > 1 && (!allowSpelling || result.corrections === 1));
   if (options.length !== 1) return null;
-  if (allowSpelling && (options[0].exact < 2 || options[0].pieces.length < 3)) return null;
+  if (allowSpelling && (options[0].exact < minimumExact || options[0].pieces.length < minimumExact + 1)) return null;
   return options[0].pieces;
 }
 
@@ -127,7 +127,8 @@ export function buildSearchReview(terms: string[], vocabulary: string[]): Search
     }
     // A spelling error within a likely list is considered only when all the
     // other segments are known and the complete interpretation is unique.
-    const mixed = segmentCatalogueWords(term, known, true);
+    const hasKnownNeighbour = terms.length > 1 && knownTermCount > 0;
+    const mixed = segmentCatalogueWords(term, known, true, hasKnownNeighbour ? 1 : 2);
     if (mixed && (terms.length === 1 || knownTermCount > 0)) {
       suggestions.push({ original: term, suggested: mixed.join(", "), reason: "commas-and-spelling" });
       correctedTerms.push(...mixed);
