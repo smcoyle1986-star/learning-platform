@@ -113,12 +113,12 @@ export default function LessonTrayBar({
                 <ResponsiveStorageImage
                   src={resolveLessonImageUrl(card.image)}
                   alt={formatWord(card.word)}
-                  className="w-8 h-8 rounded-md object-cover border border-black/10 bg-white shrink-0"
-                  sizes="32px"
+                  className="w-16 h-16 rounded-md object-cover border border-black/10 bg-white shrink-0"
+                  sizes="64px"
                   widths={[160]}
                 />
               ) : (
-                <div className="w-8 h-8 rounded-md border border-dashed border-black/10 bg-white/70 shrink-0" />
+                <div className="w-16 h-16 rounded-md border border-dashed border-black/10 bg-white/70 shrink-0" />
               )}
               <span className="text-[11px] pr-1">{formatWord(card.word)}</span>
               <button

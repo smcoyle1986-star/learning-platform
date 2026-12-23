@@ -906,7 +906,7 @@ export default function FlashcardsPage() {
       </GameFlowDialog> : null}
 
       {traySlot ? createPortal(<button type="button" data-quick-start="tray-launcher" onClick={() => setTrayOpen(true)} aria-label={`View Lesson Tray, ${lessonTray.length} ${lessonTray.length === 1 ? "card" : "cards"}`} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#285b39] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#214b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356d42]">View Lesson Tray <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[#285b39]">{lessonTray.length}</span></button>, traySlot) : null}
-      {trayOpen ? <GameFlowDialog title={`Your lesson tray · ${lessonTray.length} cards`} onClose={() => setTrayOpen(false)} placement="bottom">
+      {trayOpen ? <GameFlowDialog title={`Your lesson tray · ${lessonTray.length} cards`} onClose={() => setTrayOpen(false)}>
       <div data-quick-start-slot="tray" />
       <LessonTrayBar
         editingLessonSetId={editingLessonSetId}

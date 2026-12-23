@@ -80,11 +80,46 @@ export function buildSearchReview(terms: string[], vocabulary: string[]): Search
     // Exact vocabulary and unsupported punctuation are always left as entered.
     if (!key || known.has(key) || !/^[\p{L}\p{N}\s'’-]+$/u.test(term)) { correctedTerms.push(term); continue; }
     const pieces = segmentCatalogueWords(term, known);
-    // A short phrase is ambiguous. Require a longer run or several list entries with a known neighbour.
-    if (pieces && ((terms.length === 1 && pieces.length >= 3) || (terms.length >= 3 && knownTermCount > 0))) {
+    // A lone two-word phrase is ambiguous; a separated list with a known neighbour is stronger evidence.
+    if (pieces && ((terms.length === 1 && pieces.length >= 3) || (terms.length > 1 && knownTermCount > 0))) {
       suggestions.push({ original: term, suggested: pieces.join(", "), reason: "commas" });
       correctedTerms.push(...pieces);
       continue;
+    }
+    // A doubled key or an adjacent transposition can identify a short word without
+    // treating every one-letter difference between valid short words as a typo.
+    if (/^[\p{L}]+$/u.test(key) && key.length >= 3 && key.length <= 40) {
+      const characters = Array.from(key);
+      const doubled = new Set<string>();
+      for (let index = 1; index < characters.length; index += 1) {
+        if (characters[index] !== characters[index - 1]) continue;
+        const candidate = characters.filter((_, position) => position !== index).join("");
+        if (candidate.length >= 3 && known.has(candidate)) doubled.add(candidate);
+      }
+      if (doubled.size === 1) {
+        const suggested = known.get([...doubled][0])!;
+        suggestions.push({ original: term, suggested, reason: "spelling" });
+        correctedTerms.push(suggested);
+        continue;
+      }
+      if (doubled.size > 1) { correctedTerms.push(term); continue; }
+      if (characters.length === 3) {
+        const transposed = new Set<string>();
+        for (let index = 0; index < characters.length - 1; index += 1) {
+          if (characters[index] === characters[index + 1]) continue;
+          const candidate = [...characters];
+          [candidate[index], candidate[index + 1]] = [candidate[index + 1], candidate[index]];
+          const word = candidate.join("");
+          if (known.has(word)) transposed.add(word);
+        }
+        if (transposed.size === 1) {
+          const suggested = known.get([...transposed][0])!;
+          suggestions.push({ original: term, suggested, reason: "spelling" });
+          correctedTerms.push(suggested);
+          continue;
+        }
+        if (transposed.size > 1) { correctedTerms.push(term); continue; }
+      }
     }
     // Avoid aggressive guesses for short terms and display every change for consent.
     if (key.length >= 4 && key.length <= 40) {

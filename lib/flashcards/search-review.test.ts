@@ -20,8 +20,26 @@ test("ambiguous segmentations and ambiguous spelling candidates are not guessed"
   assert.deepEqual(buildSearchReview(["red car"], ["red", "car", "red car", "red car wash"]).suggestions, []);
   assert.deepEqual(buildSearchReview(["shart"], ["shark", "shirt"]).suggestions, []);
   assert.deepEqual(buildSearchReview(["apple pie"], ["apple", "pie"]).suggestions, []);
-  assert.deepEqual(buildSearchReview(["apple pie", "cat"], ["apple", "pie", "cat"]).suggestions, []);
+  const original = ["apple pie", "cat"];
+  const review = buildSearchReview(original, ["apple", "pie", "cat"]);
+  assert.deepEqual(original, ["apple pie", "cat"]);
+  assert.deepEqual(review.correctedTerms, ["apple", "pie", "cat"]);
   assert.deepEqual(buildSearchReview(["chicken"], ["chickens"]).suggestions, []);
+});
+
+test("suggests missing commas when the only other term is a known phrase", () => {
+  const original = ["cat dog", "school bus"];
+  const review = buildSearchReview(original, words);
+  assert.deepEqual(review.correctedTerms, ["cat", "dog", "school bus"]);
+  assert.deepEqual(original, ["cat dog", "school bus"]);
+  assert.equal(review.suggestions.length, 1);
+});
+
+test("suggests high-confidence short-word typos while leaving ambiguous short words intact", () => {
+  assert.deepEqual(buildSearchReview(["caat"], [...words, "coat"]).correctedTerms, ["cat"]);
+  assert.deepEqual(buildSearchReview(["cta"], words).correctedTerms, ["cat"]);
+  assert.deepEqual(buildSearchReview(["cot"], ["cat", "cut"]).suggestions, []);
+  assert.deepEqual(buildSearchReview(["school bus"], words).suggestions, []);
 });
 
 test("recognizes one typo including a transposition but rejects larger edits", () => {
