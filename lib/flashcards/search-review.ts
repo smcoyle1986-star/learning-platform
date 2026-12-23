@@ -21,7 +21,7 @@ export async function loadSearchVocabulary(supabase: SupabaseClient): Promise<st
   return tables.flat();
 }
 
-export type SearchSuggestion = { original: string; suggested: string; reason: "commas" | "spelling" };
+export type SearchSuggestion = { original: string; suggested: string; reason: "commas" | "spelling" | "commas-and-spelling" };
 export type SearchReview = { suggestions: SearchSuggestion[]; correctedTerms: string[] };
 
 /** One edit or one adjacent transposition. Results are only suggestions. */
@@ -42,30 +42,68 @@ export function isOneTypingEdit(first: string, second: string) {
   return true;
 }
 
-/** Only split where the entire input has one unambiguous catalogue segmentation. */
-function segmentCatalogueWords(term: string, known: Map<string, string>) {
+/** Suggest a unique typing correction; repeated keystrokes may occur more than once. */
+function correctSingleWord(key: string, known: Map<string, string>): string | null {
+  if (!/^[\p{L}]+$/u.test(key) || key.length < 3 || key.length > 40 || known.has(key)) return null;
+  const chars = Array.from(key), repeated = new Set<string>();
+  for (let start = 0; start < chars.length;) {
+    let end = start + 1;
+    while (end < chars.length && chars[end] === chars[start]) end += 1;
+    for (let remove = 1; remove < end - start; remove += 1) {
+      const candidate = [...chars.slice(0, start), ...chars.slice(start + remove)].join("");
+      if (candidate.length >= 3 && known.has(candidate)) repeated.add(candidate);
+    }
+    start = end;
+  }
+  if (repeated.size === 1) return known.get([...repeated][0])!;
+  if (repeated.size > 1) return null;
+  if (chars.length === 3) {
+    const transposed = new Set<string>();
+    for (let index = 0; index < chars.length - 1; index += 1) {
+      if (chars[index] === chars[index + 1]) continue;
+      const candidate = [...chars];
+      [candidate[index], candidate[index + 1]] = [candidate[index + 1], candidate[index]];
+      const word = candidate.join("");
+      if (known.has(word)) transposed.add(word);
+    }
+    if (transposed.size === 1) return known.get([...transposed][0])!;
+    if (transposed.size > 1) return null;
+  }
+  if (key.length < 4) return null;
+  const possibleRoots = new Set(possibleInflectionRoots(key));
+  const candidates = [...known.keys()].filter((candidate) => candidate.length >= 4 && !possibleRoots.has(candidate) && !possibleInflectionRoots(candidate).includes(key) && isOneTypingEdit(key, candidate));
+  return candidates.length === 1 ? known.get(candidates[0])! : null;
+}
+
+/** Find one unambiguous full segmentation, optionally allowing one spelling fix. */
+function segmentCatalogueWords(term: string, known: Map<string, string>, allowSpelling = false) {
   const words = term.split(/\s+/u);
   if (words.length < 2 || words.length > 12) return null;
-  const memo = new Map<number, string[][]>();
-  function visit(offset: number): string[][] {
-    if (offset === words.length) return [[]];
-    const cached = memo.get(offset);
+  type Segment = { pieces: string[]; corrections: number; exact: number };
+  const memo = new Map<string, Segment[]>();
+  function visit(offset: number, corrections: number): Segment[] {
+    if (offset === words.length) return [{ pieces: [], corrections, exact: 0 }];
+    const cacheKey = `${offset}:${corrections}`;
+    const cached = memo.get(cacheKey);
     if (cached) return cached;
-    const options: string[][] = [];
+    const options: Segment[] = [];
     for (let end = offset + 1; end <= Math.min(words.length, offset + 5); end += 1) {
       const part = words.slice(offset, end).join(" ");
-      if (!known.has(normalizeSearchTerm(part))) continue;
-      for (const rest of visit(end)) {
-        options.push([part, ...rest]);
-        if (options.length > 1) break;
+      const key = normalizeSearchTerm(part);
+      const exact = known.has(key);
+      const corrected = !exact && allowSpelling && corrections === 0 && end === offset + 1 ? correctSingleWord(key, known) : null;
+      if (!exact && !corrected) continue;
+      for (const rest of visit(end, corrections + (corrected ? 1 : 0))) {
+        options.push({ pieces: [corrected ?? part, ...rest.pieces], corrections: rest.corrections, exact: rest.exact + (exact ? 1 : 0) });
       }
-      if (options.length > 1) break;
     }
-    memo.set(offset, options);
+    memo.set(cacheKey, options);
     return options;
   }
-  const options = visit(0).filter((parts) => parts.length > 1);
-  return options.length === 1 ? options[0] : null;
+  const options = visit(0, 0).filter((result) => result.pieces.length > 1 && (!allowSpelling || result.corrections === 1));
+  if (options.length !== 1) return null;
+  if (allowSpelling && (options[0].exact < 2 || options[0].pieces.length < 3)) return null;
+  return options[0].pieces;
 }
 
 export function buildSearchReview(terms: string[], vocabulary: string[]): SearchReview {
@@ -87,51 +125,19 @@ export function buildSearchReview(terms: string[], vocabulary: string[]): Search
       correctedTerms.push(...pieces);
       continue;
     }
-    // A doubled key or an adjacent transposition can identify a short word without
-    // treating every one-letter difference between valid short words as a typo.
-    if (/^[\p{L}]+$/u.test(key) && key.length >= 3 && key.length <= 40) {
-      const characters = Array.from(key);
-      const doubled = new Set<string>();
-      for (let index = 1; index < characters.length; index += 1) {
-        if (characters[index] !== characters[index - 1]) continue;
-        const candidate = characters.filter((_, position) => position !== index).join("");
-        if (candidate.length >= 3 && known.has(candidate)) doubled.add(candidate);
-      }
-      if (doubled.size === 1) {
-        const suggested = known.get([...doubled][0])!;
-        suggestions.push({ original: term, suggested, reason: "spelling" });
-        correctedTerms.push(suggested);
-        continue;
-      }
-      if (doubled.size > 1) { correctedTerms.push(term); continue; }
-      if (characters.length === 3) {
-        const transposed = new Set<string>();
-        for (let index = 0; index < characters.length - 1; index += 1) {
-          if (characters[index] === characters[index + 1]) continue;
-          const candidate = [...characters];
-          [candidate[index], candidate[index + 1]] = [candidate[index + 1], candidate[index]];
-          const word = candidate.join("");
-          if (known.has(word)) transposed.add(word);
-        }
-        if (transposed.size === 1) {
-          const suggested = known.get([...transposed][0])!;
-          suggestions.push({ original: term, suggested, reason: "spelling" });
-          correctedTerms.push(suggested);
-          continue;
-        }
-        if (transposed.size > 1) { correctedTerms.push(term); continue; }
-      }
+    // A spelling error within a likely list is considered only when all the
+    // other segments are known and the complete interpretation is unique.
+    const mixed = segmentCatalogueWords(term, known, true);
+    if (mixed && (terms.length === 1 || knownTermCount > 0)) {
+      suggestions.push({ original: term, suggested: mixed.join(", "), reason: "commas-and-spelling" });
+      correctedTerms.push(...mixed);
+      continue;
     }
-    // Avoid aggressive guesses for short terms and display every change for consent.
-    if (key.length >= 4 && key.length <= 40) {
-      const possibleRoots = new Set(possibleInflectionRoots(key));
-      const candidates = [...known.keys()].filter((candidate) => candidate.length >= 4 && !possibleRoots.has(candidate) && !possibleInflectionRoots(candidate).includes(key) && isOneTypingEdit(key, candidate));
-      if (candidates.length === 1) {
-        const suggested = known.get(candidates[0])!;
-        suggestions.push({ original: term, suggested, reason: "spelling" });
-        correctedTerms.push(suggested);
-        continue;
-      }
+    const corrected = correctSingleWord(key, known);
+    if (corrected) {
+      suggestions.push({ original: term, suggested: corrected, reason: "spelling" });
+      correctedTerms.push(corrected);
+      continue;
     }
     correctedTerms.push(term);
   }
@@ -150,7 +156,7 @@ export function applyLearnedReview(terms: string[], vocabulary: string[], review
       const candidates = learned.filter(p => p.original === key && p.verdict === 'promote' && known.has(p.suggested) && isOneTypingEdit(key, p.suggested) && !possibleInflectionRoots(key).includes(p.suggested) && !possibleInflectionRoots(p.suggested).includes(key));
       if (candidates.length === 1) suggestion = { original: term, suggested: candidates[0].suggested, reason: 'spelling' };
     }
-    if (suggestion) { suggestions.push(suggestion); correctedTerms.push(...(suggestion.reason === 'commas' ? suggestion.suggested.split(', ') : [suggestion.suggested])); }
+    if (suggestion) { suggestions.push(suggestion); correctedTerms.push(...(suggestion.reason !== 'spelling' ? suggestion.suggested.split(', ') : [suggestion.suggested])); }
     else correctedTerms.push(term);
   }
   return { suggestions, correctedTerms };

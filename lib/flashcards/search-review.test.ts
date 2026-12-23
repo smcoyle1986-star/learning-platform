@@ -70,3 +70,23 @@ test("vocabulary review paginates the catalogue rather than dropping words past 
   assert.ok(vocabulary.includes("word1000"));
   assert.ok(calls.some(([table, from]) => table === "nouns" && from === 1000));
 });
+
+test("reviews missing commas and repeated typing together without changing other terms", async () => {
+  const { applyLearnedReview } = await import("./search-review");
+  const vocabulary = [...words, "jump", "big"];
+  const original = ["dog", "walk", "eat", "hospital", "big", "bigger", "grow", "caaat play jump"];
+  const review = buildSearchReview(original, vocabulary);
+  assert.deepEqual(review.suggestions, [{ original: "caaat play jump", suggested: "cat, play, jump", reason: "commas-and-spelling" }]);
+  assert.deepEqual(review.correctedTerms, ["dog", "walk", "eat", "hospital", "big", "bigger", "grow", "cat", "play", "jump"]);
+  assert.deepEqual(applyLearnedReview(original, vocabulary, review, []).correctedTerms, review.correctedTerms);
+  assert.equal(original.at(-1), "caaat play jump");
+  assert.deepEqual(buildSearchReview(["caaat"], vocabulary).correctedTerms, ["cat"]);
+});
+
+test("preserves known phrases and leaves uncertain mixed searches unchanged", () => {
+  assert.deepEqual(buildSearchReview(["school bus"], [...words, "school", "bus"]).suggestions, []);
+  assert.deepEqual(buildSearchReview(["caaat blue whale"], [...words, "blue"]).suggestions, []);
+  assert.deepEqual(buildSearchReview(["caaat play jump"], [...words, "jump", "caat"]).suggestions, []);
+  assert.deepEqual(buildSearchReview(["caaat play"], words).suggestions, []);
+  assert.deepEqual(buildSearchReview(["caaat play jump"], [...words, "jump", "play jump"]).suggestions, []);
+});
