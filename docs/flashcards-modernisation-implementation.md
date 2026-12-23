@@ -49,3 +49,5 @@ The isolated preview adds synthetic `plane`, `go`, `eat dinner` and `color` entr
 ## Persistent learning candidate
 
 A disabled-by-default persistent adapter, additive candidate migration, site-wide consent integration and daily expiry endpoint are implemented. Local tests use an embedded PostgreSQL database and synthetic authentication; no staging or production changes have been made. The earlier in-memory fixture remains solely for the interactive preview. The staging prerequisites, operational limitations and approval steps are in `docs/flashcards-learning-release/staging-review.md`.
+
+Validated historical suggestion outcomes are retained without vote counts or contributor keys. A prospective outcome remains pending until all feedback in its qualifying 30-day cohort has expired; withdrawal of any still-present feedback for the pair invalidates that pending outcome. Fresh votes must independently meet the existing thresholds to override and eventually revise a historical outcome. See the staging review for limitations, retention and withdrawal implications.
