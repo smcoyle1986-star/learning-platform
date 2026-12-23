@@ -19,7 +19,8 @@ import FlashcardResultsGrid from "@/components/flashcards/FlashcardResultsGrid";
 import FlashcardSearchResults from "@/components/flashcards/FlashcardSearchResults";
 import InlineCreatorDialog from "@/components/flashcards/InlineCreatorDialog";
 import SearchReviewDialog from "@/components/flashcards/SearchReviewDialog";
-import { buildSearchReview, loadSearchVocabulary, type SearchReview } from "@/lib/flashcards/search-review";
+import { applyLearnedReview, buildSearchReview, loadSearchVocabulary, type SearchReview } from "@/lib/flashcards/search-review";
+import { readLearnedSuggestions, recordSuggestionFeedback } from "@/lib/flashcards/search-learning-client";
 import { shouldOfferSavedLessonReload } from "@/lib/flashcards/lesson-reload";
 import { catalogQueryTerm, groupSearchResults, isCurrentBillingSnapshot, parseSearchTerms, possibleInflectionRoots, SEARCH_WORD_TYPES, type SearchGroup } from "@/lib/flashcards/search";
 import LessonTrayBar from "@/components/flashcards/LessonTrayBar";
@@ -412,7 +413,10 @@ export default function FlashcardsPage() {
           return;
         }
         if (version !== searchVersion.current) return;
-        const review = buildSearchReview(terms, [...vocabulary, ...personal.map((card) => card.word)]);
+        const allWords = [...vocabulary, ...personal.map((card) => card.word)];
+        const learned = await readLearnedSuggestions();
+        if (version !== searchVersion.current) return;
+        const review = applyLearnedReview(terms, allWords, buildSearchReview(terms, allWords), learned);
         if (review.suggestions.length > 0) {
           setSearchReview({ original: input, review });
           return;
@@ -778,10 +782,12 @@ export default function FlashcardsPage() {
           window.requestAnimationFrame(() => searchInputRef.current?.focus({ preventScroll: true }));
         }} onSearchOriginal={() => {
           const original = searchReview.original;
+          void recordSuggestionFeedback(searchReview.review.suggestions, "reject", currentOwner.current);
           setSearchReview(null);
           void handleSearch(original, true);
         }} onUseSuggestions={() => {
           const corrected = searchReview.review.correctedTerms.join(", ");
+          void recordSuggestionFeedback(searchReview.review.suggestions, "accept", currentOwner.current);
           setSearchReview(null);
           setQuery(corrected);
           void handleSearch(corrected, true);

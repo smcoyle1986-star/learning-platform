@@ -1,3 +1,4 @@
+import type { LearningPair } from "@/lib/flashcards/search-learning";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeSearchTerm, possibleInflectionRoots } from "@/lib/flashcards/search";
 
@@ -133,6 +134,24 @@ export function buildSearchReview(terms: string[], vocabulary: string[]): Search
       }
     }
     correctedTerms.push(term);
+  }
+  return { suggestions, correctedTerms };
+}
+
+/** Apply only aggregated, high-confidence local feedback; never change a known term. */
+export function applyLearnedReview(terms: string[], vocabulary: string[], review: SearchReview, learned: LearningPair[]): SearchReview {
+  const known = new Set(vocabulary.map(normalizeSearchTerm));
+  const suggestions: SearchSuggestion[] = [], correctedTerms: string[] = [];
+  for (const term of terms) {
+    const key = normalizeSearchTerm(term);
+    let suggestion = review.suggestions.find(s => s.original === term);
+    if (suggestion?.reason === 'spelling' && learned.some(p => p.original === key && p.suggested === normalizeSearchTerm(suggestion!.suggested) && p.verdict === 'suppress')) suggestion = undefined;
+    else if (!suggestion && !known.has(key)) {
+      const candidates = learned.filter(p => p.original === key && p.verdict === 'promote' && known.has(p.suggested) && isOneTypingEdit(key, p.suggested) && !possibleInflectionRoots(key).includes(p.suggested) && !possibleInflectionRoots(p.suggested).includes(key));
+      if (candidates.length === 1) suggestion = { original: term, suggested: candidates[0].suggested, reason: 'spelling' };
+    }
+    if (suggestion) { suggestions.push(suggestion); correctedTerms.push(...(suggestion.reason === 'commas' ? suggestion.suggested.split(', ') : [suggestion.suggested])); }
+    else correctedTerms.push(term);
   }
   return { suggestions, correctedTerms };
 }
