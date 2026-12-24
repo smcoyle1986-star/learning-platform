@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-const db=new PGlite();await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;');await db.exec(await readFile('docs/flashcards-learning-release/migration.sql','utf8'));
+const db=new PGlite();await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;');await db.exec(await readFile('docs/flashcards-learning-release/migration.sql','utf8'));await db.exec(await readFile('docs/flashcards-learning-release/retention-12-months.sql','utf8'));
 const users=Object.fromEntries(['a','b','c','d','u'].map((x,i)=>[`token-${x}`,`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`]));
 const vocabulary={nouns:['cat','cut','dog','plane'],verbs:['play'],adjectives:['color'],phonics:[],prepositions:[]};
 let failWithdrawOnce=false, failSnapshotOnce=false;

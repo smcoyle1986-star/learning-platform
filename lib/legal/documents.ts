@@ -174,7 +174,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           "Security and access logs: normally up to 12 months, longer where needed to investigate an incident or prevent abuse.",
           "Content reports, complaints and enforcement records: normally up to three years after closure, longer where litigation, safeguarding or legal obligations require.",
           "Cookie-consent records: for as long as needed to demonstrate and respect the latest preference.",
-          "Individual suggestion feedback: normally deleted after 30 days by the next daily cleanup. A validated historical outcome may be retained without contributor identifiers or vote totals; pseudonymous withdrawal markers are normally deleted after 31 days by the next daily cleanup to prevent delayed requests restoring withdrawn feedback.",
+          "Individual suggestion feedback: normally deleted after 30 days by the next daily cleanup. A validated historical outcome may be retained without contributor identifiers or vote totals until 12 months after its last independently validated outcome. It is no longer used after that time and is normally removed by the next daily cleanup; pseudonymous withdrawal markers are normally deleted after 31 days by the next daily cleanup to prevent delayed requests restoring withdrawn feedback.",
         ],
       },
       {

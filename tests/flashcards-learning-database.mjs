@@ -11,6 +11,9 @@ const snapshot=async()=>(await db.query('select * from public.flashcard_learning
 try {
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;');
  await db.exec(await readFile('docs/flashcards-learning-release/migration.sql','utf8'));
+ await db.exec(await readFile('docs/flashcards-learning-release/retention-12-months.sql','utf8'));
+ await assert.rejects(db.exec(await readFile('docs/flashcards-learning-release/retention-12-months.sql','utf8')), /Expected original learning functions/);
+ await db.exec('ROLLBACK');
  for(const role of ['anon','authenticated']) {
   const p=await db.query("select has_table_privilege($1,'public.flashcard_learning_votes','select') as read, has_function_privilege($1,'public.flashcard_learning_snapshot()','execute') as rpc",[role]);
   assert.deepEqual(p.rows[0],{read:false,rpc:false});
@@ -67,6 +70,26 @@ try {
  assert.equal((await snapshot()).find(row=>row.original==='peen').verdict,'promote','pending outcome seals after all contributor feedback expires');
  const retained=(await db.query('select original,suggested,verdict,evaluated_at from public.flashcard_learning_outcomes order by original')).rows;assert.equal(retained.length,3);assert.deepEqual(Object.keys(retained[0]).sort(),['evaluated_at','original','suggested','verdict']);
  const checks=await db.exec(await readFile('docs/flashcards-learning-release/verify.sql','utf8'));assert.equal(checks[0].rows.length,6);assert.ok(checks[0].rows.every(row=>row.relrowsecurity&&!row.anon_can_read&&!row.account_can_read&&!row.service_can_read));assert.equal(checks[1].rows.length,6);assert.ok(checks[1].rows.every(row=>row.prosecdef&&!row.anon_can_execute&&!row.account_can_execute&&(['flashcard_learning_qualify','flashcard_learning_finalize'].includes(row.proname) ? !row.service_can_execute : row.service_can_execute)));
+ // A sealed result cannot be served after its 12-month validation window,
+ // even if the scheduler is delayed. Cleanup removes only expired outcomes.
+ await db.exec("insert into public.flashcard_learning_outcomes values ('olde','old','promote',now()-interval '12 months'),('recentt','recent','promote',now()-interval '11 months')");
+ assert.equal((await snapshot()).some(row=>row.original==='olde'),false,'expired outcome is hidden before cleanup');
+ assert.equal((await snapshot()).some(row=>row.original==='recentt'),true,'unexpired outcome remains visible');
+ await db.exec('select public.flashcard_learning_expire()');
+ assert.equal(Number((await db.query("select count(*) as n from public.flashcard_learning_outcomes where original='olde'")).rows[0].n),0,'cleanup deletes expired outcome');
+ assert.equal(Number((await db.query("select count(*) as n from public.flashcard_learning_outcomes where original='recentt'")).rows[0].n),1,'cleanup preserves unexpired outcome');
+ // A fresh, independently qualifying cohort can reinstate and refresh it.
+ await record(701,'account','olde','old'); await record(702,'account','olde','old');
+ assert.equal((await snapshot()).some(row=>row.original==='olde'),false,'historical outcome is not counted toward fresh threshold');
+ await record(703,'account','olde','old');
+ assert.equal((await snapshot()).find(row=>row.original==='olde').verdict,'promote');
+ await db.exec("update public.flashcard_learning_votes set created_at=now()-interval '31 days' where original='olde';select public.flashcard_learning_expire()");
+ assert.equal((await snapshot()).find(row=>row.original==='olde').verdict,'promote','newly validated outcome starts a new retention period');
+ await db.exec(await readFile('docs/flashcards-learning-release/retention-12-months-rollback.sql','utf8'));
+ await db.exec("insert into public.flashcard_learning_outcomes values ('rollbackk','rollback','promote',now()-interval '13 months')");
+ assert.equal((await snapshot()).some(row=>row.original==='rollbackk'),true,'rollback restores the original snapshot behavior');
+ await db.exec(await readFile('docs/flashcards-learning-release/retention-12-months.sql','utf8'));
+ assert.equal((await snapshot()).some(row=>row.original==='rollbackk'),false,'retention can be reapplied after a verified rollback');
  await db.exec(await readFile('docs/flashcards-learning-release/rollback.sql','utf8'));assert.equal((await db.query("select to_regclass('public.flashcard_learning_votes') as name")).rows[0].name,null);
  console.log('PASS embedded PostgreSQL: permissions, thresholds, guest cap, deduplication, persistence, withdrawal, limits and expiry');
 } finally {await db.close();await rm(dir,{recursive:true,force:true})}
