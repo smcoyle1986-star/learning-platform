@@ -367,6 +367,8 @@ export default function GameHeader({
           </Button>
         </div>
 
+        <div id="site-lesson-tray-slot" className="relative z-10" />
+
         {isFullscreen ? (
           <div className="flex items-center gap-1 sm:hidden">
             {onToggleMobileScore ? (

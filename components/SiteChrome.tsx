@@ -17,5 +17,5 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   // regular site header here would place it above the game's fixed controls.
   if ((pathname.startsWith("/games/") && !["/games/topics", "/games/custom"].includes(pathname))) return null;
 
-  return <div data-site-header className={`sticky top-0 z-[110] transition-shadow duration-200 ${scrolled ? "shadow-[0_5px_18px_rgba(38,67,43,0.13)]" : ""}`}>{children}{pathname === "/flashcards" ? <div className="border-t border-[#d7e5d3] bg-[#f2f7ee] px-4 py-1.5"><div id="flashcards-tray-slot" className="mx-auto flex min-h-9 max-w-7xl justify-end" /></div> : null}</div>;
+  return <div data-site-header className={`sticky top-0 z-[110] transition-shadow duration-200 ${scrolled ? "shadow-[0_5px_18px_rgba(38,67,43,0.13)]" : ""}`}>{children}<div className="border-t border-[#d7e5d3] bg-[#f2f7ee] px-4 py-1.5"><div id={pathname === "/flashcards" ? "flashcards-tray-slot" : "site-lesson-tray-slot"} className="mx-auto flex min-h-9 max-w-7xl justify-end" /></div></div>;
 }

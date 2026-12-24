@@ -317,8 +317,8 @@ export default function GamesLandingPage() {
                 <Gamepad2 size={13} className="text-[var(--color-accent)]" />
                 {lessonTray.length} cards ready
               </span>
-              <button onClick={() => (window.location.href = "/flashcards")} className="btn btn-secondary px-3 py-2 text-xs">
-                {user ? "Add cards" : "Go back to Flashcards"}
+              <button onClick={() => window.dispatchEvent(new Event("classendo:open-lesson-tray"))} className="btn btn-secondary px-3 py-2 text-xs">
+                Manage cards
               </button>
             </div>
           </div>

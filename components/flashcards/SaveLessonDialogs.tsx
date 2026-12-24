@@ -44,7 +44,7 @@ function ModalShell({
   children,
   onClose,
   labelledBy,
-  layer = "z-50",
+  layer = "z-[120]",
 }: {
   children: ReactNode;
   onClose: () => void;
@@ -224,7 +224,7 @@ export default function SaveLessonDialogs({
       ) : null}
 
       {showSaveLimitModal ? (
-        <ModalShell onClose={onCloseSaveLimitModal} labelledBy="save-limit-title" layer="z-[60]">
+        <ModalShell onClose={onCloseSaveLimitModal} labelledBy="save-limit-title" layer="z-[130]">
           <ModalHeading
             eyebrow="My Page storage"
             title="My Page save limit reached"
@@ -247,7 +247,7 @@ export default function SaveLessonDialogs({
       ) : null}
 
       {showSaveSuccessModal ? (
-        <ModalShell onClose={onCloseSaveSuccessModal} labelledBy="save-success-title" layer="z-[60]">
+        <ModalShell onClose={onCloseSaveSuccessModal} labelledBy="save-success-title" layer="z-[130]">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#e8f2e2] text-[#638054]">
             <CheckCircle2 size={26} />
           </div>

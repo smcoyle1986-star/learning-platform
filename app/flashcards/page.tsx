@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Presentation } from "lucide-react";
 import GameVocabularyReturn from "@/components/games/GameVocabularyReturn";
+import ActivityReturnBanner from "@/components/shared/ActivityReturnBanner";
 import { GameFlowDialog } from "@/components/games/GameFlowDialog";
 import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import { PAGE_CONTENT } from "@/lib/seo/page-content";
@@ -314,6 +315,16 @@ export default function FlashcardsPage() {
       mounted = false;
     };
   }, [authLoading, setLastSavedTray, user]);
+
+  useEffect(() => {
+    if (authLoading || !lessonTrayReady || loadedTrayOwner !== (user?.id ?? "guest")) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("save_tray") !== "1") return;
+    params.delete("save_tray");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+    if (user) setShowSaveModal(true); else setGuestPrompt("save");
+  }, [authLoading, lessonTrayReady, loadedTrayOwner, user, setShowSaveModal]);
 
   useEffect(() => {
     if (!user || !lessonTrayReady || new URLSearchParams(window.location.search).get("save_exit") !== "1") return;
@@ -688,6 +699,7 @@ export default function FlashcardsPage() {
       }
     >
       <GameVocabularyReturn />
+      <ActivityReturnBanner />
       <header className="mx-auto max-w-[1500px] px-4 pb-1 pt-4 md:px-6">
         <h1 className="mb-3 text-3xl font-bold text-black sm:text-4xl">Flashcards</h1>
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#cbdcbe] bg-[#eaf3e3] px-4 py-3" aria-label="Use your lesson">

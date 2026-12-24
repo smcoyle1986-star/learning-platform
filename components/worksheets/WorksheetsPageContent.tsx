@@ -68,7 +68,7 @@ export default function WorksheetsPageContent({
   const showDemoCompletion = forceDemo
     ? shouldShowDemoCompletion
     : searchParams.get("demo_complete") !== "1";
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { access, canAccessWorksheetType } = useBillingAccess();
   const featuredWorksheetTypeId = access?.featuredWorksheetType ?? getFeaturedWeeklyWorksheetType();
 
@@ -92,6 +92,45 @@ export default function WorksheetsPageContent({
   const [isPrinting, setIsPrinting] = useState(false);
   const [showDemoCompletionModal, setShowDemoCompletionModal] = useState(isDemo && showDemoCompletion);
   const [showDemoWorksheetHelp, setShowDemoWorksheetHelp] = useState(false);
+
+  // Save the current worksheet before opening Flashcards. The return URL never
+  // reloads a saved worksheet over the newly edited tray.
+  useEffect(() => {
+    if (!user?.id || isDemo) return;
+    const key = `classendo-worksheet-return:${encodeURIComponent(user.id)}`;
+    const preserve = (event: Event) => {
+      const detail = (event as CustomEvent<{ saved: boolean }>).detail;
+      try {
+        const value = JSON.stringify({ draft, worksheetId, worksheetName, worksheetIsPublic });
+        sessionStorage.setItem(key, value);
+        detail.saved = sessionStorage.getItem(key) === value;
+      } catch { detail.saved = false; }
+    };
+    window.addEventListener("classendo:preserve-worksheet", preserve);
+    return () => window.removeEventListener("classendo:preserve-worksheet", preserve);
+  }, [user?.id, isDemo, draft, worksheetId, worksheetName, worksheetIsPublic]);
+
+  useEffect(() => {
+    if (authLoading || !user?.id || isDemo || searchParams.get("resume_tray_edit") !== "1") return;
+    const key = `classendo-worksheet-return:${encodeURIComponent(user.id)}`;
+    const frame = requestAnimationFrame(() => {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return;
+        const saved = JSON.parse(raw) as { draft?: WorksheetDraft; worksheetId?: string | null; worksheetName?: string; worksheetIsPublic?: boolean };
+        if (!saved.draft || typeof saved.draft !== "object") return;
+        setDraft(saved.draft);
+        setWorksheetId(typeof saved.worksheetId === "string" ? saved.worksheetId : null);
+        setWorksheetName(typeof saved.worksheetName === "string" ? saved.worksheetName : "");
+        setWorksheetIsPublic(Boolean(saved.worksheetIsPublic));
+        sessionStorage.removeItem(key);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("resume_tray_edit");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      } catch { /* Keep the saved snapshot for recovery. */ }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [authLoading, user?.id, isDemo, searchParams]);
 
   useEffect(() => {
     if (isDemo) {
@@ -489,10 +528,10 @@ export default function WorksheetsPageContent({
               <p className="text-xs text-[var(--color-text-muted)]">{trayDescription}</p>
             </div>
             {!isDemo ? <button
-              onClick={() => (window.location.href = "/flashcards")}
+              onClick={() => window.dispatchEvent(new Event("classendo:open-lesson-tray"))}
               className="btn btn-secondary shrink-0 px-3 py-1.5 text-sm"
             >
-              {user ? "Add Cards" : "Go back to Flashcards"}
+              Manage cards
             </button> : null}
           </div>
 

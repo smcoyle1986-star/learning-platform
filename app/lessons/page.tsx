@@ -137,12 +137,16 @@ export default function LessonsPage() {
   useEffect(() => {
     if (authLoading || !draftHydrated || loading || user || lessons.length === 0) return;
     const guestLesson = lessons[0];
+    const resumingEdit = new URLSearchParams(window.location.search).get("resume_tray_edit") === "1";
     setDraft((current) => {
       if (
         current.selectedLessonId === guestLesson.id
         && current.stages.length > 0
       ) {
         return current;
+      }
+      if (resumingEdit && current.stages.length > 0) {
+        return { ...current, selectedLessonId: guestLesson.id };
       }
       return buildLessonPlanDraft(
         guestLesson,
@@ -151,7 +155,12 @@ export default function LessonsPage() {
         current.preferences,
       );
     });
-  }, [authLoading, draftHydrated, lessons, loading, user]);
+    if (resumingEdit && draft.selectedLessonId === guestLesson.id && draft.stages.length > 0) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("resume_tray_edit");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, [authLoading, draftHydrated, draft.selectedLessonId, draft.stages.length, lessons, loading, user]);
 
   useEffect(() => {
     if (!draftHydrated || authLoading) return;

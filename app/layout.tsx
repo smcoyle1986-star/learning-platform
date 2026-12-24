@@ -10,6 +10,7 @@ import BrandButton from "@/components/BrandButton";
 import SiteNavigation from "@/components/SiteNavigation";
 import MobileSiteHeader from "@/components/MobileSiteHeader";
 import SiteChrome from "@/components/SiteChrome";
+import SiteLessonTray from "@/components/shared/SiteLessonTray";
 import BrandPageTheme from "@/components/BrandPageTheme";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import { AnalyticsEventTracker } from "@/components/analytics/AnalyticsEventTracker";
@@ -97,6 +98,7 @@ export default function RootLayout({
                 </header>
               </SiteChrome>
 
+              <SiteLessonTray />
               <EmailVerificationNotice />
 
               {children}
