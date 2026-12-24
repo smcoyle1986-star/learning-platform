@@ -132,7 +132,7 @@ function segmentCatalogueWords(term: string, known: Map<string, string>, allowSp
       const part = words.slice(offset, end).join(" ");
       const key = normalizeSearchTerm(part);
       const exact = known.has(key);
-      const corrected = !exact && allowSpelling && corrections < 3 && end === offset + 1 ? correctSingleWord(key, known) : null;
+      const corrected = !exact && allowSpelling && end === offset + 1 ? correctSingleWord(key, known) : null;
       if (!exact && !corrected) continue;
       for (const rest of visit(end, corrections + (corrected ? 1 : 0))) {
         options.push({ pieces: [corrected ?? part, ...rest.pieces], corrections: rest.corrections, exact: rest.exact + (exact ? 1 : 0), phraseScore: rest.phraseScore + (exact ? end - offset - 1 : 0) });

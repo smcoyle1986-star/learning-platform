@@ -184,6 +184,7 @@ test("combines independent spelling mistakes and missing commas across the list"
   const vocabulary = ["cat", "dog", "apple", "plane", "school bus", "school", "bus"];
   for (const [input, expected] of [
     ["cta dgo aple", ["cat", "dog", "apple"]],
+    ["cta dgo aple plaen", ["cat", "dog", "apple", "plane"]],
     ["cta dog aple", ["cat", "dog", "apple"]],
     ["dog cta aple", ["dog", "cat", "apple"]],
     ["dgo school bus cta", ["dog", "school bus", "cat"]],
