@@ -378,7 +378,6 @@ function PrintablesPageContent() {
 
         <main className="col-span-12 lg:col-span-9">
           <PrintablesPreview
-            cards={cards}
             pages={pages}
             selectedCardsPerPage={selectedCardsPerPage}
             contentOption={contentOption}

@@ -20,16 +20,16 @@ try {
  page.once('dialog',d=>d.accept());await dialog.getByRole('button',{name:'Edit Lesson'}).click();await page.waitForURL('**/flashcards');
  await page.getByRole('button',{name:'Return to Print Cards'}).waitFor();assert.match(await page.getByRole('button',{name:/View Lesson Tray/}).getAttribute('aria-label'),/2 cards/);
  await page.getByRole('textbox',{name:'Search flashcards'}).fill('banana');await page.getByRole('button',{name:'Search',exact:true}).click();await page.getByRole('button',{name:'banana',exact:true}).click();
- await page.getByRole('button',{name:'Return to Print Cards'}).click();await page.waitForURL('**/printables');await page.getByRole('heading',{name:'Lesson Tray (thumbnails)'}).waitFor();await page.getByRole('button',{name:'View Lesson Tray, 3 cards'}).waitFor();
+ await page.getByRole('button',{name:'Return to Print Cards'}).click();await page.waitForURL('**/printables');await page.getByRole('button',{name:'View Lesson Tray, 3 cards'}).waitFor();
  await page.goto(base+'/lessons');await page.getByText('3 cards ready for planning and printables').waitFor();await page.locator('textarea').first().fill('My saved lesson plan note');await page.waitForFunction(()=>sessionStorage.getItem('classendo-guest-lesson-plan-draft')?.includes('My saved lesson plan note'));
  await page.getByRole('button',{name:/View Lesson Tray/}).click();dialog=page.getByRole('dialog',{name:/Your lesson tray/});page.once('dialog',d=>d.accept());await dialog.getByRole('button',{name:'Edit Lesson'}).click();await page.waitForURL('**/flashcards');
  await page.getByRole('textbox',{name:'Search flashcards'}).fill('rabbit');await page.getByRole('button',{name:'Search',exact:true}).click();await page.getByRole('button',{name:'rabbit',exact:true}).click();await page.getByRole('button',{name:'Return to Lesson Plans'}).click();await page.waitForURL('**/lessons*');
  await page.waitForFunction(()=>!location.search.includes('resume_tray_edit'));assert.equal(await page.locator('textarea').first().inputValue(),'My saved lesson plan note');await page.getByRole('button',{name:'View Lesson Tray, 4 cards'}).waitFor();
- await page.goto(base+'/');await page.getByRole('button',{name:/View Lesson Tray/}).waitFor();
- await page.setViewportSize({width:390,height:844});await page.reload();await page.getByRole('button',{name:/View Lesson Tray/}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await page.goto(base+'/games/image-reveal?topic=animals');const fixtureLabel=page.getByText('LOCAL FIXTURE');if(await fixtureLabel.count())await fixtureLabel.locator('..').evaluate(el=>{el.style.display='none'});const gameTray=page.getByRole('button',{name:/View Lesson Tray/});await gameTray.waitFor({timeout:30000});await gameTray.click();dialog=page.getByRole('dialog',{name:/Your lesson tray/});await dialog.waitFor();assert.equal(await dialog.getByRole('button',{name:'Edit Lesson'}).isVisible(),true);
- page.once('dialog',d=>d.dismiss());await dialog.getByRole('button',{name:'Edit Lesson'}).click();assert.match(page.url(),/games\/image-reveal/);assert.equal(await dialog.isVisible(),true);
- console.log('PASS guest shared tray, reorder, edit-return, page controls, mobile and game navigation protection');
+ await page.goto(base+'/');assert.equal(await page.getByRole('button',{name:/View Lesson Tray/}).count(),0);
+ await page.setViewportSize({width:390,height:844});await page.reload();assert.equal(await page.getByRole('button',{name:/View Lesson Tray/}).count(),0);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.setViewportSize({width:1440,height:900});await page.goto(base+'/games/image-reveal?topic=animals');const fixtureLabel=page.getByText('LOCAL FIXTURE');if(await fixtureLabel.count())await fixtureLabel.locator('..').evaluate(el=>{el.style.display='none'});await page.getByRole('button',{name:'Settings'}).waitFor({timeout:30000});assert.equal(await page.getByRole('button',{name:/View Lesson Tray/}).count(),0);
+ for(const width of [768,1024,1440]){await page.setViewportSize({width,height:900});const title=await page.locator('header[data-game-header] h1').boundingBox();const settings=await page.getByRole('button',{name:'Settings'}).boundingBox();assert.ok(title&&settings&&title.x+title.width<=settings.x,`game title overlaps controls at ${width}px`);}
+ console.log('PASS guest shared tray, reorder, edit-return, mobile and active-game visibility');
  await page.goto(base+'/flashcards');await page.evaluate(()=>sessionStorage.removeItem('classendo-guest-lesson-tray'));await Promise.all([page.waitForNavigation(),page.getByLabel('Test as').selectOption('free')]);
  await page.getByText('Free plan',{exact:true}).waitFor();await page.getByRole('textbox',{name:'Search flashcards'}).fill('apple');await page.getByRole('button',{name:'Search',exact:true}).click();await page.getByRole('button',{name:/^apple, image 1/}).click();
  await page.goto(base+'/games');await page.getByRole('button',{name:'View Lesson Tray, 1 card'}).waitFor();await page.getByRole('button',{name:/View Lesson Tray/}).click();dialog=page.getByRole('dialog',{name:/Your lesson tray/});await dialog.getByRole('button',{name:'More lesson tools'}).waitFor();await dialog.getByRole('button',{name:'Save to My Page'}).click();await page.waitForURL('**/flashcards*');await page.getByLabel('Lesson name').waitFor();
@@ -42,7 +42,7 @@ try {
  if(await reject.isVisible())await reject.click();
  await page.getByRole('button',{name:'Use Matching'}).click();
  const help=page.getByRole('button',{name:'Close Matching help'});if(await help.isVisible())await help.click();
- await page.getByRole('button',{name:'Manage cards'}).click();
+ await page.getByRole('button',{name:/View Lesson Tray/}).click();
  dialog=page.getByRole('dialog',{name:/Your lesson tray/});await dialog.waitFor();
  page.once('dialog',d=>d.accept());await dialog.getByRole('button',{name:'Edit Lesson'}).click();await page.waitForURL('**/flashcards');
  const savedWorksheet=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('classendo-worksheet-return:00000000-0000-4000-8000-000000000111')||'null'));

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { showsLessonTray } from "@/lib/lessons/tray-visibility";
 
 type PageHeaderItem = {
   label: string;
@@ -67,7 +69,7 @@ function LessonToolsPanel() {
 export default function PageHeader({
   title,
   description,
-  primaryItems = [],
+  primaryItems: suppliedPrimaryItems = [],
   secondaryItems: _secondaryItems = [],
   rightSlot,
   afterHeader,
@@ -77,6 +79,10 @@ export default function PageHeader({
   showPrimaryLabel = true,
 }: PageHeaderProps) {
   const [isLessonToolsOpen, setIsLessonToolsOpen] = useState(false);
+  const pathname = usePathname();
+  const primaryItems = showsLessonTray(pathname) && pathname !== "/flashcards"
+    ? suppliedPrimaryItems.filter((item) => item.label !== "Classroom")
+    : suppliedPrimaryItems;
   void _secondaryItems;
 
   return (

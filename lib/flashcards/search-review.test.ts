@@ -179,3 +179,20 @@ test("collects separate list issues in order without changing valid entries", ()
   assert.deepEqual(review.correctedTerms, ["cat", "dog", "plane", "school bus", "cat", "dog", "school bus", "cat", "unfamiliar creature"]);
   assert.deepEqual(terms, ["cat dog plane", "school bus", "cattt", "dog school bus cat", "unfamiliar creature"]);
 });
+
+test("combines independent spelling mistakes and missing commas across the list", () => {
+  const vocabulary = ["cat", "dog", "apple", "plane", "school bus", "school", "bus"];
+  for (const [input, expected] of [
+    ["cta dgo aple", ["cat", "dog", "apple"]],
+    ["cta dog aple", ["cat", "dog", "apple"]],
+    ["dog cta aple", ["dog", "cat", "apple"]],
+    ["dgo school bus cta", ["dog", "school bus", "cat"]],
+  ] as const) {
+    const review = buildSearchReview([input], vocabulary);
+    assert.deepEqual(review.correctedTerms, expected, input);
+    assert.equal(review.suggestions.length, 1, input);
+  }
+  assert.deepEqual(buildSearchReview(["school bus"], vocabulary).suggestions, []);
+  assert.deepEqual(buildSearchReview(["cta nebula aple"], vocabulary).suggestions, []);
+  assert.deepEqual(buildSearchReview(["cta dgo aple"], [...vocabulary, "tca"]).suggestions, []);
+});

@@ -325,7 +325,7 @@ export default function GameHeader({
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         {hideBrand ? <div className="hidden w-36 sm:block" aria-hidden="true" /> : <BrandButton className="hidden text-3xl font-extrabold text-blue-700 sm:block" />}
 
-        <div className="sm:absolute sm:left-1/2 sm:-translate-x-1/2 pointer-events-none">
+        <div className="pointer-events-none min-w-0 sm:flex-1 sm:text-center">
           <h1 className="text-lg font-bold text-[var(--color-text-main)] sm:text-2xl">{title}</h1>
           {flow?.topic && <button className="pointer-events-auto block text-xs font-semibold text-[#617857] sm:mx-auto" onClick={() => { if (window.confirm("Change topic? Your current scores and progress will reset.")) router.push(topicsUrl(flow.gameId, flow.topic?.id)); }}>{flow.topic.title} · {flow.topic.cards.length} cards · Change topic</button>}
         </div>
@@ -367,7 +367,6 @@ export default function GameHeader({
           </Button>
         </div>
 
-        <div id="site-lesson-tray-slot" className="relative z-10" />
 
         {isFullscreen ? (
           <div className="flex items-center gap-1 sm:hidden">

@@ -11,6 +11,7 @@ import { GameFlowDialog } from "@/components/games/GameFlowDialog";
 import { useLessonTrayInteractions } from "@/lib/flashcards/useLessonTrayInteractions";
 import type { TrayItem } from "@/lib/flashcards/types";
 import { activityMayLoseWork, saveActivityReturn } from "@/lib/lessons/activity-return";
+import { showsLessonTray } from "@/lib/lessons/tray-visibility";
 import { getEditingLessonSetId, lessonCardsEqual, readLastSavedTray, readLessonTray, subscribeToLessonTray, writeLessonTray } from "@/lib/lessons/tray";
 
 export default function SiteLessonTray() {
@@ -120,7 +121,7 @@ export default function SiteLessonTray() {
     {!user && cards.length > 0 && !pathname.startsWith("/lessons") && <button type="button" className="btn btn-secondary px-3 py-2 text-sm" onClick={() => navigate("/lessons")}>Lesson Plan</button>}
   </>;
 
-  if (pathname === "/flashcards" || loading || loadedOwner !== scopeKey || !slot) return null;
+  if (!showsLessonTray(pathname) || pathname === "/flashcards" || loading || loadedOwner !== scopeKey || !slot) return null;
   return <>
     {createPortal(<button type="button" onClick={() => setOpen(true)} aria-label={`View Lesson Tray, ${cards.length} ${cards.length === 1 ? "card" : "cards"}`} className={`inline-flex min-h-9 items-center gap-2 rounded-full bg-[#285b39] px-3 py-1.5 text-sm font-bold text-white hover:bg-[#214b30] ${gamePage ? "max-sm:text-xs" : ""}`}><span className={gamePage ? "max-sm:hidden" : ""}>View Lesson Tray</span>{gamePage && <span className="sm:hidden">Tray</span>} <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[#285b39]">{cards.length}</span></button>, slot)}
     {open && <GameFlowDialog title={`Your lesson tray · ${cards.length} cards`} onClose={() => setOpen(false)} headerActions={cards.length ? <button type="button" onClick={() => { setError(""); setPendingClear({ owner, cards: [...cards] }); }} className="rounded-lg border border-[#c77b71] bg-[#fff4f1] px-3 py-2 text-sm font-semibold text-[#963e34]">Remove all</button> : null}>

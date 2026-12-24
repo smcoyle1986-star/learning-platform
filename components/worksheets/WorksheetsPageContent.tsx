@@ -13,10 +13,9 @@ import SaveWorksheetDialogs from "@/components/worksheets/SaveWorksheetDialogs";
 import WorksheetHelpModal from "@/components/worksheets/WorksheetHelpModal";
 import { useAuth } from "@/components/AuthProvider";
 import PremiumPreviewOverlay from "@/components/billing/PremiumPreviewOverlay";
-import { resolveLessonImageUrl } from "@/lib/lessons/image";
 import { supabase } from "@/lib/supabase/client";
 import { LessonCard } from "@/lib/lessons/types";
-import { clearLessonTray, readLessonTray, subscribeToLessonTray, writeLessonTray } from "@/lib/lessons/tray";
+import { readLessonTray, subscribeToLessonTray, writeLessonTray } from "@/lib/lessons/tray";
 import { buildWorksheetPrintHtml, openWorksheetPrintWindow } from "@/lib/worksheets/export";
 import { generateCrosswordLayout } from "@/lib/worksheets/crossword";
 import { generateWordsearchLayout } from "@/lib/worksheets/wordsearch";
@@ -210,15 +209,7 @@ export default function WorksheetsPageContent({
   const activeWorksheetLocked =
     !isDemo && Boolean(selectedType && access && !canAccessWorksheetType(selectedType.id));
   const isQuestionBuilder = draft.type === "questions";
-  const isSentenceScramble = draft.type === "sentence-scramble";
   const worksheetCards = cards;
-  const trayDescription = isQuestionBuilder
-    ? "Question Builder lets you type directly into the worksheet preview."
-    : draft.type === "writing"
-      ? "Writing uses the lesson cards as word cues and lets teachers build handwriting practice lines."
-    : isSentenceScramble
-      ? "Sentence Scramble uses the lesson cards and lets you scramble each sentence row from the preview."
-    : "Every card in this tray is used for worksheet generation.";
   const questionBuilderCanRemove = isQuestionBuilder && (draft.questionBuilderPrompts?.length ?? 0) > cards.length;
   const questionBuilderRemoveReason = isQuestionBuilder
     ? "You can only remove a question after the worksheet has more image rows than the lesson tray."
@@ -337,13 +328,6 @@ export default function WorksheetsPageContent({
         questionBuilderPrompts: nextPrompts,
       };
     });
-  }
-
-  function removeCard(id: string) {
-    const nextCards = cards.filter((card) => card.id !== id);
-    setCards(nextCards);
-    if (nextCards.length > 0) writeLessonTray(nextCards);
-    else clearLessonTray();
   }
 
   async function handleSaveWorksheet() {
@@ -521,58 +505,7 @@ export default function WorksheetsPageContent({
             </div>
           </section>
         ) : null}
-        <section className="shrink-0 rounded-2xl border bg-white px-4 py-2 shadow-sm">
-          <div className="mb-1.5 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold">Lesson Tray</h2>
-              <p className="text-xs text-[var(--color-text-muted)]">{trayDescription}</p>
-            </div>
-            {!isDemo ? <button
-              onClick={() => window.dispatchEvent(new Event("classendo:open-lesson-tray"))}
-              className="btn btn-secondary shrink-0 px-3 py-1.5 text-sm"
-            >
-              Manage cards
-            </button> : null}
-          </div>
-
-          <LessonTrayScroller className="pb-1" contentClassName="gap-2">
-            {cards.length === 0 ? (
-              <div className="rounded-xl border border-dashed px-4 py-3 text-sm text-[var(--color-text-muted)] text-center min-w-full">
-                No cards in the lesson tray yet.
-              </div>
-            ) : (
-              cards.map((card) => (
-                <div
-                  key={card.id}
-                  className="relative shrink-0 w-[116px] rounded-xl border bg-[var(--color-bg-soft)] p-1.5 pr-6"
-                >
-                  <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-lg overflow-hidden border bg-white shrink-0">
-                      {resolveLessonImageUrl(card.image) ? (
-                        <img
-                          src={resolveLessonImageUrl(card.image)}
-                          alt={formatWorksheetWord(card.word)}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="text-[11px] font-medium leading-tight line-clamp-2">
-                      {formatWorksheetWord(card.word)}
-                    </div>
-                  </div>
-
-                  {!isDemo ? <button
-                    onClick={() => removeCard(card.id)}
-                    className="absolute top-1 right-1 h-4.5 w-4.5 rounded-full bg-white border border-red-200 text-red-600 flex items-center justify-center text-[10px] hover:bg-red-50"
-                    aria-label={`Remove ${formatWorksheetWord(card.word)}`}
-                  >
-                    x
-                  </button> : null}
-                </div>
-              ))
-            )}
-          </LessonTrayScroller>
-        </section>
+        {isDemo && <p className="text-sm text-[var(--color-text-muted)]">The demo uses its own sample cards.</p>}
 
         {!isDemo ? <section className="shrink-0">
           <LessonTrayScroller className="pb-1" contentClassName="gap-2">

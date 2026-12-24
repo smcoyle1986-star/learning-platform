@@ -132,7 +132,7 @@ function segmentCatalogueWords(term: string, known: Map<string, string>, allowSp
       const part = words.slice(offset, end).join(" ");
       const key = normalizeSearchTerm(part);
       const exact = known.has(key);
-      const corrected = !exact && allowSpelling && corrections < 2 && end === offset + 1 ? correctSingleWord(key, known) : null;
+      const corrected = !exact && allowSpelling && corrections < 3 && end === offset + 1 ? correctSingleWord(key, known) : null;
       if (!exact && !corrected) continue;
       for (const rest of visit(end, corrections + (corrected ? 1 : 0))) {
         options.push({ pieces: [corrected ?? part, ...rest.pieces], corrections: rest.corrections, exact: rest.exact + (exact ? 1 : 0), phraseScore: rest.phraseScore + (exact ? end - offset - 1 : 0) });
@@ -150,7 +150,9 @@ function segmentCatalogueWords(term: string, known: Map<string, string>, allowSp
   const fewestCorrections = Math.min(...phraseOptions.map(option => option.corrections));
   const best = phraseOptions.filter(option => option.corrections === fewestCorrections);
   if (best.length !== 1) return null;
-  if (allowSpelling && (best[0].exact < 1 || best[0].pieces.length < minimumPieces)) return null;
+  // Three independently unambiguous typos can themselves be list evidence.
+  // Shorter strings still require an exact catalogue item to avoid guessing.
+  if (allowSpelling && (best[0].pieces.length < minimumPieces || (best[0].exact < 1 && best[0].pieces.length < 3))) return null;
   return best[0].pieces;
 }
 

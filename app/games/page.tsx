@@ -3,19 +3,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, Gamepad2, HelpCircle, Play, Sparkles, X } from "lucide-react";
+import { ArrowDown, HelpCircle, Play, Sparkles } from "lucide-react";
 import { GameHowToModal, type GameGuideId } from "@/components/games/GameHowToModal";
 import PageHeader from "@/components/navigation/PageHeader";
 import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import { GAME_NAMES, getGameTopic, findTopicForCards, topicsUrl, gameUrl } from "@/lib/games/topics";
 import { GameFlowDialog } from "@/components/games/GameFlowDialog";
 import { useTopicLaunch } from "@/components/games/useTopicLaunch";
-import LessonTrayScroller from "@/components/shared/LessonTrayScroller";
 import { resolveLessonImageUrl } from "@/lib/lessons/image";
 import {
-  clearLessonTray,
   subscribeToLessonTray,
-  writeLessonTray,
 } from "@/lib/lessons/tray";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { getFeaturedWeeklyGameId } from "@/lib/billing/featured";
@@ -228,15 +225,6 @@ export default function GamesLandingPage() {
     };
   }, []);
 
-  const removeFromLessonTray = (id: string) => {
-    setLessonTray((prev) => {
-      const next = prev.filter((c) => String(c.id) !== String(id));
-      if (next.length > 0) writeLessonTray(next);
-      else clearLessonTray();
-      return next;
-    });
-  };
-
   const enterGame = (gameId: string) => {
     if (topicsMode && retainedTopic) { setReuseGame(gameId); return; }
     if (!topicsMode && access && !canAccessGame(gameId)) {
@@ -301,61 +289,7 @@ export default function GamesLandingPage() {
             <p className="mt-1 text-xs text-[#718267]">{retainedTopic ? "Keep this topic for your next game, or choose another." : user ? "Your selected topic will load into your lesson tray when you start." : "Nouns, verbs, adjectives, phonics and prepositions — all free to play."}</p>
           </div> : <>
 
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-black/5 bg-white/80 px-4 py-3 shadow-sm">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--color-text-muted)]">
-                <Sparkles size={12} className="text-[var(--color-accent)]" />
-                Lesson tray
-              </div>
-              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                Keep your lesson cards ready to launch into the classroom games.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-[var(--color-bg-main)] px-3 py-1.5 text-[var(--color-text-main)]">
-                <Gamepad2 size={13} className="text-[var(--color-accent)]" />
-                {lessonTray.length} cards ready
-              </span>
-              <button onClick={() => window.dispatchEvent(new Event("classendo:open-lesson-tray"))} className="btn btn-secondary px-3 py-2 text-xs">
-                Manage cards
-              </button>
-            </div>
-          </div>
-
-          <LessonTrayScroller className="mt-3 py-2" contentClassName="gap-3">
-            {lessonTray.length === 0 && (
-              <div className="px-4 py-2 rounded-lg border border-dashed border-black/20 text-sm text-[var(--color-text-muted)] whitespace-nowrap bg-white/70">
-                Click flashcards to add
-              </div>
-            )}
-
-            {lessonTray.map((card) => (
-              <div
-                key={card.id}
-                className="group relative flex items-center gap-3 px-3 py-2 rounded-xl border bg-white/80 text-sm whitespace-nowrap shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[rgba(30,64,175,0.18)]"
-                style={{ minWidth: 140 }}
-              >
-                <div className="w-10 h-10 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center ring-1 ring-black/5">
-                  <img
-                    src={resolveLessonImageUrl(card.image ?? "/placeholder.png", 160)}
-                    alt={card.word}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-
-                <span className="text-xs font-semibold text-gray-800">{card.word.replaceAll("_", " ")}</span>
-
-                <button
-                  onClick={() => removeFromLessonTray(card.id)}
-                  className="absolute -top-0 -right-2 rounded-full border bg-white p-0.5 shadow transition-transform hover:-translate-y-0.5 hover:bg-red-50"
-                  aria-label={`Remove ${card.word}`}
-                >
-                  <X size={12} className="text-red-500" />
-                </button>
-              </div>
-            ))}
-          </LessonTrayScroller>
+          <p className="text-sm text-[#718267]">{lessonTray.length} cards ready for your next game. Manage your cards with View Lesson Tray.</p>
           </>}
         </div>
       </section>
