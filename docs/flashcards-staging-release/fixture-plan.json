@@ -1,0 +1,1096 @@
+{
+  "stagingProjectRef": "abtlfkrxdxbhgkjgqxiu",
+  "version": 1,
+  "reviewedSnapshot": "2026-12-23",
+  "records": [
+    {
+      "type": "noun",
+      "id": "4602822b-bde8-4c62-8167-6226afd351f7",
+      "word": "apple",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "901cb73f-ebe8-432c-b068-8e89b195395c",
+      "word": "banana",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "dc1838a6-a1d5-434a-bab7-7abc0976f8d0",
+      "word": "bread",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "d654d89c-23e7-4349-ac93-019b8f2ebdd8",
+      "word": "rice",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "dce2df6f-2091-4ae2-b498-753dcb58200f",
+      "word": "milk",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "aa89664d-271e-4d08-ae46-be2c4f5d97b3",
+      "word": "egg",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "13ae6973-3cc1-48c4-a10c-3d871716b215",
+      "word": "cat",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "bfb2264c-3e72-470a-9f77-8b54d153f89a",
+      "word": "dog",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "3b700e9c-08d1-4587-bb46-4b9e77ef0a93",
+      "word": "rabbit",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "93d255ef-0ce8-4c8f-868b-37d4a71fd196",
+      "word": "bird",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "a33f6c91-1a7b-45de-91d4-33834364c7bd",
+      "word": "bear",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "87abc165-26e3-487f-b290-93d9428612a3",
+      "word": "chicken",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "98470b79-5dd0-558c-ae66-17ef25215ec3",
+      "word": "school bus",
+      "themes": [
+        "transportation"
+      ],
+      "theme": null,
+      "syntheticOnly": true
+    },
+    {
+      "type": "noun",
+      "id": "41881c3c-739d-57c8-97be-698ca1e992f5",
+      "word": "plane",
+      "themes": [
+        "transportation"
+      ],
+      "theme": null,
+      "syntheticOnly": true
+    },
+    {
+      "type": "noun",
+      "id": "8a6fae9d-e075-4a85-95e6-360199b52d36",
+      "word": "airplane",
+      "themes": [
+        "transportation"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "52207826-34c9-4142-a6f9-aa25e8844a18",
+      "word": "car",
+      "themes": [
+        "transportation"
+      ],
+      "theme": null,
+      "syntheticOnly": false,
+      "existingStagingId": "a0000000-0000-4000-8000-000000000001",
+      "existingImagePath": "fixtures/transport/car.png"
+    },
+    {
+      "type": "noun",
+      "id": "51fe7d20-d72f-4c2d-8f56-68069106c92c",
+      "word": "bus",
+      "themes": [
+        "transportation"
+      ],
+      "theme": null,
+      "syntheticOnly": false,
+      "existingStagingId": "a0000000-0000-4000-8000-000000000002",
+      "existingImagePath": "fixtures/transport/bus.png"
+    },
+    {
+      "type": "noun",
+      "id": "6ed4d6ee-ddb0-448c-86d5-497191ce28dd",
+      "word": "truck",
+      "themes": [
+        "transportation"
+      ],
+      "theme": null,
+      "syntheticOnly": false,
+      "existingStagingId": "a0000000-0000-4000-8000-000000000003",
+      "existingImagePath": "fixtures/transport/truck.png"
+    },
+    {
+      "type": "noun",
+      "id": "1b97aaaf-bfcf-431f-a907-6881fe239d80",
+      "word": "scooter",
+      "themes": [
+        "transportation"
+      ],
+      "theme": null,
+      "syntheticOnly": false,
+      "existingStagingId": "a0000000-0000-4000-8000-000000000004",
+      "existingImagePath": "fixtures/transport/scooter.png"
+    },
+    {
+      "type": "noun",
+      "id": "38de4262-fc21-4507-9c9f-e21c12ba90bc",
+      "word": "pen",
+      "themes": [
+        "classroom"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "b7695675-aad2-44db-81ee-f3cc6d99ab6d",
+      "word": "pencil",
+      "themes": [
+        "classroom"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "23fa7fe4-f272-499f-ba88-4a183235f7e2",
+      "word": "eraser",
+      "themes": [
+        "classroom"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "f3246551-a2d6-4647-9b9c-81060b441d71",
+      "word": "ruler",
+      "themes": [
+        "classroom"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "249b03b4-f2b0-4795-bc83-b3a87f0c5695",
+      "word": "desk",
+      "themes": [
+        "classroom"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "0fc94d66-67de-4fc6-a2e9-0d29957e78aa",
+      "word": "chair",
+      "themes": [
+        "classroom"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "58be1dae-a2d2-408f-bced-e22f51dda069",
+      "word": "head",
+      "themes": [
+        "body"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "902225ee-29d8-44d7-8b15-45e7fb8d504f",
+      "word": "hand",
+      "themes": [
+        "body"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "6676b4e7-fa33-4f87-8e7b-5d42e2376aa7",
+      "word": "bandage",
+      "themes": [
+        "health"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "c21a1915-55a3-40ee-9dd1-405a1b317864",
+      "word": "doctor",
+      "themes": [
+        "jobs"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "70fefffb-7e16-4ef1-9961-ff62022d5a8a",
+      "word": "teacher",
+      "themes": [
+        "jobs"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "30679f46-ec78-40ce-a406-958ada4e4808",
+      "word": "hospital",
+      "themes": [
+        "buildings & places"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "5cf13352-efba-4e5b-8a35-f99ad6bf6cb2",
+      "word": "school",
+      "themes": [
+        "buildings & places"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "80b3b40b-1f5d-4e97-88ae-7fe2649e6ddd",
+      "word": "park",
+      "themes": [
+        "buildings & places"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "caf18346-5eb9-4c76-81ce-5d762ccb34c5",
+      "word": "one",
+      "themes": [
+        "numbers"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "79b2cc0f-70c8-4cea-9f42-2ed0c2b97f12",
+      "word": "two",
+      "themes": [
+        "numbers"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "9a0b6852-7322-41ac-98ee-33fdb9261b2d",
+      "word": "three",
+      "themes": [
+        "numbers"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "68b1b69f-aa8d-488c-8981-4a9d87582ad0",
+      "word": "Monday",
+      "themes": [
+        "time"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "64ffc503-21a1-43ee-a17b-4fb7b46339bb",
+      "word": "Tuesday",
+      "themes": [
+        "time"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "b29b6b87-ef25-4958-92d4-9beb93c28be6",
+      "word": "January",
+      "themes": [
+        "time"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "8a0f84c1-e7e5-4745-8ff2-04d926a51581",
+      "word": "February",
+      "themes": [
+        "time"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "a4c0b46d-9271-474f-82a6-a04031427fbe",
+      "word": "music",
+      "themes": [
+        "school subjects"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "b0112a77-774c-4fbc-8193-e05dfaa14618",
+      "word": "speaker",
+      "themes": [
+        "music"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "31185790-9085-4454-8755-c73d3274e652",
+      "word": "Christmas",
+      "themes": [
+        "holidays & events"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "4ca6fbf9-ceee-40a9-ab4d-bba5bbb682f9",
+      "word": "flower",
+      "themes": [
+        "nature"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "a17d6a2d-b360-4c74-bd42-6547275f8482",
+      "word": "butterfly",
+      "themes": [
+        "nature"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "b3f9bd13-b56d-4f45-96fb-765d90c64483",
+      "word": "forest",
+      "themes": [
+        "nature"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "c23a221d-0ec3-418e-bda5-32cbaaef8ad9",
+      "word": "bed",
+      "themes": [
+        "furniture & home"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "183d7140-0e85-47e4-b012-af9220a9bb7e",
+      "word": "mother",
+      "themes": [
+        "family"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "11bdc94a-30db-4c02-8e6a-d176e4d050cf",
+      "word": "father",
+      "themes": [
+        "family"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "b6f358b2-f287-452b-afdb-17fe43214410",
+      "word": "kitchen",
+      "themes": [
+        "kitchen"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "46d4905c-bf0d-489e-a642-d76e461252c4",
+      "word": "ice cream",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "9dadc73b-81ff-4575-9eea-94c1248702d8",
+      "word": "wake up",
+      "themes": [
+        "daily life"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "d099adfb-5857-4040-94d3-344157ba8c18",
+      "word": "eat breakfast",
+      "themes": [
+        "daily life"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "b20c1c38-5616-46a5-87a4-2f87cd6e5267",
+      "word": "go to school",
+      "themes": [
+        "daily life",
+        "movement"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "dfa7fc4d-3f29-451f-83a7-a843a30da12d",
+      "word": "study",
+      "themes": [
+        "action",
+        "daily life",
+        "thinking"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "2ed71ab0-ef3d-4dc9-8ce0-a12c971f4a72",
+      "word": "play",
+      "themes": [
+        "action",
+        "play & hobbies"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "48fb02dd-72bf-4217-950f-5b6c8a7dccb2",
+      "word": "sleep",
+      "themes": [
+        "daily life"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "615ad0ce-7013-4aa9-aa33-a10ee857bd92",
+      "word": "brush your teeth",
+      "themes": [
+        "daily life"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "bc5108a9-1dcd-454a-894e-b3dede30ff19",
+      "word": "eat dinner",
+      "themes": [
+        "daily life"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "9c90f07b-1d85-49fa-ba54-81d0683514c4",
+      "word": "jump",
+      "themes": [
+        "action"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "7f943693-c26f-407e-b6ec-deb89865a3f4",
+      "word": "run",
+      "themes": [
+        "action",
+        "movement"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "78025ead-6872-4e3b-9327-1289ecacfc50",
+      "word": "sing",
+      "themes": [
+        "play & hobbies"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "15f5a23a-be9f-4f96-bf42-fccf9962fee3",
+      "word": "listen to music",
+      "themes": [
+        "communication",
+        "sensing"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "36927cca-9228-4eba-b0ca-89952fefc00a",
+      "word": "carry",
+      "themes": [
+        "daily life"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "bb453f77-1565-43d5-b091-6a97a48a7397",
+      "word": "walk",
+      "themes": [
+        "action",
+        "movement"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "c12795a4-b0ed-47d1-8790-77d42a4fa743",
+      "word": "big",
+      "themes": [
+        "size"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "0853882a-af45-4e42-936e-c47841882c7e",
+      "word": "small",
+      "themes": [
+        "size"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "bebbf432-1cfd-4997-8633-80851d39f25c",
+      "word": "hot",
+      "themes": [
+        "feelings",
+        "senses"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "a446f480-e10b-456f-b9ac-62fd974eeb96",
+      "word": "cold",
+      "themes": [
+        "feelings",
+        "senses"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "2c107414-79f7-4f0d-b844-3a3d194065dc",
+      "word": "happy",
+      "themes": [
+        "feelings"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "eba38472-26a3-4ddd-b615-c1ecdd7ae086",
+      "word": "sad",
+      "themes": [
+        "feelings"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "2de47182-04b2-4687-be95-bbf7c83d242e",
+      "word": "interesting",
+      "themes": [
+        "causes"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "ebefb350-3b7b-4486-82be-73a1c7ab2af5",
+      "word": "excited",
+      "themes": [
+        "feelings"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "baf3892c-ac81-42c3-9af4-5df7923d26ca",
+      "word": "beautiful",
+      "themes": [
+        "appearance"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "917496f0-d361-4f0e-99e9-5cb59e409e45",
+      "word": "careful",
+      "themes": [
+        "quality",
+        "personality"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "98d38d19-cb4f-41dd-aa0b-e59a2bbb74aa",
+      "word": "can",
+      "themes": [],
+      "theme": "short vowels",
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "980c24dc-e66e-468a-a442-83c4ad08e88d",
+      "word": "cap",
+      "themes": [],
+      "theme": "short vowels",
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "8d390f58-3381-4ae8-8605-794d9cc75a5f",
+      "word": "hat",
+      "themes": [],
+      "theme": "short vowels",
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "332d171a-2f82-4cfa-b6ac-0ce687018649",
+      "word": "Aa",
+      "themes": [],
+      "theme": "alphabet",
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "8876f9e3-1395-4406-bae7-f78580dde81d",
+      "word": "Bb",
+      "themes": [],
+      "theme": "alphabet",
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "f073d790-e3f5-4dad-838c-7fb10ae98a3c",
+      "word": "violin",
+      "themes": [],
+      "theme": "vowel teams & diphthongs",
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "06eb5fff-9b96-47d9-a403-cfe4e13ba54b",
+      "word": "book",
+      "themes": [],
+      "theme": "vowel teams & diphthongs",
+      "syntheticOnly": false
+    },
+    {
+      "type": "phonics",
+      "id": "07271e68-9b1b-43eb-992f-31e7e6132625",
+      "word": "dish",
+      "themes": [],
+      "theme": "digraphs",
+      "syntheticOnly": false
+    },
+    {
+      "type": "preposition",
+      "id": "0a8b8c7c-a054-44b9-91c1-97538147d4c9",
+      "word": "under",
+      "themes": [
+        "place"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "preposition",
+      "id": "114f8bd2-f33d-44f7-b9ab-5772398436a9",
+      "word": "over",
+      "themes": [
+        "place"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "preposition",
+      "id": "83f0967e-6798-4b14-abff-1e38dc4c323b",
+      "word": "into",
+      "themes": [
+        "movement"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "preposition",
+      "id": "00306cb3-5964-4ac5-9d65-0c770f008303",
+      "word": "in",
+      "themes": [
+        "place"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "preposition",
+      "id": "40994934-8d87-406e-ba4d-9544544a6533",
+      "word": "behind",
+      "themes": [
+        "place"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "preposition",
+      "id": "c78f29b5-df43-421e-aff0-37a45bb33a1c",
+      "word": "turn left",
+      "themes": [
+        "directions"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "cae6c364-ad7f-41a6-b447-2ba446704b1a",
+      "word": "ball",
+      "themes": [
+        "toys & games"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "275609b7-0053-428b-9d36-4f7339db9c89",
+      "word": "doll",
+      "themes": [
+        "toys & games"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "db85cf61-f4b0-4815-a91f-44a99f7160a2",
+      "word": "basketball",
+      "themes": [
+        "sports & hobbies"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "dcee5344-e047-4921-b5cf-006dd865b646",
+      "word": "baseball",
+      "themes": [
+        "sports & hobbies"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "cbcabd5b-fd91-48a5-8de6-4f824adf2481",
+      "word": "Halloween",
+      "themes": [
+        "holidays & events"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "e7a09389-4a47-4c51-9a76-8118c61663b2",
+      "word": "cloudy",
+      "themes": [
+        "weather"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "72ce7cdd-3b5e-4ac8-ac78-eef643ce0ad5",
+      "word": "lightning",
+      "themes": [
+        "weather"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "c8b95601-1da9-48db-8aa1-133d4c08c261",
+      "word": "kid",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "f35bdf1a-2e85-46dd-8017-340a1b594053",
+      "word": "fish",
+      "themes": [
+        "animals"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "3c611cb4-3485-48b0-bc18-d5115398664b",
+      "word": "fish",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "d7d3536c-857f-45d7-a497-d391bfa92621",
+      "word": "chicken",
+      "themes": [
+        "food & drinks"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "noun",
+      "id": "2798e63f-f24d-4329-bd0a-0dcb977dbe67",
+      "word": "chair",
+      "themes": [
+        "furniture & home"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "verb",
+      "id": "77b21512-c6f5-4bda-b6b7-5c25aa2295da",
+      "word": "color",
+      "themes": [
+        "action"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    },
+    {
+      "type": "adjective",
+      "id": "064c47a0-2447-4b5a-a7cb-efc1e6fdfbf7",
+      "word": "gray",
+      "themes": [
+        "colors"
+      ],
+      "theme": null,
+      "syntheticOnly": false
+    }
+  ],
+  "coverage": {
+    "Animals": 9,
+    "Food & Drink": 10,
+    "Everyday Life": 18,
+    "People & Places": 15,
+    "School & Learning": 13,
+    "Play & Celebrations": 6,
+    "Nature & Weather": 5,
+    "Travel & Transport": 5,
+    "Actions": 15,
+    "Describing Words": 11,
+    "Phonics & Reading": 8,
+    "Position & Direction": 6,
+    "Grammar": 8
+  },
+  "searchOnlyTerms": [
+    "school bus",
+    "plane"
+  ],
+  "variants": {
+    "apple": [
+      "default",
+      "premium",
+      "alternate"
+    ],
+    "cat": [
+      "default",
+      "premium"
+    ]
+  },
+  "missingDerivativeWord": "cat",
+  "mixedLesson": [
+    {
+      "type": "noun",
+      "word": "apple"
+    },
+    {
+      "type": "noun",
+      "word": "school bus"
+    },
+    {
+      "type": "verb",
+      "word": "wake up"
+    },
+    {
+      "type": "adjective",
+      "word": "happy"
+    },
+    {
+      "type": "phonics",
+      "word": "can"
+    },
+    {
+      "type": "preposition",
+      "word": "under"
+    }
+  ]
+}

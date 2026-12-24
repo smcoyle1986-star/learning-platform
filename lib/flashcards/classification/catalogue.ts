@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchSearchResults, loadImageVariants } from "@/lib/flashcards/catalog";
 import type { Card, FlashcardImageVariant, WordType } from "@/lib/flashcards/types";
 import { orderClassificationItems, type ClassificationNode } from "./index";
+import { canonicalClassificationId, isApprovedStagingFixture, stagingClassificationId } from "./staging-fixture";
 
 const tables: Record<WordType, string> = { noun: "nouns", verb: "verbs", adjective: "adjectives", phonics: "phonics", preposition: "prepositions" };
 const fields: Record<WordType, string> = { noun: "id,lemma,image_id,countability,themes", verb: "id,lemma,image_id,themes", adjective: "id,lemma,image_id,comparative,superlative,themes", phonics: "id,lemma,image_id,theme", preposition: "id,lemma,image_id,themes" };
@@ -12,6 +13,7 @@ export async function loadClassification(supabase: SupabaseClient, node: Classif
   const variants: Record<string, FlashcardImageVariant[]> = {};
   // The isolated mock catalogue has synthetic IDs and no link to real records.
   // Only a loopback-configured client may match its synthetic records by label.
+  const stagingFixture = isApprovedStagingFixture(process.env.NEXT_PUBLIC_CLASSENDO_ENV, process.env.NEXT_PUBLIC_SUPABASE_URL);
   let fixture = false;
   try { fixture = ["127.0.0.1", "localhost", "::1"].includes(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname); } catch { /* fail closed */ }
   for (const type of Object.keys(tables) as WordType[]) {
@@ -35,7 +37,7 @@ export async function loadClassification(supabase: SupabaseClient, node: Classif
     } else {
       for (let offset = 0; offset < wanted.length; offset += 100) {
         const batch = wanted.slice(offset, offset + 100);
-        const { data, error } = await supabase.from(tables[type]).select(fields[type]).in(fixture ? "lemma" : "id", fixture ? batch.map((item) => item.word) : batch.map((item) => item.id));
+        const { data, error } = await supabase.from(tables[type]).select(fields[type]).in(fixture ? "lemma" : "id", fixture ? batch.map((item) => item.word) : batch.map((item) => stagingClassificationId(type, item.id, stagingFixture)));
         if (error) throw error;
         for (const raw of data ?? []) {
           const row = raw as unknown as { id: string; lemma: string; image_id?: string | null; countability?: Card["countability"]; themes?: string[] | null; theme?: string | null };
@@ -49,7 +51,7 @@ export async function loadClassification(supabase: SupabaseClient, node: Classif
       if (fixture) {
         const id = fixtureKeys.get(card.id) ?? wanted.find((item) => item.word.toLowerCase() === card.word.toLowerCase())?.id;
         if (id) cardsByKey.set(`${type}:${id}`, card);
-      } else cardsByKey.set(`${type}:${card.id}`, card);
+      } else cardsByKey.set(`${type}:${canonicalClassificationId(type, card.id, stagingFixture)}`, card);
     }
   }
   return { cards: items.map((item) => cardsByKey.get(`${item.type}:${item.id}`)).filter((card): card is Card => Boolean(card)), variants };
