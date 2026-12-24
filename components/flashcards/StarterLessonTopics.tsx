@@ -144,33 +144,24 @@ export default function StarterLessonTopics({
                   <span className="flex items-center gap-2"><Menu size={15} aria-hidden="true" /> Preview six cards</span>
                   {isPreviewOpen ? <X size={15} aria-hidden="true" /> : <span aria-hidden="true">⌄</span>}
                 </button>
-                <div className={`${isPreviewOpen ? "grid" : "hidden"} grid-cols-3 gap-2 rounded-2xl bg-[#f2f5ee] p-2 sm:grid`}>
-                  {topic.cards.slice(0, 6).map((definition, index) => {
-                    const card = cards[index];
-                    return (
-                      <div key={definition.word} className="aspect-square overflow-hidden rounded-xl border border-white/80 bg-white">
-                        {card?.image ? <ResponsiveStorageImage src={card.image} alt={definition.word} className="h-full w-full object-contain" sizes="90px" widths={[160]} /> : <div className="h-full w-full animate-pulse bg-[#e4eadf]" />}
-                      </div>
-                    );
-                  })}
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-[#2f3a2f]">{topic.title}</h3>
-                <p className="mt-1 text-sm leading-5 text-[#667066]">{topic.description}</p>
                 <button
                   type="button"
+                  aria-label={`Use ${topic.title} lesson`}
                   disabled={isLoading || !isReady}
-                  onClick={() => {
-                    if (!isReady) {
-                      setErrorTopic(topic.id);
-                      return;
-                    }
-                    setErrorTopic(null);
-                    onUseStarter(topic, cards);
-                  }}
-                  className="btn btn-primary mt-auto w-full px-4 py-2.5 text-sm disabled:cursor-wait disabled:opacity-55"
+                  onClick={() => { setErrorTopic(null); onUseStarter(topic, cards); }}
+                  className="flex flex-1 flex-col text-left disabled:cursor-wait disabled:opacity-55"
                 >
-                  <Presentation size={16} aria-hidden="true" />
-                  {isLoading ? "Loading cards…" : "Use this 6-card lesson"}
+                  <div className={`${isPreviewOpen ? "grid" : "hidden"} w-full grid-cols-3 gap-2 rounded-2xl bg-[#f2f5ee] p-2 sm:grid`}>
+                    {topic.cards.slice(0, 6).map((definition, index) => {
+                      const card = cards[index];
+                      return <div key={definition.word} className="aspect-square overflow-hidden rounded-xl border border-white/80 bg-white">
+                        {card?.image ? <ResponsiveStorageImage src={card.image} alt={definition.word} className="h-full w-full object-contain" sizes="90px" widths={[160]} /> : <div className="h-full w-full animate-pulse bg-[#e4eadf]" />}
+                      </div>;
+                    })}
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-[#2f3a2f]">{topic.title}</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#667066]">{topic.description}</p>
+                  <span className="btn btn-primary mt-auto w-full px-4 py-2.5 text-sm"><Presentation size={16} aria-hidden="true" />{isLoading ? "Loading cards…" : "Use this 6-card lesson"}</span>
                 </button>
                 {errorTopic === topic.id ? <p className="mt-2 text-xs font-medium text-[#a0473f]">This starter is not ready yet. Please try again.</p> : null}
               </article>

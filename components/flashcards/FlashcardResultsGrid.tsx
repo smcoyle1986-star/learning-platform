@@ -5,6 +5,7 @@ import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageIma
 
 type FlashcardResultsGridProps = {
   results: Card[];
+  selectedImageUrls: Set<string>;
   lastAddedId: string | null;
   canUsePremiumImageVariations: boolean;
   allowImageVariations?: boolean;
@@ -22,6 +23,7 @@ type FlashcardResultsGridProps = {
 
 export default function FlashcardResultsGrid({
   results,
+  selectedImageUrls,
   lastAddedId,
   canUsePremiumImageVariations,
   allowImageVariations = true,
@@ -45,7 +47,7 @@ export default function FlashcardResultsGrid({
   }
 
   return (
-    <section data-testid="flashcard-results-grid" className="mt-6 grid grid-cols-2 gap-3 px-4 sm:mt-10 sm:grid-cols-3 sm:gap-6 sm:px-6 md:grid-cols-4 lg:grid-cols-5 xl:px-0">
+    <section data-testid="flashcard-results-grid" className="mt-6 grid grid-cols-2 gap-3 px-4 sm:mt-10 sm:grid-cols-3 sm:gap-4 sm:px-0 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {results.map((card, index) => {
         const key = getCarouselKey(card);
         const availableImages = getCardImages(card);
@@ -69,6 +71,7 @@ export default function FlashcardResultsGrid({
         const nextImage = images[nextIndex]?.url ?? currentImage;
         const showLeft = currentIndex > 0;
         const showRight = currentIndex < images.length - 1;
+        const isSelected = selectedImageUrls.has(currentImage);
         const isPremiumImage = Boolean(currentVariant?.isPremium);
         const isLockedPremium = Boolean(
           isPremiumImage && !canUsePremiumImageVariations
@@ -76,13 +79,18 @@ export default function FlashcardResultsGrid({
 
         return (
           <div
-            key={card.id}
+            key={`${card.type}:${card.id}`}
             data-quick-start={index === 0 ? "results" : undefined}
             onClick={() => !isLockedPremium && onAddToLessonTray(card)}
-            className={`group relative rounded-2xl bg-white p-3 shadow-sm transition sm:p-4 ${
+            tabIndex={isLockedPremium ? undefined : 0}
+            role="button"
+            aria-label={`${getDisplayWord(card)}${isSelected ? ", selected" : ""}${isLockedPremium ? ", locked image" : ""}`}
+            onKeyDown={(event) => { if (event.target === event.currentTarget && !isLockedPremium && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onAddToLessonTray(card); } }}
+            className={`group relative rounded-2xl border bg-white p-3 shadow-sm transition sm:p-4 ${isSelected ? "border-[#24753a] ring-1 ring-[#24753a]" : "border-transparent"} ${
               isLockedPremium ? "cursor-default" : "cursor-pointer hover:shadow-md"
             }`}
           >
+            {isSelected ? <span aria-hidden="true" className="absolute right-2 top-2 z-20 rounded-full bg-[#24753a] px-1.5 text-white">✓</span> : null}
             {lastAddedId === `${card.type}:${getDisplayWord(card)}:${getActiveImage(card)}` && (
               <div className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 rounded-full border border-blue-200 bg-white/95 px-3 py-1 text-xs font-semibold text-blue-700 shadow-sm animate-fade-up">
                 Added!
@@ -99,7 +107,7 @@ export default function FlashcardResultsGrid({
                       : "translate-x-full"
                     : "translate-x-0"
                 }`}
-                sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, 20vw"
+                sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, 25vw"
                 widths={[160, 480]}
               />
               {carousel.animating && (
@@ -108,7 +116,7 @@ export default function FlashcardResultsGrid({
                   alt={card.word}
                   onTransitionEnd={() => onFinishCarouselSlide(card)}
                   className="absolute inset-0 h-full w-full object-contain transition-transform duration-300"
-                  sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, 20vw"
+                  sizes="(max-width: 639px) 50vw, (max-width: 767px) 33vw, 25vw"
                   widths={[160, 480]}
                   loading="eager"
                   style={{

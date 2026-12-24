@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { Presentation } from "lucide-react";
 import GameVocabularyReturn from "@/components/games/GameVocabularyReturn";
 import { GameFlowDialog } from "@/components/games/GameFlowDialog";
-import PageHeader from "@/components/navigation/PageHeader";
 import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import { PAGE_CONTENT } from "@/lib/seo/page-content";
 import { supabase } from "@/lib/supabase/client";
@@ -15,6 +14,10 @@ import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import FlashcardSearchControls from "@/components/flashcards/FlashcardSearchControls";
+import LessonToolsMenu from "@/components/flashcards/LessonToolsMenu";
+import ClassificationSidebar from "@/components/flashcards/ClassificationSidebar";
+import { loadClassification } from "@/lib/flashcards/classification/catalogue";
+import type { ClassificationNode } from "@/lib/flashcards/classification";
 import FlashcardResultsGrid from "@/components/flashcards/FlashcardResultsGrid";
 import FlashcardSearchResults from "@/components/flashcards/FlashcardSearchResults";
 import InlineCreatorDialog from "@/components/flashcards/InlineCreatorDialog";
@@ -77,6 +80,9 @@ export default function FlashcardsPage() {
   const [traySlot, setTraySlot] = useState<HTMLElement | null>(null);
   const [creatingTerm, setCreatingTerm] = useState<{ term: string; index: number; owner: string | null } | null>(null);
   const [trayOpen, setTrayOpen] = useState(false);
+  const [pendingStarter, setPendingStarter] = useState<{ title: string; cards: LessonCard[]; owner: string | null; previous: TrayItem[] } | null>(null);
+  const [pendingClear, setPendingClear] = useState<{ owner: string | null; previous: TrayItem[] } | null>(null);
+  const [trayActionError, setTrayActionError] = useState("");
   const [reloadLessonId, setReloadLessonId] = useState<string | null>(null);
   const [reloadLessonError, setReloadLessonError] = useState("");
   const searchVersion = useRef(0);
@@ -100,8 +106,8 @@ export default function FlashcardsPage() {
   const [activeWordType, setActiveWordType] = useState<WordType>("noun");
 
   const [activeTheme, setActiveTheme] = useState<string | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState<ClassificationNode | null>(null);
 
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [imageVariants, setImageVariants] = useState<Record<string, import("@/lib/flashcards/types").FlashcardImageVariant[]>>({});
   const [lastAddedId, setLastAddedId] = useState<string | null>(null);
   const [guideSelectionCount, setGuideSelectionCount] = useState(0);
@@ -131,12 +137,16 @@ export default function FlashcardsPage() {
       searchVersion.current += 1;
       setSearchGroups(null);
       setResults([]);
+      setSelectedTopic(null);
       setCreatorCards([]);
       setIsMyCards(false);
       setCreatingTerm(null);
       setSearchLoading(false);
       setSearchReview(null);
       setReloadLessonId(null);
+      setPendingStarter(null);
+      setPendingClear(null);
+      setTrayActionError("");
     }
     previousOwner.current = nextOwner;
   }, [authLoading, userId]);
@@ -464,9 +474,31 @@ export default function FlashcardsPage() {
     }
   }
 
+  async function showTopic(topic: ClassificationNode) {
+    const version = ++searchVersion.current;
+    setActiveTheme(null);
+    setSearchAllTypes(true);
+    setIsMyCards(false);
+    setSearchLoading(true);
+    setSearchError("");
+    try {
+      const { cards, variants } = await loadClassification(supabase, topic, cardCounts);
+      if (version !== searchVersion.current) return;
+      setSelectedTopic(topic);
+      setResults(cards);
+      setImageVariants(variants);
+      setSearchGroups(null);
+      setUnavailableImages(new Set());
+    } catch {
+      if (version === searchVersion.current) setSearchError("This topic could not be loaded. Please try again; previous results remain below.");
+    } finally {
+      if (version === searchVersion.current) setSearchLoading(false);
+    }
+  }
+
   async function showMyCards() {
     if (!canUseCreator) return;
-    setOpenDropdown(null);
+    setSelectedTopic(null);
     setActiveTheme(null);
     setIsMyCards(true);
     setSearchGroups(null);
@@ -599,40 +631,46 @@ export default function FlashcardsPage() {
     setEditMode(false);
   }
 
-  function useStarterLesson(topic: { title: string }, cards: LessonCard[]) {
-    if (lessonTray.length > 0) return;
+  function trayStillMatches(owner: string | null, previous: TrayItem[]) {
+    if (authLoading || !lessonTrayReady || loadedTrayOwner !== (userId ?? "guest") || currentOwner.current !== owner) return false;
+    const stored = readLessonTray(owner ? "account" : "guest");
+    return lessonCardsEqual(previous as LessonCard[], lessonTray as LessonCard[]) && lessonCardsEqual(previous as LessonCard[], stored);
+  }
+
+  function applyStarterLesson(title: string, cards: LessonCard[]) {
     const next = cards as TrayItem[];
     if (!isGuest) { setEditingLessonSetId(null); persistEditingLessonSetId(null); writeLastSavedTray([]); setLastSavedTray([]); }
+    setFlashcardEditIntent(null);
+    setEditMode(false);
     setLessonTray(next);
     writeLessonTray(next as LessonCard[], isGuest ? "guest" : "account");
-    setStarterLessonName(topic.title);
+    setStarterLessonName(title);
     setShouldHighlightClassroom(true);
+    setTrayOpen(true);
+  }
+
+  function useStarterLesson(topic: { title: string }, cards: LessonCard[]) {
+    if (authLoading || !lessonTrayReady || loadedTrayOwner !== (userId ?? "guest")) return;
+    const previous = [...lessonTray];
+    const owner = currentOwner.current;
+    setTrayActionError("");
+    if (previous.length > 0 || !trayStillMatches(owner, previous)) {
+      setPendingStarter({ title: topic.title, cards, owner, previous });
+      return;
+    }
+    applyStarterLesson(topic.title, cards);
   }
 
   function persistLessonTray() {
     writeLessonTray(lessonTray as LessonCard[], isGuest ? "guest" : "account");
   }
 
-  useEffect(() => {
-    function onDocMouseDown(e: MouseEvent) {
-      if (!openDropdown) return;
-      const target = e.target as HTMLElement | null;
-      if (!target) {
-        setOpenDropdown(null);
-        return;
-      }
-
-      const inDropdown = target.closest(`[data-dropdown-type="${openDropdown}"]`);
-      const inBtn = target.closest(`[data-dropdown-btn="${openDropdown}"]`);
-
-      if (!inDropdown && !inBtn) {
-        setOpenDropdown(null);
-      }
-    }
-
-    document.addEventListener("mousedown", onDocMouseDown);
-    return () => document.removeEventListener("mousedown", onDocMouseDown);
-  }, [openDropdown]);
+  const lessonTools = [
+    { label: "Games", onClick: () => { persistLessonTray(); router.push("/games"); } },
+    { label: "Worksheets", onClick: () => { persistLessonTray(); router.push("/worksheets"); } },
+    { label: "Print Cards", onClick: () => { persistLessonTray(); router.push("/printables?from=flashcards"); } },
+    { label: "Lesson Plans", onClick: () => { persistLessonTray(); router.push("/lessons"); } },
+  ];
 
   return (
     <div
@@ -650,60 +688,14 @@ export default function FlashcardsPage() {
       }
     >
       <GameVocabularyReturn />
-      <PageHeader
-        title="Flashcards"
-        sticky={false}
-        primaryItems={[
-          { label: "Open Interactive Classroom", icon: <Presentation size={18} aria-hidden="true" />, highlight: shouldHighlightClassroom, onClick: () => {
-            persistLessonTray();
-            router.push("/flashcards/classroom");
-          }, tone: "classroom" },
-        ]}
-        secondaryItems={user ? [
-          { label: "My Uploads", onClick: () => {
-            persistLessonTray();
-            router.push("/creator");
-          } },
-          { label: "My Page", onClick: () => {
-            persistLessonTray();
-            router.push("/dashboard");
-          } },
-          { label: "Community", onClick: () => {
-            persistLessonTray();
-            router.push("/teacher/community");
-          } },
-          { label: "Edit Cards", onClick: () => {
-            persistLessonTray();
-            persistEditingLessonSetId(editingLessonSetId);
-            router.push("/teacher/editor");
-          } },
-          { label: "Print Cards", onClick: () => {
-            persistLessonTray();
-            router.push("/printables?from=flashcards");
-          } },
-          { label: "Worksheets", onClick: () => {
-            persistLessonTray();
-            router.push("/worksheets");
-          } },
-          { label: "Lesson Plans", onClick: () => {
-            persistLessonTray();
-            router.push("/lessons");
-          } },
-          { label: "Games", onClick: () => {
-            persistLessonTray();
-            router.push("/games");
-          } },
-        ] : [
-          { label: "Lesson Plans", onClick: () => {
-            persistLessonTray();
-            router.push("/lessons");
-          } },
-          { label: "Print Cards", onClick: () => {
-            persistLessonTray();
-            router.push("/printables?from=flashcards");
-          } },
-        ]}
-      />
+      <header className="mx-auto max-w-[1500px] px-4 pb-1 pt-4 md:px-6">
+        <h1 className="mb-3 text-3xl font-bold text-black sm:text-4xl">Flashcards</h1>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#cbdcbe] bg-[#eaf3e3] px-4 py-3" aria-label="Use your lesson">
+          <span className="text-sm font-bold uppercase text-[#174f29]">Use your lesson</span>
+          <button type="button" onClick={() => { persistLessonTray(); router.push("/flashcards/classroom"); }} className={`btn btn-primary gap-2 px-5 py-2.5 text-base font-bold ${shouldHighlightClassroom ? "animate-classroom-prompt" : ""}`}><Presentation size={20} aria-hidden="true" /> Open Interactive Classroom</button>
+          <LessonToolsMenu actions={lessonTools} />
+        </div>
+      </header>
 
       <NewUserOnboarding
         key={user?.id ?? "guest"}
@@ -720,44 +712,22 @@ export default function FlashcardsPage() {
         trayOpen={trayOpen}
       />
 
-      <div data-quick-start="search">
-      <FlashcardSearchControls
-        openDropdown={openDropdown}
-        activeWordType={activeWordType}
-        searchAllTypes={searchAllTypes}
-        onSearchAllTypes={() => { searchVersion.current += 1; setSearchLoading(false); setSearchError(""); setResults([]); setSearchGroups(null); setImageVariants({}); setIsMyCards(false); setSearchAllTypes(true); setActiveTheme(null); setOpenDropdown(null); }}
-        activeTheme={activeTheme}
-        query={query}
-        searchInputRef={searchInputRef}
-        isMyCards={isMyCards}
-        canUseCreator={canUseCreator}
-        onSetOpenDropdown={setOpenDropdown}
-        onSetActiveWordType={(type) => { searchVersion.current += 1; setSearchLoading(false); setResults([]); setSearchGroups(null); setSearchAllTypes(false); setActiveWordType(type); }}
-        onSetActiveTheme={(theme) => { searchVersion.current += 1; setSearchLoading(false); setActiveTheme(theme); }}
-        onSetQuery={(value) => { searchVersion.current += 1; setSearchLoading(false); setQuery(value); if (activeTheme) setActiveTheme(null); }}
-        onSearch={() => handleSearch()}
-        onShowCatalog={() => { if (isMyCards) { setResults([]); setSearchGroups(null); setImageVariants({}); } setIsMyCards(false); }}
-        onShowMyCards={showMyCards}
-        onClearGrid={() => {
-          searchVersion.current += 1;
-          setResults([]);
-          setSearchGroups(null);
-          setSearchError("");
-          setSearchLoading(false);
-          setActiveTheme(null);
-          setSearchAllTypes(true);
-          setIsMyCards(false);
-          setUnavailableImages(new Set());
-          setQuery("");
-        }}
-      />
-
-      </div>
       <main className="bg-[var(--color-bg-main)] border-b border-black/5">
+        <div className="mx-auto max-w-[1500px] px-4 py-2 md:px-6 lg:flex lg:items-start lg:gap-6">
+        <ClassificationSidebar selected={selectedTopic} onSelect={(topic) => void showTopic(topic)} isMyCards={isMyCards} canUseCreator={canUseCreator} onShowMyCards={() => void showMyCards()} searchWordType={searchAllTypes ? null : activeWordType} onSetSearchWordType={(type) => { searchVersion.current += 1; setSearchLoading(false); setSearchError(""); setResults([]); setSearchGroups(null); setImageVariants({}); setSelectedTopic(null); setActiveTheme(null); setIsMyCards(false); setSearchAllTypes(type === null); if (type) setActiveWordType(type); }} />
+        <div className="min-w-0 flex-1">
+        <FlashcardSearchControls
+          query={query} searchInputRef={searchInputRef} isMyCards={isMyCards} searchWordType={searchAllTypes ? null : activeWordType}
+          onSetQuery={(value) => { searchVersion.current += 1; setSearchLoading(false); setQuery(value); if (activeTheme) setActiveTheme(null); }}
+          onSearch={() => { setSelectedTopic(null); return handleSearch(); }}
+          onClearGrid={() => { setSelectedTopic(null); searchVersion.current += 1; setResults([]); setSearchGroups(null); setSearchError(""); setSearchLoading(false); setActiveTheme(null); setSearchAllTypes(true); setIsMyCards(false); setUnavailableImages(new Set()); setQuery(""); }}
+        />
+        {selectedTopic && !searchGroups ? <h2 className="mt-5 text-2xl font-bold text-black">{selectedTopic.label}</h2> : null}
         {searchError ? <p role="alert" className="mx-auto max-w-7xl px-4 pt-4 text-sm text-red-700">{searchError}</p> : null}
         {searchLoading ? <p role="status" className="mx-auto max-w-7xl px-4 pt-4 text-sm">Searching flashcards…</p> : null}
-        {searchGroups ? <FlashcardSearchResults groups={searchGroups} tray={lessonTray} canUsePremium={canSelectPremiumImages} getCardImages={getCardImages} getDisplayWord={getDisplayWordHelper} unavailableImages={unavailableImages} onImageUnavailable={(url) => setUnavailableImages((previous) => previous.has(url) ? previous : new Set(previous).add(url))} onSelect={toggleSearchCard} onAddAll={addMatchedCards} onCreate={(term, index) => { restoreCreatorFocus.current = index; setCreatingTerm({ term, index, owner: userId ?? null }); }} /> : (results.length > 0 || isMyCards) ? <FlashcardResultsGrid
+        {searchGroups ? <FlashcardSearchResults groups={searchGroups} tray={lessonTray} canUsePremium={canSelectPremiumImages} getCardImages={getCardImages} getDisplayWord={getDisplayWordHelper} unavailableImages={unavailableImages} onImageUnavailable={(url) => setUnavailableImages((previous) => previous.has(url) ? previous : new Set(previous).add(url))} onSelect={toggleSearchCard} onAddAll={addMatchedCards} onCreate={(term, index) => { restoreCreatorFocus.current = index; setCreatingTerm({ term, index, owner: userId ?? null }); }} /> : (results.length > 0 || isMyCards || selectedTopic) ? <FlashcardResultsGrid
           results={results}
+          selectedImageUrls={new Set(lessonTray.map((item) => item.image))}
           lastAddedId={lastAddedId}
           canUsePremiumImageVariations={canSelectPremiumImages}
           allowImageVariations
@@ -777,6 +747,7 @@ export default function FlashcardsPage() {
           }
         /> : null}
 
+        </div></div>
         {searchReview ? <SearchReviewDialog review={searchReview.review} unavailable={searchReview.unavailable} onEdit={() => {
           setSearchReview(null);
           window.requestAnimationFrame(() => searchInputRef.current?.focus({ preventScroll: true }));
@@ -912,7 +883,7 @@ export default function FlashcardsPage() {
       </GameFlowDialog> : null}
 
       {traySlot ? createPortal(<button type="button" data-quick-start="tray-launcher" onClick={() => setTrayOpen(true)} aria-label={`View Lesson Tray, ${lessonTray.length} ${lessonTray.length === 1 ? "card" : "cards"}`} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-[#285b39] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#214b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356d42]">View Lesson Tray <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[#285b39]">{lessonTray.length}</span></button>, traySlot) : null}
-      {trayOpen ? <GameFlowDialog title={`Your lesson tray · ${lessonTray.length} cards`} onClose={() => setTrayOpen(false)}>
+      {trayOpen ? <GameFlowDialog title={`Your lesson tray · ${lessonTray.length} cards`} onClose={() => setTrayOpen(false)} headerActions={lessonTray.length ? <button type="button" onClick={() => { setTrayActionError(""); setPendingClear({ owner: currentOwner.current, previous: [...lessonTray] }); }} className="rounded-lg border border-[#c77b71] bg-[#fff4f1] px-3 py-2 text-sm font-semibold text-[#963e34] hover:bg-[#fbe7e2]">Remove all</button> : null}>
       <div data-quick-start-slot="tray" />
       <LessonTrayBar
         editingLessonSetId={editingLessonSetId}
@@ -945,23 +916,26 @@ export default function FlashcardsPage() {
           persistLessonTray();
           router.push("/flashcards/classroom?from=flashcards");
         }}
-        onGoLessonPlans={() => {
-          persistLessonTray();
-          router.push("/lessons");
-        }}
-        onGoWorksheets={() => {
-          setOpenDropdown(null);
-          router.push("/worksheets");
-        }}
-        onPrint={() => {
-          persistLessonTray();
-          router.push("/printables?from=flashcards");
-        }}
-        onClearTray={clearLessonTray}
+        onGoLessonPlans={lessonTools[3].onClick}
+        onGoWorksheets={lessonTools[1].onClick}
+        onPrint={lessonTools[2].onClick}
+        moreLessonTools={!authLoading && user ? <LessonToolsMenu actions={lessonTools} compact /> : undefined}
       />
       </GameFlowDialog> : null}
 
-      {lessonTrayReady && lessonTray.length === 0 && !isMyCards && !searchGroups && results.length === 0 ? (
+      {pendingClear ? <GameFlowDialog title="Remove all cards?" compact onClose={() => { setPendingClear(null); setTrayActionError(""); }}>
+        <p className="text-sm leading-6 text-[#65705f]">Remove all cards from this tray? Saved lessons will not be changed.</p>
+        {trayActionError ? <p role="alert" className="mt-3 text-sm text-red-700">{trayActionError}</p> : null}
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" className="btn btn-secondary px-4 py-2" onClick={() => { setPendingClear(null); setTrayActionError(""); }}>Keep cards</button><button type="button" className="rounded-lg border border-[#a9554b] bg-[#a9554b] px-4 py-2 text-sm font-bold text-white hover:bg-[#8e4038]" onClick={() => { if (!trayStillMatches(pendingClear.owner, pendingClear.previous)) { setTrayActionError("The tray or account changed. Your cards were kept; close this message and review the tray."); return; } clearLessonTray(); setPendingClear(null); setTrayActionError(""); }}>Remove all cards</button></div>
+      </GameFlowDialog> : null}
+
+      {pendingStarter ? <GameFlowDialog title="Replace the current tray?" compact onClose={() => { setPendingStarter(null); setTrayActionError(""); }}>
+        <p className="text-sm leading-6 text-[#65705f]">Loading {pendingStarter.title} replaces the cards currently in your tray. Unsaved tray changes will be lost; saved lessons will not be changed.</p>
+        {trayActionError ? <p role="alert" className="mt-3 text-sm text-red-700">{trayActionError}</p> : null}
+        <div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" className="btn btn-secondary px-4 py-2" onClick={() => { setPendingStarter(null); setTrayActionError(""); }}>Keep current tray</button><button type="button" className="btn btn-primary px-4 py-2" onClick={() => { if (!trayStillMatches(pendingStarter.owner, pendingStarter.previous)) { setTrayActionError("The tray or account changed. Your cards were kept; close this message and review the tray."); return; } const starter = pendingStarter; setPendingStarter(null); setTrayActionError(""); applyStarterLesson(starter.title, starter.cards); }}>Replace tray</button></div>
+      </GameFlowDialog> : null}
+
+      {lessonTrayReady && !isMyCards && !searchGroups && results.length === 0 ? (
         <StarterLessonTopics onUseStarter={useStarterLesson} />
       ) : null}
 

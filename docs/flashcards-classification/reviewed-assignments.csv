@@ -1,0 +1,1569 @@
+proposed_topic,proposed_subcategory,word,word_type,id,existing_theme
+Actions,Classroom actions,close your book,verbs,3a63af9a-f807-4957-b295-33298ecbff71,action
+Actions,Classroom actions,draw,verbs,be717c9b-a728-4d51-be66-c084816fde86,action
+Actions,Classroom actions,glue,verbs,30745258-d8d2-4fa6-a791-f0810a9c1c66,action
+Actions,Classroom actions,open your book,verbs,92ef8cd4-9852-48eb-8330-4391ca147691,action
+Actions,Classroom actions,paint,verbs,a6bfd37e-fc23-4553-88b9-77df1baebe70,action
+Actions,Classroom actions,raise your hand,verbs,a85d16eb-d36b-46d9-a3fe-66dd71e56d83,action
+Actions,Classroom actions,sit down,verbs,735d6fe8-f842-460c-8c5f-0c82b48429a6,action
+Actions,Classroom actions,stand up,verbs,ea459a55-bf3e-4e63-ba8e-ae28088a0388,action
+Actions,Classroom actions,study,verbs,dfa7fc4d-3f29-451f-83a7-a843a30da12d,action
+Actions,Classroom actions,teach,verbs,b0315311-e2ec-4b76-b7d0-cea85431ac12,action
+Actions,Classroom actions,write,verbs,9fa78f0e-873b-440f-b3b4-9dca7a52c44e,action
+Actions,Classroom actions,write a story,verbs,aa40a0eb-fa97-497d-b85d-0232b8192464,action
+Actions,Communication,answer,verbs,9ea468c1-c9f2-4e54-9588-0dab683f541a,communication
+Actions,Communication,ask,verbs,138f825d-291b-457d-9d38-4e8022097a6e,communication
+Actions,Communication,ask a question,verbs,4f985c72-99c2-418a-b0fe-a47d83ca52f8,communication
+Actions,Communication,ask for help,verbs,d2e2059d-deb0-4cf9-ba97-a956b8291d9f,communication
+Actions,Communication,call,verbs,11e3df5c-3f94-48eb-b141-1acbd6244306,communication
+Actions,Communication,explain,verbs,f8e8b8b3-1098-4f94-a1db-65a046cc0689,communication
+Actions,Communication,introduce,verbs,a944398e-ba57-4f02-9766-fe517344db45,communication
+Actions,Communication,listen,verbs,2abf23fa-db38-4c5f-b9e5-68e5a4ebb459,communication
+Actions,Communication,listen carefully,verbs,3ca697ff-4729-4331-ad48-acdd584dccd3,communication
+Actions,Communication,listen to music,verbs,15f5a23a-be9f-4f96-bf42-fccf9962fee3,communication
+Actions,Communication,make friends,verbs,fd98b955-e62c-4fed-9f29-f0a273e466ab,communication
+Actions,Communication,meet,verbs,18a6c230-e6b5-47ad-87a8-0cdc64d6f781,communication
+Actions,Communication,meet friends,verbs,bbd1e35d-2dd2-4711-8ae0-27fe56908ea3,communication
+Actions,Communication,reply,verbs,9df09c1f-3162-43e6-bc77-b8b7bca567a3,communication
+Actions,Communication,say,verbs,fa800289-3965-420c-af83-0bd71413fb79,communication
+Actions,Communication,say goodbye,verbs,ed1ea2f7-e31c-45f9-9b5b-cd86696372f0,communication
+Actions,Communication,say hello,verbs,c168e252-f327-4026-8c10-67c0970fae88,communication
+Actions,Communication,shout,verbs,95c60d5c-292d-4347-998b-5e1a0b5ad4ae,communication
+Actions,Communication,speak,verbs,45cd3577-ec12-4324-9c20-eeb4b3199b08,communication
+Actions,Communication,talk,verbs,06394a09-62c1-4e34-8376-b9998693f749,communication
+Actions,Communication,talk to friends,verbs,1fe1b9ef-9159-4cf6-8c01-f6d2ebb58664,communication
+Actions,Communication,teach,verbs,b0315311-e2ec-4b76-b7d0-cea85431ac12,communication
+Actions,Communication,tell,verbs,8b99dc6c-acd9-4d73-9e9b-dd606bda3341,communication
+Actions,Communication,whisper,verbs,de4e88cc-38c0-4837-82ee-752e2ec9f1c8,communication
+Actions,Communication,work together,verbs,bd8c0048-a01b-4618-ac72-350c938be190,communication
+Actions,Daily routines · At home & getting around,carry,verbs,36927cca-9228-4eba-b0ca-89952fefc00a,daily life
+Actions,Daily routines · At home & getting around,clean up,verbs,e1c74918-48db-4b75-b0d7-94847c0da779,daily life
+Actions,Daily routines · At home & getting around,come home,verbs,c0a0a0dc-68b4-4d98-9082-4c11af8e9902,daily life
+Actions,Daily routines · At home & getting around,do laundry,verbs,c36ad696-493c-4437-90c4-74f8b4a13a60,daily life
+Actions,Daily routines · At home & getting around,get sick,verbs,e4e716b9-dc17-4b66-9a83-2b46a4dea9ac,daily life
+Actions,Daily routines · At home & getting around,go to the park,verbs,3a80e323-645b-4f4e-9986-33a7a39b2551,daily life
+Actions,Daily routines · At home & getting around,leave the house,verbs,b016459d-c409-4ed6-892e-c317f6ffd200,daily life
+Actions,Daily routines · At home & getting around,meet friends,verbs,bbd1e35d-2dd2-4711-8ae0-27fe56908ea3,daily life
+Actions,Daily routines · At home & getting around,save money,verbs,cba532b2-38f1-4d43-ad6c-eb66a8ebc798,daily life
+Actions,Daily routines · At home & getting around,take a walk,verbs,89a955ec-15c2-4acc-bd5e-bd65e72fdac9,daily life
+Actions,Daily routines · At home & getting around,use the computer,verbs,1841d275-9d11-4637-af65-086acdc398aa,daily life
+Actions,Daily routines · At home & getting around,use your phone,verbs,635c2276-7bfc-40e3-ab20-a1a44c9829af,daily life
+Actions,Daily routines · At home & getting around,wash the dishes,verbs,f2fd8e77-0e74-4a2a-b7e7-57f556a47aa5,daily life
+Actions,Daily routines · Getting ready & bedtime,brush your hair,verbs,97a6d2e1-73c3-4f60-9c39-40cc4d34cd7f,daily life
+Actions,Daily routines · Getting ready & bedtime,brush your teeth,verbs,615ad0ce-7013-4aa9-aa33-a10ee857bd92,daily life
+Actions,Daily routines · Getting ready & bedtime,get dressed,verbs,60120e69-2b57-41cd-aeae-70b757a72c36,daily life
+Actions,Daily routines · Getting ready & bedtime,go to bed,verbs,7bab038b-6fbe-4d01-a645-014e2e44f5a8,daily life
+Actions,Daily routines · Getting ready & bedtime,put your shoes on,verbs,bf14d565-2f22-4ccb-9b54-7feb4048441f,daily life
+Actions,Daily routines · Getting ready & bedtime,sleep,verbs,48fb02dd-72bf-4217-950f-5b6c8a7dccb2,daily life
+Actions,Daily routines · Getting ready & bedtime,take a shower,verbs,b04d8bf8-4094-479d-a0ff-7d6bcf232cbe,daily life
+Actions,Daily routines · Getting ready & bedtime,take your shoes off,verbs,ff9ebc81-728d-49e4-940f-56f340a16f34,daily life
+Actions,Daily routines · Getting ready & bedtime,wake up,verbs,9dadc73b-81ff-4575-9eea-94c1248702d8,daily life
+Actions,Daily routines · Getting ready & bedtime,wash your face,verbs,1b65c3b2-9022-4573-b17e-c603fd1f29e4,daily life
+Actions,Daily routines · Getting ready & bedtime,wash your hands,verbs,cb06d491-b42a-4d13-825c-8e68d474958c,daily life
+Actions,Daily routines · Getting ready & bedtime,wear,verbs,009f5a88-985b-429e-8554-fe0cc1c7e613,daily life
+Actions,Daily routines · Meals & shopping,buy groceries,verbs,188e6582-302e-4cc6-ab5e-fe2634c8f2ad,daily life
+Actions,Daily routines · Meals & shopping,buy snacks,verbs,932d8c03-0a6f-4ba9-a096-7fae75063fc8,daily life
+Actions,Daily routines · Meals & shopping,cook dinner,verbs,6a5b57b4-9b20-49cc-8fd7-cab6132c1935,daily life
+Actions,Daily routines · Meals & shopping,drink,verbs,d1aa97cd-00f0-449a-aac9-b69db6529267,daily life
+Actions,Daily routines · Meals & shopping,eat,verbs,16f2c47b-7e85-4359-8fe5-afa753b07f1b,daily life
+Actions,Daily routines · Meals & shopping,eat breakfast,verbs,d099adfb-5857-4040-94d3-344157ba8c18,daily life
+Actions,Daily routines · Meals & shopping,eat dinner,verbs,bc5108a9-1dcd-454a-894e-b3dede30ff19,daily life
+Actions,Daily routines · Meals & shopping,eat lunch,verbs,f54c4d11-a332-49e7-86c0-fc1c9f70271d,daily life
+Actions,Daily routines · Meals & shopping,go shopping,verbs,edced291-21c9-456f-969f-71f98a3fdda9,daily life
+Actions,Daily routines · Meals & shopping,have a snack,verbs,159f7c92-71f9-481c-aa02-f3a9fcc44946,daily life
+Actions,Daily routines · School & work routines,do homework,verbs,d73c1949-faa6-4317-b75e-ccb1971761ca,daily life
+Actions,Daily routines · School & work routines,finish class,verbs,4f221d42-681f-457d-b307-6ca947285e71,daily life
+Actions,Daily routines · School & work routines,finish school,verbs,77afe4a1-59c1-42db-819c-a5ee06a286cf,daily life
+Actions,Daily routines · School & work routines,finish work,verbs,cfa8cb53-e627-484e-827f-d62700baf3e9,daily life
+Actions,Daily routines · School & work routines,go to school,verbs,b20c1c38-5616-46a5-87a4-2f87cd6e5267,daily life
+Actions,Daily routines · School & work routines,go to work,verbs,e5662f43-2832-47e2-8178-29d24cc32fa4,daily life
+Actions,Daily routines · School & work routines,read,verbs,82a00c28-08c2-4e4c-91eb-511e441d2feb,daily life
+Actions,Daily routines · School & work routines,study,verbs,dfa7fc4d-3f29-451f-83a7-a843a30da12d,daily life
+Actions,Daily routines · School & work routines,study English,verbs,4470a79b-ef65-4045-8437-9d59ce3404e5,daily life
+Actions,Daily routines · School & work routines,study math,verbs,779b4f89-a0df-4f41-a3b5-c0d911d793cf,daily life
+Actions,Daily routines · School & work routines,study science,verbs,a1789124-5d7a-4f8c-8314-d4b5342a22e4,daily life
+Actions,Daily routines · School & work routines,work together,verbs,bd8c0048-a01b-4618-ac72-350c938be190,daily life
+Actions,Everyday actions,buy,verbs,f89e2dc5-6560-48ec-915c-45c969be41f9,action
+Actions,Everyday actions,clean,verbs,61a3ffef-4c48-4511-aef7-e52f40e42971,action
+Actions,Everyday actions,clean up,verbs,e1c74918-48db-4b75-b0d7-94847c0da779,action
+Actions,Everyday actions,cook,verbs,096d18fa-cf92-4721-a2f3-6e0f15e5dda1,action
+Actions,Everyday actions,drink,verbs,d1aa97cd-00f0-449a-aac9-b69db6529267,action
+Actions,Everyday actions,eat,verbs,16f2c47b-7e85-4359-8fe5-afa753b07f1b,action
+Actions,Everyday actions,meet,verbs,18a6c230-e6b5-47ad-87a8-0cdc64d6f781,action
+Actions,Everyday actions,spend,verbs,fdccf0e2-825f-41fe-8832-9ace186c8120,action
+Actions,Everyday actions,tidy,verbs,876e7c54-de63-4a27-8efa-3599eb792254,action
+Actions,Everyday actions,wash,verbs,275ed3f5-0e62-47f6-a6fa-5029c428ced7,action
+Actions,Feelings & social actions,cry,verbs,54ff0cef-1541-4944-9074-2bfe37d4a05d,action
+Actions,Feelings & social actions,fight,verbs,99d2c886-15bb-4577-912f-0d8574dce083,action
+Actions,Feelings & social actions,hide,verbs,d2cb5e1d-2b8d-4301-bbda-1afbff89cac2,action
+Actions,Feelings & social actions,hug,verbs,96a0267e-7b3d-4b16-b15e-097f39426309,action
+Actions,Feelings & social actions,kiss,verbs,a5329a02-ed04-4679-b947-984576fea6a8,action
+Actions,Feelings & social actions,laugh,verbs,f3a19186-d700-4bbd-9a62-27e194be2a1e,action
+Actions,Feelings & social actions,meet,verbs,18a6c230-e6b5-47ad-87a8-0cdc64d6f781,action
+Actions,Feelings & social actions,smile,verbs,4077938e-dc12-4e7b-a7a8-383395ebc77f,action
+Actions,General actions,break,verbs,8a0d71ac-0182-4ebc-a400-d575d4ced485,action
+Actions,General actions,change,verbs,7752d0ed-a684-463b-8ca5-968be701ab4b,action
+Actions,General actions,clap,verbs,cc3060b9-d35a-4629-9df6-6f4b89c16a2b,action
+Actions,General actions,do,verbs,91cf1e03-6942-419a-82b3-cfb5fe058268,action
+Actions,General actions,find,verbs,d3c9387c-fbad-4439-a9b7-43de4ebe53a5,action
+Actions,General actions,finish,verbs,dfa4227c-f6ba-421f-ba9b-efc585810dfb,action
+Actions,General actions,have,verbs,50b4482a-17ff-473c-af64-4b84b2b38bca,action
+Actions,General actions,play,verbs,2ed71ab0-ef3d-4dc9-8ce0-a12c971f4a72,action
+Actions,General actions,start,verbs,397384bb-4827-4bd5-a4fc-6db85e7727a6,action
+Actions,General actions,watch,verbs,48a8c84a-0ba2-43d8-bffc-d4e9c32a7d9a,action
+Actions,Handling & moving objects,bring,verbs,2afd6e20-44fd-4420-a729-56d77de86559,action
+Actions,Handling & moving objects,catch,verbs,c59218f3-34ed-4052-b69e-cf486fdf8860,action
+Actions,Handling & moving objects,catch a ball,verbs,b2fde9e7-3eeb-4ca8-9338-2af6c3e6195e,action
+Actions,Handling & moving objects,give,verbs,dc05272b-f6ce-429c-8203-4c8b03886906,action
+Actions,Handling & moving objects,grab,verbs,2b5598d5-de76-44e2-9be1-224046598413,action
+Actions,Handling & moving objects,kick a ball,verbs,bc4593db-ab35-454b-80b0-76560f1987f2,action
+Actions,Handling & moving objects,open,verbs,260c65ed-fae3-4373-9981-28f8ccb4ad54,action
+Actions,Handling & moving objects,pull,verbs,0811eb90-f146-4cc4-8ae3-55e78a0d4c7c,action
+Actions,Handling & moving objects,push,verbs,ce6be95b-cea2-4b06-8dc1-d6f49a56064b,action
+Actions,Handling & moving objects,throw,verbs,7890f928-379e-40f0-9095-3e2facfe548c,action
+Actions,Handling & moving objects,throw a ball,verbs,d029bbbf-b964-44a9-afde-ad3a1b4e014a,action
+Actions,Handling & moving objects,touch,verbs,27550aa7-ca3e-40d7-8d73-179962f8160d,action
+Actions,Making & creating,build,verbs,515e3480-33de-45e4-8ae5-a575b027cc1f,action
+Actions,Making & creating,color,verbs,77b21512-c6f5-4bda-b6b7-5c25aa2295da,action
+Actions,Making & creating,cook,verbs,096d18fa-cf92-4721-a2f3-6e0f15e5dda1,action
+Actions,Making & creating,cut,verbs,c51e38a9-82b1-4444-8c9d-02135d70cbdf,action
+Actions,Making & creating,dig,verbs,d0911dbf-4369-4da3-a7c4-c62e8eacd643,action
+Actions,Making & creating,draw,verbs,be717c9b-a728-4d51-be66-c084816fde86,action
+Actions,Making & creating,fix,verbs,c08e8a8a-2ffe-4892-bd6e-1a20251675d6,action
+Actions,Making & creating,glue,verbs,30745258-d8d2-4fa6-a791-f0810a9c1c66,action
+Actions,Making & creating,make,verbs,0e009d46-3c34-41af-a9ef-364917cb3044,action
+Actions,Making & creating,paint,verbs,a6bfd37e-fc23-4553-88b9-77df1baebe70,action
+Actions,Making & creating,write,verbs,9fa78f0e-873b-440f-b3b4-9dca7a52c44e,action
+Actions,Making & creating,write a story,verbs,aa40a0eb-fa97-497d-b85d-0232b8192464,action
+Actions,Moving & exercise,climb,verbs,23fbd5d0-136a-42c7-b0bd-a0d4f558a1d6,action
+Actions,Moving & exercise,dance,verbs,c75de1c7-9a13-4754-a5f2-713ab632fb77,action
+Actions,Moving & exercise,exercise,verbs,8353d40a-bbd3-4df9-b5a8-a90d81bb0371,action
+Actions,Moving & exercise,fly,verbs,a926f441-5aa3-4007-b078-3e3c34acce55,action
+Actions,Moving & exercise,go,verbs,bf9085b7-722f-4457-917e-3b1b00cc7718,action
+Actions,Moving & exercise,jump,verbs,9c90f07b-1d85-49fa-ba54-81d0683514c4,action
+Actions,Moving & exercise,ride,verbs,15331ada-761e-45e3-9b1a-b40de85099a3,action
+Actions,Moving & exercise,run,verbs,7f943693-c26f-407e-b6ec-deb89865a3f4,action
+Actions,Moving & exercise,sit,verbs,b0b7ea94-19d1-4c70-8657-073d9d584664,action
+Actions,Moving & exercise,sit down,verbs,735d6fe8-f842-460c-8c5f-0c82b48429a6,action
+Actions,Moving & exercise,stand,verbs,fb608d72-a5be-447c-a335-194c1d344473,action
+Actions,Moving & exercise,stand up,verbs,ea459a55-bf3e-4e63-ba8e-ae28088a0388,action
+Actions,Moving & exercise,swim,verbs,d3280859-2c52-45fb-8431-98d2f3484a97,action
+Actions,Moving & exercise,walk,verbs,bb453f77-1565-43d5-b091-6a97a48a7397,action
+Actions,Play & hobbies,collect,verbs,e8bbf690-d3f1-4335-9911-607be9f22383,play & hobbies
+Actions,Play & hobbies,draw,verbs,be717c9b-a728-4d51-be66-c084816fde86,play & hobbies
+Actions,Play & hobbies,exercise,verbs,8353d40a-bbd3-4df9-b5a8-a90d81bb0371,play & hobbies
+Actions,Play & hobbies,fly a kite,verbs,9892030d-682a-4e76-bb3a-c754f76b39bd,play & hobbies
+Actions,Play & hobbies,go camping,verbs,da175178-b9c8-4c39-8fd1-198e458866e4,play & hobbies
+Actions,Play & hobbies,go fishing,verbs,3ac575aa-0b90-483d-9572-ec533dacc9aa,play & hobbies
+Actions,Play & hobbies,go hiking,verbs,351e9b76-5e52-4146-91bc-e7250c5cbbd9,play & hobbies
+Actions,Play & hobbies,go skiing,verbs,392e0276-0fda-4c5d-a639-a2d636bf1ed8,play & hobbies
+Actions,Play & hobbies,have fun,verbs,47c9b9a4-f6fb-40c2-a4a4-d6be8e370df0,play & hobbies
+Actions,Play & hobbies,jump rope,verbs,ab60746d-490d-4146-88ac-6b14c876b7fc,play & hobbies
+Actions,Play & hobbies,kick a ball,verbs,bc4593db-ab35-454b-80b0-76560f1987f2,play & hobbies
+Actions,Play & hobbies,make a campfire,verbs,b6c5a86f-7aa1-4045-8bb2-bea7f67ea85d,play & hobbies
+Actions,Play & hobbies,make a snowman,verbs,dbfaee0e-4155-4049-b224-e35adb09855d,play & hobbies
+Actions,Play & hobbies,paint,verbs,a6bfd37e-fc23-4553-88b9-77df1baebe70,play & hobbies
+Actions,Play & hobbies,play,verbs,2ed71ab0-ef3d-4dc9-8ce0-a12c971f4a72,play & hobbies
+Actions,Play & hobbies,play a computer game,verbs,e273f0bd-0606-47e2-8a8b-4dd6cd9f1830,play & hobbies
+Actions,Play & hobbies,play a game,verbs,67d9486e-e116-4ec7-b95e-8817a538f585,play & hobbies
+Actions,Play & hobbies,play hopscotch,verbs,866528be-f4f9-4354-a77f-fe8039583fab,play & hobbies
+Actions,Play & hobbies,play inside,verbs,2a4feb78-5452-4421-9cf2-d2811a15f4e2,play & hobbies
+Actions,Play & hobbies,play outside,verbs,4a974fd9-5382-42a1-bef9-f7783179ab1f,play & hobbies
+Actions,Play & hobbies,put up the tent,verbs,b5a66533-d591-4a1f-b30a-0bfb95ab4492,play & hobbies
+Actions,Play & hobbies,sing,verbs,78025ead-6872-4e3b-9327-1289ecacfc50,play & hobbies
+Actions,Play & hobbies,skateboard,verbs,5fd56a9a-5978-4c3a-9889-31f809c1e39e,play & hobbies
+Actions,Play & hobbies,throw a ball,verbs,d029bbbf-b964-44a9-afde-ad3a1b4e014a,play & hobbies
+Actions,Play & hobbies,watch TV,verbs,77beeae9-ec44-4c2f-a5e4-0253c72c11be,play & hobbies
+Actions,Senses & noticing,feel,verbs,84df8d53-19a4-434b-b34d-0afff779add8,sensing
+Actions,Senses & noticing,hear,verbs,0bfee3b9-2ba8-4a18-9f19-fe9356efdb5f,sensing
+Actions,Senses & noticing,hurt,verbs,2572c194-08a1-406c-a555-bb718eabf5a7,sensing
+Actions,Senses & noticing,listen,verbs,2abf23fa-db38-4c5f-b9e5-68e5a4ebb459,sensing
+Actions,Senses & noticing,listen carefully,verbs,3ca697ff-4729-4331-ad48-acdd584dccd3,sensing
+Actions,Senses & noticing,listen to music,verbs,15f5a23a-be9f-4f96-bf42-fccf9962fee3,sensing
+Actions,Senses & noticing,look,verbs,3f4daf2f-19fb-42dd-8e5b-7581b80a2a0a,sensing
+Actions,Senses & noticing,see,verbs,049e9796-f046-4eba-bc7c-fbc4792c7fc2,sensing
+Actions,Senses & noticing,smell,verbs,6fd3b099-1626-4d96-af3a-df8eaae834c6,sensing
+Actions,Senses & noticing,sound,verbs,9476f900-13d7-4969-975b-a1915bad5cd3,sensing
+Actions,Senses & noticing,taste,verbs,3c672115-542b-49bc-971e-bd0ab5a2891d,sensing
+Actions,Senses & noticing,touch,verbs,27550aa7-ca3e-40d7-8d73-179962f8160d,sensing
+Actions,Senses & noticing,watch,verbs,48a8c84a-0ba2-43d8-bffc-d4e9c32a7d9a,sensing
+Actions,Thinking & learning,believe,verbs,fb863553-fbfc-4e3b-ab4d-2b4cae0cb1f4,thinking
+Actions,Thinking & learning,check your answers,verbs,0cf1708f-9341-493c-867a-2a4c1812ad2f,thinking
+Actions,Thinking & learning,decide,verbs,a8a0a52a-a969-41ef-a52e-59a184f1819a,thinking
+Actions,Thinking & learning,dislike,verbs,45d91f2f-8028-427e-a523-0cdeaaa8db77,thinking
+Actions,Thinking & learning,explain,verbs,f8e8b8b3-1098-4f94-a1db-65a046cc0689,thinking
+Actions,Thinking & learning,forget,verbs,c6949de5-c526-4d74-8aca-2a78f209a3c7,thinking
+Actions,Thinking & learning,guess,verbs,f935d472-1498-4c20-a417-046477e1a0a0,thinking
+Actions,Thinking & learning,hate,verbs,1d4a7cc0-69ce-4cf4-9ccc-1e0ac35a7de1,thinking
+Actions,Thinking & learning,know,verbs,d195e9bb-65ae-4afb-b0bf-1442572a34aa,thinking
+Actions,Thinking & learning,learn,verbs,9c7443e2-45ee-4ddd-be84-17bb6fc47427,thinking
+Actions,Thinking & learning,like,verbs,6a0e8232-4653-4b14-b5ca-3e8dbd6cef50,thinking
+Actions,Thinking & learning,love,verbs,ef1b57c1-d2a9-4650-b4ed-da3a40657308,thinking
+Actions,Thinking & learning,memorize,verbs,01bdafa6-cde4-4827-8412-7c8d243dae59,thinking
+Actions,Thinking & learning,need,verbs,28e211e3-7d6b-46c7-96e8-a6bf08b8ee43,thinking
+Actions,Thinking & learning,plan,verbs,23d38651-a80d-4a9e-849d-074b34def0b7,thinking
+Actions,Thinking & learning,remember,verbs,e13eb781-3f8b-4723-9931-7626fbdc075b,thinking
+Actions,Thinking & learning,study,verbs,dfa7fc4d-3f29-451f-83a7-a843a30da12d,thinking
+Actions,Thinking & learning,study English,verbs,4470a79b-ef65-4045-8437-9d59ce3404e5,thinking
+Actions,Thinking & learning,study math,verbs,779b4f89-a0df-4f41-a3b5-c0d911d793cf,thinking
+Actions,Thinking & learning,study science,verbs,a1789124-5d7a-4f8c-8314-d4b5342a22e4,thinking
+Actions,Thinking & learning,teach,verbs,b0315311-e2ec-4b76-b7d0-cea85431ac12,thinking
+Actions,Thinking & learning,think,verbs,eb3b4ce2-6744-41f7-8994-206f359503a4,thinking
+Actions,Thinking & learning,understand,verbs,96290050-ce27-4b95-b340-d86c94822ed1,thinking
+Actions,Thinking & learning,want,verbs,dbe848b5-e73d-45fa-aac3-494c33326202,thinking
+Actions,Travel & movement,come home,verbs,c0a0a0dc-68b4-4d98-9082-4c11af8e9902,movement
+Actions,Travel & movement,drive,verbs,c2f3295e-4335-4f0a-9934-49ac0b3b8435,movement
+Actions,Travel & movement,enter,verbs,30afb31f-a79c-45e0-aaee-6719e00924b7,movement
+Actions,Travel & movement,fly,verbs,a926f441-5aa3-4007-b078-3e3c34acce55,movement
+Actions,Travel & movement,go,verbs,bf9085b7-722f-4457-917e-3b1b00cc7718,movement
+Actions,Travel & movement,go on a vacation,verbs,fc85c453-11dd-4dde-b183-98c1a1b5c36d,movement
+Actions,Travel & movement,go to school,verbs,b20c1c38-5616-46a5-87a4-2f87cd6e5267,movement
+Actions,Travel & movement,go to the park,verbs,3a80e323-645b-4f4e-9986-33a7a39b2551,movement
+Actions,Travel & movement,go to work,verbs,e5662f43-2832-47e2-8178-29d24cc32fa4,movement
+Actions,Travel & movement,leave the house,verbs,b016459d-c409-4ed6-892e-c317f6ffd200,movement
+Actions,Travel & movement,ride,verbs,15331ada-761e-45e3-9b1a-b40de85099a3,movement
+Actions,Travel & movement,run,verbs,7f943693-c26f-407e-b6ec-deb89865a3f4,movement
+Actions,Travel & movement,swim,verbs,d3280859-2c52-45fb-8431-98d2f3484a97,movement
+Actions,Travel & movement,take a walk,verbs,89a955ec-15c2-4acc-bd5e-bd65e72fdac9,movement
+Actions,Travel & movement,take the bus,verbs,1d3c98ef-8a50-47a4-a256-9286d4613fbc,movement
+Actions,Travel & movement,take the train,verbs,f838fa69-a4ca-4112-9ef2-8894c4268a4d,movement
+Actions,Travel & movement,travel,verbs,7eee5821-0c44-45d7-8ffb-df6cf1c2dc67,movement
+Actions,Travel & movement,walk,verbs,bb453f77-1565-43d5-b091-6a97a48a7397,movement
+Animals,Baby animals,bear cub,nouns,b1819c29-092f-4665-9f07-f8e9d4a7da2f,animals
+Animals,Baby animals,calf,nouns,14185b90-964d-4cf0-a9ef-a9668e39e304,animals
+Animals,Baby animals,chick,nouns,8f1e51ca-8263-4570-b4a5-4eddfffda6fb,animals
+Animals,Baby animals,duckling,nouns,8f638b32-cb0a-414a-9088-2ec4984b144d,animals
+Animals,Baby animals,foal,nouns,906b18e0-43ce-4ad8-9224-58b773d8888c,animals
+Animals,Baby animals,joey,nouns,24ae911f-aa0b-40c3-b175-eecd838e1a14,animals
+Animals,Baby animals,kid,nouns,c8b95601-1da9-48db-8aa1-133d4c08c261,animals
+Animals,Baby animals,kitten,nouns,e103058e-6a43-4073-a99e-fae5ce297553,animals
+Animals,Baby animals,lamb,nouns,eb4a369b-fd0a-4461-973c-68075e510c3f,animals
+Animals,Baby animals,lion cub,nouns,71480dff-fa82-420a-bc64-048706a9f526,animals
+Animals,Baby animals,piglet,nouns,0b1441ff-fa66-4ffd-aeb5-06cf911192f6,animals
+Animals,Baby animals,puppy,nouns,997aa8d8-b7f3-47f6-9277-b5caf806f555,animals
+Animals,Baby animals,tadpole,nouns,3756e2dc-0f68-4f40-a556-43681c18eab1,animals
+Animals,Baby animals,tiger cub,nouns,f899c6cc-f2f7-4f84-9e75-56009a5a1e1f,animals
+Animals,Birds,bird,nouns,93d255ef-0ce8-4c8f-868b-37d4a71fd196,animals
+Animals,Birds,chick,nouns,8f1e51ca-8263-4570-b4a5-4eddfffda6fb,animals
+Animals,Birds,chicken,nouns,87abc165-26e3-487f-b290-93d9428612a3,animals
+Animals,Birds,duck,nouns,243cd00e-d207-4bf8-9869-6782a7ae8f5d,animals
+Animals,Birds,duckling,nouns,8f638b32-cb0a-414a-9088-2ec4984b144d,animals
+Animals,Birds,eagle,nouns,aaaac406-2fa3-4573-b671-77ba5e96196f,animals
+Animals,Birds,goose,nouns,c9d3f333-d27f-47be-86a3-4de6def2d51b,animals
+Animals,Birds,owl,nouns,ade3e644-7fad-4f7b-8ab1-cabcecb4dea0,animals
+Animals,Birds,parrot,nouns,f0328c73-2e98-43eb-b3eb-fcfce37ace43,animals
+Animals,Birds,penguin,nouns,9968b645-9b7b-47b6-b868-500cd5596630,animals
+Animals,Birds,swan,nouns,afe6500a-5d99-4c92-92b8-9c6eefd4fe93,animals
+Animals,Birds,turkey,nouns,5c2570e1-6c61-49d6-a804-8639c1af95fd,animals
+Animals,Farm animals,calf,nouns,14185b90-964d-4cf0-a9ef-a9668e39e304,animals
+Animals,Farm animals,chick,nouns,8f1e51ca-8263-4570-b4a5-4eddfffda6fb,animals
+Animals,Farm animals,chicken,nouns,87abc165-26e3-487f-b290-93d9428612a3,animals
+Animals,Farm animals,cow,nouns,81f4f6f3-6b34-4626-b9d1-bdd5fcf25473,animals
+Animals,Farm animals,donkey,nouns,073ea1e6-3edc-4703-995b-ba6fc55228fa,animals
+Animals,Farm animals,duck,nouns,243cd00e-d207-4bf8-9869-6782a7ae8f5d,animals
+Animals,Farm animals,duckling,nouns,8f638b32-cb0a-414a-9088-2ec4984b144d,animals
+Animals,Farm animals,foal,nouns,906b18e0-43ce-4ad8-9224-58b773d8888c,animals
+Animals,Farm animals,goat,nouns,d9d8a731-ab7d-4afb-a32e-9d6365cde2fe,animals
+Animals,Farm animals,goose,nouns,c9d3f333-d27f-47be-86a3-4de6def2d51b,animals
+Animals,Farm animals,horse,nouns,7c8d5fca-3c39-440b-b691-6d2f1e08fefa,animals
+Animals,Farm animals,kid,nouns,c8b95601-1da9-48db-8aa1-133d4c08c261,animals
+Animals,Farm animals,lamb,nouns,eb4a369b-fd0a-4461-973c-68075e510c3f,animals
+Animals,Farm animals,piglet,nouns,0b1441ff-fa66-4ffd-aeb5-06cf911192f6,animals
+Animals,Farm animals,sheep,nouns,fc42760c-cfc7-4c59-b9a3-f6fb05418716,animals
+Animals,Farm animals,turkey,nouns,5c2570e1-6c61-49d6-a804-8639c1af95fd,animals
+Animals,Insects & bugs,bee,nouns,a453c7c7-fd3f-46db-98dc-efbb1d4bdf4d,nature (proposed cross-list)
+Animals,Insects & bugs,bug,nouns,83e33f87-48cb-49e7-a29b-1cac5ef2f020,nature (proposed cross-list)
+Animals,Insects & bugs,butterfly,nouns,a17d6a2d-b360-4c74-bd42-6547275f8482,nature (proposed cross-list)
+Animals,Insects & bugs,mosquito,nouns,67f9f071-4e95-477e-ae18-a365f587e17c,nature (proposed cross-list)
+Animals,Insects & bugs,spider,nouns,e511b9f9-e605-428c-9034-350be6f76e48,nature (proposed cross-list)
+Animals,Insects & bugs,worm,nouns,1c16a27c-af8e-44c5-bdf3-bc3845e6b143,nature (proposed cross-list)
+Animals,Pets & small animals,bunny,nouns,5126ac12-ac8b-425d-8157-1a5c6d36decb,animals
+Animals,Pets & small animals,cat,nouns,13ae6973-3cc1-48c4-a10c-3d871716b215,animals
+Animals,Pets & small animals,dog,nouns,bfb2264c-3e72-470a-9f77-8b54d153f89a,animals
+Animals,Pets & small animals,hamster,nouns,88b24f11-3718-4f7c-8cf9-744456de073c,animals
+Animals,Pets & small animals,hedgehog,nouns,3569d153-0e94-4014-8b31-73ec8c55c8a8,animals
+Animals,Pets & small animals,kitten,nouns,e103058e-6a43-4073-a99e-fae5ce297553,animals
+Animals,Pets & small animals,mouse,nouns,f46bb51b-d51a-4e10-80e1-0d47cc9f3c12,animals
+Animals,Pets & small animals,parrot,nouns,f0328c73-2e98-43eb-b3eb-fcfce37ace43,animals
+Animals,Pets & small animals,puppy,nouns,997aa8d8-b7f3-47f6-9277-b5caf806f555,animals
+Animals,Pets & small animals,rabbit,nouns,3b700e9c-08d1-4587-bb46-4b9e77ef0a93,animals
+Animals,Pets & small animals,rat,nouns,3d797040-7cee-4aaf-93eb-ea8a8b0ff174,animals
+Animals,Pets & small animals,tortoise,nouns,eeab831a-6edc-4ab6-872a-9db0f30946cd,animals
+Animals,Pond & river animals,crocodile,nouns,2eabb184-6b26-4b54-82f1-6aa6c5cf41cb,animals
+Animals,Pond & river animals,duck,nouns,243cd00e-d207-4bf8-9869-6782a7ae8f5d,animals
+Animals,Pond & river animals,duckling,nouns,8f638b32-cb0a-414a-9088-2ec4984b144d,animals
+Animals,Pond & river animals,fish,nouns,f35bdf1a-2e85-46dd-8017-340a1b594053,animals
+Animals,Pond & river animals,frog,nouns,4fdd6078-7c90-45a7-a214-a3853c3fdb89,animals
+Animals,Pond & river animals,swan,nouns,afe6500a-5d99-4c92-92b8-9c6eefd4fe93,animals
+Animals,Pond & river animals,tadpole,nouns,3756e2dc-0f68-4f40-a556-43681c18eab1,animals
+Animals,Pond & river animals,turtle,nouns,d1329ed5-5b4f-4225-8ec3-357aeb730e5c,animals
+Animals,Sea life & shore,clam,nouns,b8f3952d-e317-4c22-9e0e-f9bdb8b8b6f0,animals
+Animals,Sea life & shore,crab,nouns,2bc16f7b-e131-4efb-a81b-a208a5f03058,animals
+Animals,Sea life & shore,dolphin,nouns,317dfd42-36ec-4d5d-8c09-f01703e301fd,animals
+Animals,Sea life & shore,fish,nouns,f35bdf1a-2e85-46dd-8017-340a1b594053,animals
+Animals,Sea life & shore,jellyfish,nouns,26eddafe-7547-468e-84b6-e3fe13edf663,animals
+Animals,Sea life & shore,lobster,nouns,0ca142a9-3680-49f7-ac84-3a2672b6ed6f,animals
+Animals,Sea life & shore,octopus,nouns,e3c3dc51-0776-478a-a3e1-e252a7f50aff,animals
+Animals,Sea life & shore,orca,nouns,43d04cc7-a152-42d9-94bc-5601f2b9b047,animals
+Animals,Sea life & shore,seahorse,nouns,d4b4d87d-e934-4ca0-868d-84d9f9482460,animals
+Animals,Sea life & shore,seal,nouns,72b09626-b26f-4775-b436-a5c865ecff76,animals
+Animals,Sea life & shore,seashell,nouns,2b7883c1-83e7-462c-8c79-afdfc2e973de,animals
+Animals,Sea life & shore,shark,nouns,460232b5-fd8f-43b4-8dfe-9cd1f0a7ffc5,animals
+Animals,Sea life & shore,shrimp,nouns,dc638d2d-2501-4fd7-9fb0-da06e25095a6,animals
+Animals,Sea life & shore,squid,nouns,dec4797f-123a-46ea-ad59-6d153aa9d7ab,animals
+Animals,Sea life & shore,starfish,nouns,7fe62933-9c6a-469f-8d2b-f44748136d40,animals
+Animals,Sea life & shore,stingray,nouns,5d3e671c-432c-4389-b573-61db4eae7b39,animals
+Animals,Sea life & shore,turtle,nouns,d1329ed5-5b4f-4225-8ec3-357aeb730e5c,animals
+Animals,Sea life & shore,whale,nouns,e90786b3-b749-4d25-a87d-a9d9511a30cd,animals
+Animals,Wild animals,bear,nouns,a33f6c91-1a7b-45de-91d4-33834364c7bd,animals
+Animals,Wild animals,crocodile,nouns,2eabb184-6b26-4b54-82f1-6aa6c5cf41cb,animals
+Animals,Wild animals,deer,nouns,cee25088-6f12-478b-ba4f-5acce2c1a784,animals
+Animals,Wild animals,elephant,nouns,1dda3b9f-8627-4dee-b519-8003dece2baf,animals
+Animals,Wild animals,fox,nouns,18b821b2-3176-4318-90a6-1e2fe4aabdb5,animals
+Animals,Wild animals,giraffe,nouns,89ede2ea-df6d-4e5c-9bc9-9e014ca8d486,animals
+Animals,Wild animals,gorilla,nouns,3c8d177a-3117-4ce7-abb4-b34705fb3a6b,animals
+Animals,Wild animals,hippo,nouns,0bf890fb-36f0-4b5b-b537-3cf9ab99b1b3,animals
+Animals,Wild animals,kangaroo,nouns,30fbcbce-8c31-471c-b7da-0a58a4ff9cff,animals
+Animals,Wild animals,koala,nouns,7875dbf7-8325-4639-b05e-7cadea95f469,animals
+Animals,Wild animals,lion,nouns,b2f0e90a-bdfa-4444-8a78-0ad7da819ddf,animals
+Animals,Wild animals,monkey,nouns,2a56fa6c-5ebd-48d6-9e0a-ba54ad04d075,animals
+Animals,Wild animals,panda,nouns,cd4fea54-69ba-47fc-877c-a2f7f5bde637,animals
+Animals,Wild animals,rhino,nouns,e89d93ce-e17d-4d5e-8f96-530e32e4d5ea,animals
+Animals,Wild animals,snake,nouns,9503402a-1b2e-4ba5-9cff-4cc6507ea522,animals
+Animals,Wild animals,squirrel,nouns,7e7c0520-187e-4701-a5e8-b5a982750eb6,animals
+Animals,Wild animals,tiger,nouns,86e275a9-f240-413a-8219-15df9178236b,animals
+Animals,Wild animals,wolf,nouns,3bf8259f-2c7d-47c6-8609-1fb6ad392895,animals
+Animals,Wild animals,zebra,nouns,30fbf7bb-a3e2-4f65-a894-ddaace1605cd,animals
+Body & Health,Body,arm,nouns,1e190e12-f426-4d85-b2c1-3e0c7b0cafa3,body
+Body & Health,Body,body,nouns,c866c38e-4692-4a20-8472-d47e37e4823c,body
+Body & Health,Body,ears,nouns,74b83d18-0485-4ff4-bf82-eaf22e4e9f4e,body
+Body & Health,Body,eyes,nouns,0d5b5f56-b20c-41e1-bdb5-f833a17455c3,body
+Body & Health,Body,face,nouns,37abc970-ca8e-49cd-903e-1843557756a8,body
+Body & Health,Body,feet,nouns,96bc24d0-7c49-434c-a76c-43b2aa49ca11,body
+Body & Health,Body,finger,nouns,15b3fe35-0da3-48d6-af33-04891e99b817,body
+Body & Health,Body,foot,nouns,96a70538-d2f2-4d9f-9b1f-27576d8c7db8,body
+Body & Health,Body,hair,nouns,fff2b5e5-27b0-408c-b88c-7f4ba572deef,body
+Body & Health,Body,hand,nouns,902225ee-29d8-44d7-8b15-45e7fb8d504f,body
+Body & Health,Body,head,nouns,58be1dae-a2d2-408f-bced-e22f51dda069,body
+Body & Health,Body,leg,nouns,4166e7db-b4b7-40ec-b839-5fa00e8196e0,body
+Body & Health,Body,mouth,nouns,9af4bfb0-3d19-433e-a2a7-eb223274ae28,body
+Body & Health,Body,nose,nouns,aa4e08ad-2a60-47bf-ab37-42ccef87ef07,body
+Body & Health,Body,teeth,nouns,4ae3a7b8-36e2-4669-9531-960329553b7e,body
+Body & Health,Body,toe,nouns,ea57c735-391a-4b68-ac23-6e823a383212,body
+Body & Health,Body,tooth,nouns,0a128412-dad5-40db-a122-626aee9e06e4,body
+Body & Health,Health,bandage,nouns,6676b4e7-fa33-4f87-8e7b-5d42e2376aa7,health
+Body & Health,Health,broken arm,nouns,a1091df5-6c5c-42ec-86b6-49e681f2c588,health
+Body & Health,Health,broken leg,nouns,cc813493-3cec-4f01-8e05-8c0d1f9e83e2,health
+Body & Health,Health,bruise,nouns,5bb6fc44-900e-407b-b24b-acc57753e0e1,health
+Body & Health,Health,cold,nouns,0643ee4a-a92b-48c3-b307-c5d948ff2bbe,health
+Body & Health,Health,cut,nouns,67aadd36-31db-416f-8a76-5e31f24b11df,health
+Body & Health,Health,ear ache,nouns,7787535a-c8c0-4bbd-95fa-527287816517,health
+Body & Health,Health,fever,nouns,0560e5c2-d843-492e-afc9-de5bd94b1b8b,health
+Body & Health,Health,flu,nouns,7955ddeb-9a68-4545-a734-31c79cf95ed5,health
+Body & Health,Health,headache,nouns,ce7a5144-dd49-46c6-a251-80840337a138,health
+Body & Health,Health,medicine,nouns,cf44221e-8495-4ba3-b7a8-8d3c505ade1e,health
+Body & Health,Health,rash,nouns,18e1e26b-350c-4a33-a4d7-afcda73785a0,health
+Body & Health,Health,runny nose,nouns,a8ca5822-ce39-42b1-b416-6512240dffef,health
+Body & Health,Health,sore throat,nouns,d59a9e46-12b6-4bb4-9cd6-7631534f1919,health
+Body & Health,Health,stomach ache,nouns,959e7bc5-d60d-46e9-9f99-232463095254,health
+Body & Health,Health,thermometer,nouns,7e299488-2f19-49d2-98db-44d426540548,health
+Body & Health,Health,toothache,nouns,0cb3679d-587a-4614-abc5-828b6f5a74a6,health
+Body & Health,Health,wheelchair,nouns,b5767e98-c0a0-4509-ba68-9c69bb1a5291,health
+Describing Words,Appearance,bald,adjectives,891fed12-0c6e-4150-b91e-952c5bd7d21a,appearance
+Describing Words,Appearance,beautiful,adjectives,baf3892c-ac81-42c3-9af4-5df7923d26ca,appearance
+Describing Words,Appearance,clean-looking,adjectives,396e2b82-a0f2-4a5b-a35e-441ee31e6791,appearance
+Describing Words,Appearance,curly hair,adjectives,2a984458-5cbf-47a7-9489-edf5060ccc07,appearance
+Describing Words,Appearance,cute,adjectives,8dfd70e6-ebcf-4573-acf4-880dffe905a2,appearance
+Describing Words,Appearance,dirty-looking,adjectives,7155df46-230d-47f6-b068-def921698787,appearance
+Describing Words,Appearance,dull,adjectives,4280de09-5df8-46e7-ae7e-3a1b927090b3,appearance
+Describing Words,Appearance,handsome,adjectives,f4ff8a2b-ae53-41b8-a6b2-4c3b98f1ee0b,appearance
+Describing Words,Appearance,long hair,adjectives,44c54148-3747-4d61-a7bd-30f673a2bb35,appearance
+Describing Words,Appearance,medium-length hair,adjectives,1edb26a3-4414-4bc1-b95a-413b3a811fc2,appearance
+Describing Words,Appearance,messy,adjectives,39149404-6309-4c15-87e3-db0c2a92066a,appearance
+Describing Words,Appearance,pigtails,adjectives,b19a4319-7a5f-4949-8b2c-3e0146e66077,appearance
+Describing Words,Appearance,ponytail,adjectives,27e05bf3-6336-4b4d-a909-85e5c58cdc61,appearance
+Describing Words,Appearance,pretty,adjectives,84432789-6dd0-48cc-a2be-8e9fdde0852a,appearance
+Describing Words,Appearance,shiny,adjectives,34465bbb-ad85-4187-a4f0-7509cd681035,appearance
+Describing Words,Appearance,short hair,adjectives,fd257496-0745-422f-9998-e0d2626c674c,appearance
+Describing Words,Appearance,straight hair,adjectives,bcde010c-f232-405f-9617-7adefbb33029,appearance
+Describing Words,Appearance,ugly,adjectives,fb882398-1f04-4e7f-b5f5-4b0d8cfab5ab,appearance
+Describing Words,Appearance,wavy hair,adjectives,b95914b3-906b-4d77-9431-c60655b783a3,appearance
+Describing Words,Appearance,young,adjectives,bd786e81-1d87-43be-bb5e-289a3423a1ef,appearance
+Describing Words,Colours,black,adjectives,e9f08570-eaba-4c9e-b22d-7c68b88a8724,colors
+Describing Words,Colours,blue,adjectives,443a9495-1af0-46d8-a3bc-c335f0320c4c,colors
+Describing Words,Colours,brown,adjectives,21184338-859c-4f99-babd-cb87b8193e15,colors
+Describing Words,Colours,colorful,adjectives,29cbdc59-0c70-445b-af3d-063f441fa1b8,colors
+Describing Words,Colours,colorless,adjectives,ff48f865-5228-48e6-9d67-559dfcd387ce,colors
+Describing Words,Colours,dark blue,adjectives,5e7b2600-31cb-4b48-8007-ee5e2547a402,colors
+Describing Words,Colours,dark green,adjectives,3481245b-7e9d-4915-abc0-9bf40145d1e2,colors
+Describing Words,Colours,gray,adjectives,064c47a0-2447-4b5a-a7cb-efc1e6fdfbf7,colors
+Describing Words,Colours,green,adjectives,7213e9bb-2847-438a-a34e-dd6917d6aa75,colors
+Describing Words,Colours,light blue,adjectives,d5caad0b-c4b2-4999-ac3e-f03604e28647,colors
+Describing Words,Colours,light green,adjectives,1f6d8db2-bfad-4da0-bef4-b89b23deb482,colors
+Describing Words,Colours,orange,adjectives,8aedb41e-a148-41af-877a-bd9c77a59194,colors
+Describing Words,Colours,pink,adjectives,86efdaa1-ae3d-4ed7-8b12-d959e27b1d15,colors
+Describing Words,Colours,purple,adjectives,f154ce64-124b-416a-9b00-a88fe8105929,colors
+Describing Words,Colours,red,adjectives,8288f798-1c52-46bb-a109-89bd99ae8d21,colors
+Describing Words,Colours,white,adjectives,d995a2e3-9405-45a0-a1bd-9d1fb7768a43,colors
+Describing Words,Colours,yellow,adjectives,401c86eb-41d3-441a-8c87-e915854a5df2,colors
+Describing Words,Condition,broken,adjectives,35201c53-286a-4445-812f-b41c470c6650,condition
+Describing Words,Condition,busy,adjectives,101b435d-34a0-40ed-a008-e5f81336062f,condition
+Describing Words,Condition,clean,adjectives,eabb5ab1-9d88-4e93-9fc3-2569b8a9d47c,condition
+Describing Words,Condition,closed,adjectives,4e185e75-f1c9-4e84-9a1b-f5e84f6f2b8b,condition
+Describing Words,Condition,crowded,adjectives,59be79e3-46d8-4cf6-9480-56651baa21f7,condition
+Describing Words,Condition,dangerous,adjectives,75b6d653-e594-454a-81eb-17fada3f013a,condition
+Describing Words,Condition,dirty,adjectives,c956cdd2-1312-4372-ac86-e0198af4dfbd,condition
+Describing Words,Condition,dry,adjectives,7fc64723-86bc-4386-b186-34b651014376,condition
+Describing Words,Condition,empty,adjectives,0434ba1a-5082-4e81-81b3-856a8643a1d2,condition
+Describing Words,Condition,eventful,adjectives,c1726df9-923f-4d19-b4cb-1608e1a7e5a6,condition
+Describing Words,Condition,fixed,adjectives,fb1a8845-610f-4ce7-ac13-85dd234c9b4a,condition
+Describing Words,Condition,full,adjectives,aceb2c44-aa88-4179-a445-2fa6c5621b00,condition
+Describing Words,Condition,harmful,adjectives,ee356042-23b7-4b7c-9417-ed1ea8bd3786,condition
+Describing Words,Condition,harmless,adjectives,f39d7511-ac7a-4c5f-8fc3-a7b3fea59606,condition
+Describing Words,Condition,messy,adjectives,39149404-6309-4c15-87e3-db0c2a92066a,condition
+Describing Words,Condition,new,adjectives,c8a0655a-036b-4749-aeda-4f367496f8b4,condition
+Describing Words,Condition,old,adjectives,987f36f5-2e3a-403f-8e2b-f357ba4c0629,condition
+Describing Words,Condition,open,adjectives,8f4d887b-0e5c-4b02-be0e-4bcec4054d04,condition
+Describing Words,Condition,powerless,adjectives,4076feba-0652-4288-93f7-deef6948bbfe,condition
+Describing Words,Condition,safe,adjectives,9b2fb3e1-a0d2-4b92-9e10-7e84509676c5,condition
+Describing Words,Condition,strong,adjectives,72186ff6-c66c-4100-addb-9a8728acf142,condition
+Describing Words,Condition,uneventful,adjectives,ffccf4e1-33b5-4f05-9f2a-e014a99cec1c,condition
+Describing Words,Condition,weak,adjectives,ba7a81c9-44c0-4aaa-9454-411137098f47,condition
+Describing Words,Condition,wet,adjectives,d2eb800b-e96d-44b0-866b-611ac8a4fe3c,condition
+Describing Words,Personality,brave,adjectives,cc453845-bbb2-460d-89b6-ea1a4f3ab5dd,personality
+Describing Words,Personality,careful,adjectives,917496f0-d361-4f0e-99e9-5cb59e409e45,personality
+Describing Words,Personality,careless,adjectives,6f1e00ec-944c-4373-aa11-fee0cc5a3143,personality
+Describing Words,Personality,dishonest,adjectives,cbd1f635-9da7-4c85-ac92-75fdd6871439,personality
+Describing Words,Personality,friendly,adjectives,7a04612f-ec27-4a27-8739-091d37507df3,personality
+Describing Words,Personality,funny,adjectives,c3beec58-5a98-4036-9c76-743b241eb18f,personality
+Describing Words,Personality,grumpy,adjectives,e4c3a28c-1828-4b45-b186-4478a3a28104,personality
+Describing Words,Personality,hardworking,adjectives,8b9d0d66-3630-449d-a5ad-917a85c92ecf,personality
+Describing Words,Personality,helpful,adjectives,99a6f34c-b2f6-4a2e-9fd2-f9458afa35dd,personality
+Describing Words,Personality,honest,adjectives,a5435544-3264-4453-a222-b68d492d1373,personality
+Describing Words,Personality,kind,adjectives,337be4ef-33eb-4325-a61e-6d7cc5368d7d,personality
+Describing Words,Personality,lazy,adjectives,ecb38c18-4021-47d7-91b4-2cc5770c0d8e,personality
+Describing Words,Personality,mean,adjectives,8947d69e-4fe0-4eb9-b278-0ad6f795fac0,personality
+Describing Words,Personality,old,adjectives,987f36f5-2e3a-403f-8e2b-f357ba4c0629,personality
+Describing Words,Personality,polite,adjectives,675af7f8-0d47-4c11-807e-613fe689b5b9,personality
+Describing Words,Personality,quiet,adjectives,4555ec93-08c2-4d89-b9d8-7cb3cae842b9,personality
+Describing Words,Personality,respectful,adjectives,4046326e-a1eb-4189-b88f-e6fc4af3c4a7,personality
+Describing Words,Personality,rude,adjectives,9c56bc12-1871-4da9-a8ac-b7a6f6919021,personality
+Describing Words,Personality,shy,adjectives,a7c07a9e-5fe7-495a-b9a9-cb4a935e37a5,personality
+Describing Words,Personality,silly,adjectives,014e9cc3-cf73-4c89-88b6-82678386bef2,personality
+Describing Words,Personality,smart,adjectives,7dcc31b5-5b0a-4f65-b6e6-f332b7efa82b,personality
+Describing Words,Personality,thoughtful,adjectives,c6293542-4b05-44b1-8e51-9fdda2bc93be,personality
+Describing Words,Position,deep,adjectives,5143ac4b-293a-44b2-aad0-b025e37835bb,position
+Describing Words,Position,far,adjectives,6e7002db-d5e0-4d75-90ca-15cb50da69a9,position
+Describing Words,Position,high,adjectives,e6e06553-bff4-4009-aca9-65c685c21450,position
+Describing Words,Position,low,adjectives,f851c942-a54f-40ae-850d-19954c87c189,position
+Describing Words,Position,near,adjectives,2fc32f06-bf8b-4904-bdbf-d37b66451d39,position
+Describing Words,Position,shallow,adjectives,81d941ee-7377-48ef-b4cc-5a90d37d1dac,position
+Describing Words,Quality,bad,adjectives,b0d1e0bb-f531-41a0-b9dd-4675758f469e,quality
+Describing Words,Quality,careful,adjectives,917496f0-d361-4f0e-99e9-5cb59e409e45,quality
+Describing Words,Quality,careless,adjectives,6f1e00ec-944c-4373-aa11-fee0cc5a3143,quality
+Describing Words,Quality,cheap,adjectives,387042c1-5492-4489-a2bb-8598b9519f83,quality
+Describing Words,Quality,delicious,adjectives,b577fd65-9a90-4eb0-982a-67b018d3facb,quality
+Describing Words,Quality,difficult,adjectives,569f638f-d65d-4d5a-8b3a-a8f7d2c54733,quality
+Describing Words,Quality,easy,adjectives,98c6534b-7327-4654-89fa-2b9f7ae17e62,quality
+Describing Words,Quality,expensive,adjectives,df94be9b-6035-4111-8f81-3a7b948809d9,quality
+Describing Words,Quality,good,adjectives,ad2e8c49-6d16-46cb-a3cb-c921430aa08a,quality
+Describing Words,Quality,great,adjectives,7d126e75-745f-4d0a-8c90-e81f9ee7ced2,quality
+Describing Words,Quality,hard,adjectives,73f4f8d2-b805-4fe8-940b-65d0c50f98be,quality
+Describing Words,Quality,helpful,adjectives,99a6f34c-b2f6-4a2e-9fd2-f9458afa35dd,quality
+Describing Words,Quality,meaningful,adjectives,6c08abb2-3e67-4cf8-9cd1-cde9620f9506,quality
+Describing Words,Quality,meaningless,adjectives,043c473d-4b75-4bd8-a417-0ebc79157fd6,quality
+Describing Words,Quality,painful,adjectives,a68b8c62-4aca-403b-a1b4-fb974fce4145,quality
+Describing Words,Quality,painless,adjectives,6df95922-38f9-44aa-a820-12f7966630d8,quality
+Describing Words,Quality,powerful,adjectives,cc55d544-168b-4061-b9b9-d435608c8e01,quality
+Describing Words,Quality,simple,adjectives,ea760919-c869-4fd8-b6de-78ef2e7a3227,quality
+Describing Words,Quality,successful,adjectives,f318d999-21e1-431c-bcac-335506558f56,quality
+Describing Words,Quality,unsuccessful,adjectives,2128f66e-d6dc-4cb3-844d-a0be0910302d,quality
+Describing Words,Quality,useful,adjectives,1804535d-cfa0-4518-a8f8-70bb9e13cc8e,quality
+Describing Words,Quality,useless,adjectives,86d638e3-4096-4d08-8f50-fc927f824f7a,quality
+Describing Words,Senses,bitter,adjectives,4dc014b2-286c-4b9f-946d-6f77f8f4364c,senses
+Describing Words,Senses,bright,adjectives,a39222a1-d7d1-469b-adeb-a4730c0d62c8,senses
+Describing Words,Senses,cold,adjectives,a446f480-e10b-456f-b9ac-62fd974eeb96,senses
+Describing Words,Senses,dark,adjectives,a94d10a6-d15e-455f-8a9d-a468c74bd724,senses
+Describing Words,Senses,delicious,adjectives,b577fd65-9a90-4eb0-982a-67b018d3facb,senses
+Describing Words,Senses,dull,adjectives,4280de09-5df8-46e7-ae7e-3a1b927090b3,senses
+Describing Words,Senses,hard,adjectives,73f4f8d2-b805-4fe8-940b-65d0c50f98be,senses
+Describing Words,Senses,hot,adjectives,bebbf432-1cfd-4997-8633-80851d39f25c,senses
+Describing Words,Senses,loud,adjectives,119e4add-cb7f-4de7-beec-26e7132165de,senses
+Describing Words,Senses,noisy,adjectives,01f11fbc-cad2-46a1-a45a-96f92d7e66b9,senses
+Describing Words,Senses,quiet,adjectives,4555ec93-08c2-4d89-b9d8-7cb3cae842b9,senses
+Describing Words,Senses,salty,adjectives,97c9ee8c-7fbf-4926-8273-9b8165797154,senses
+Describing Words,Senses,shiny,adjectives,34465bbb-ad85-4187-a4f0-7509cd681035,senses
+Describing Words,Senses,soft,adjectives,ab1ecf17-9e64-4b68-8690-459a1cfb04cd,senses
+Describing Words,Senses,sour,adjectives,68aeee35-9730-4fa9-a12c-9019febc4ec3,senses
+Describing Words,Senses,spicy,adjectives,b9031dc6-8b90-4dcb-b5e8-44ad367eadfb,senses
+Describing Words,Senses,sweet,adjectives,955ac4e3-a03d-4277-a3f5-fbca0c34b1e8,senses
+Describing Words,Senses,tasteful,adjectives,ea3d32d0-d8e6-49d1-90f3-0e27abc94204,senses
+Describing Words,Senses,tasteless,adjectives,d67db440-62f6-4aeb-a16f-607b7d5e2973,senses
+Describing Words,Shape,bent,adjectives,985ff8c7-c55d-4759-bcbf-23f6b6cb7626,shape
+Describing Words,Shape,curved,adjectives,094ef1c8-f0c6-4fef-9e23-f2e5a3a1e8f6,shape
+Describing Words,Shape,flat,adjectives,91a6cec6-e143-4067-b820-7a64b210497e,shape
+Describing Words,Shape,straight,adjectives,c61220d1-0053-44a2-86c3-af08a2dbd159,shape
+Describing Words,Size,big,adjectives,c12795a4-b0ed-47d1-8790-77d42a4fa743,size
+Describing Words,Size,heavy,adjectives,5dbbaf6e-89cb-4ca7-aa65-6ddfa23f496a,size
+Describing Words,Size,huge,adjectives,df6f494b-f79a-4c04-9a9f-85d52d2411da,size
+Describing Words,Size,light,adjectives,001ac1fd-9d36-437d-886a-7a06f8242925,size
+Describing Words,Size,long,adjectives,b78de0f6-4134-4eea-abcf-67f9e2f8d1a4,size
+Describing Words,Size,narrow,adjectives,a16e4afb-d8ee-4b8c-97da-6ec0c625afbc,size
+Describing Words,Size,short,adjectives,7e2c37e7-7275-495f-8e51-085a52a0d354,size
+Describing Words,Size,small,adjectives,0853882a-af45-4e42-936e-c47841882c7e,size
+Describing Words,Size,tall,adjectives,e21ccd7e-b183-4e7f-beaf-56a8f25b02a5,size
+Describing Words,Size,thick,adjectives,430408cd-d0f7-49dd-946f-c16469084a17,size
+Describing Words,Size,thin,adjectives,a02466a0-4339-4bcf-991a-6fbb75810cab,size
+Describing Words,Size,tiny,adjectives,2b138ddb-a54c-4008-81e9-32056e3d7c2f,size
+Describing Words,Size,wide,adjectives,faae786f-3ba9-42ce-b9a1-c0e36eba3c6c,size
+Describing Words,Speed,fast,adjectives,9e27c123-ff9c-4545-9099-38e23c3a6369,speed
+Describing Words,Speed,quick,adjectives,22e6c577-2c7a-4d6f-849d-33e59da74d70,speed
+Describing Words,Speed,slow,adjectives,2be477b5-5f5f-4232-9dd5-39ce23214035,speed
+Everyday Life,At home & getting around,carry,verbs,36927cca-9228-4eba-b0ca-89952fefc00a,daily life
+Everyday Life,At home & getting around,clean up,verbs,e1c74918-48db-4b75-b0d7-94847c0da779,daily life
+Everyday Life,At home & getting around,come home,verbs,c0a0a0dc-68b4-4d98-9082-4c11af8e9902,daily life
+Everyday Life,At home & getting around,do laundry,verbs,c36ad696-493c-4437-90c4-74f8b4a13a60,daily life
+Everyday Life,At home & getting around,get sick,verbs,e4e716b9-dc17-4b66-9a83-2b46a4dea9ac,daily life
+Everyday Life,At home & getting around,go to the park,verbs,3a80e323-645b-4f4e-9986-33a7a39b2551,daily life
+Everyday Life,At home & getting around,leave the house,verbs,b016459d-c409-4ed6-892e-c317f6ffd200,daily life
+Everyday Life,At home & getting around,meet friends,verbs,bbd1e35d-2dd2-4711-8ae0-27fe56908ea3,daily life
+Everyday Life,At home & getting around,save money,verbs,cba532b2-38f1-4d43-ad6c-eb66a8ebc798,daily life
+Everyday Life,At home & getting around,take a walk,verbs,89a955ec-15c2-4acc-bd5e-bd65e72fdac9,daily life
+Everyday Life,At home & getting around,use the computer,verbs,1841d275-9d11-4637-af65-086acdc398aa,daily life
+Everyday Life,At home & getting around,use your phone,verbs,635c2276-7bfc-40e3-ab20-a1a44c9829af,daily life
+Everyday Life,At home & getting around,wash the dishes,verbs,f2fd8e77-0e74-4a2a-b7e7-57f556a47aa5,daily life
+Everyday Life,Bottoms & footwear,boots,nouns,46319782-9d94-42c6-9f78-224d23572476,clothing
+Everyday Life,Bottoms & footwear,jeans,nouns,87337b2c-2896-4f10-9ef1-a115abd17d90,clothing
+Everyday Life,Bottoms & footwear,pants,nouns,74026f3f-2323-41ff-ae4c-bb62b3137865,clothing
+Everyday Life,Bottoms & footwear,shoes,nouns,e790cffa-2ade-497e-9660-b5d43f799645,clothing
+Everyday Life,Bottoms & footwear,shorts,nouns,0f563469-f9cc-4f88-b75a-06567719c4cd,clothing
+Everyday Life,Bottoms & footwear,skirt,nouns,bdec7cb8-f763-48fb-98f7-3591d1e4151d,clothing
+Everyday Life,Bottoms & footwear,sneakers,nouns,764b904f-a338-43dd-b5cb-952c095c156b,clothing
+Everyday Life,Bottoms & footwear,socks,nouns,5c701855-f6f5-42aa-b66e-d6f260faf3c1,clothing
+Everyday Life,Bottoms & footwear,swimsuit,nouns,49ac1457-6a28-45e0-b16b-1901c3067dd1,clothing
+Everyday Life,Clothing accessories,belt,nouns,b9b18044-209c-4bb5-9d88-4e39840bdec9,clothing
+Everyday Life,Clothing accessories,cap,nouns,937d2a75-a0ad-4739-86cc-0a9601ce1661,clothing
+Everyday Life,Clothing accessories,face mask,nouns,8c783e31-bee5-4443-864f-69e2543d2d6b,clothing
+Everyday Life,Clothing accessories,glasses,nouns,ed68243a-da9c-426d-bb29-37281cb8e8b7,clothing
+Everyday Life,Clothing accessories,gloves,nouns,9e14185c-297f-4fcf-9760-2445bf51a4e3,clothing
+Everyday Life,Clothing accessories,hanger,nouns,75eedcbf-6e30-4e9c-b622-ad24a2e75edc,clothing
+Everyday Life,Clothing accessories,hat,nouns,b5f50646-2429-43a2-b25b-6f47e36b9668,clothing
+Everyday Life,Clothing accessories,scarf,nouns,c8bcee94-fcac-4044-bb1e-8e4ed45e2f71,clothing
+Everyday Life,Clothing accessories,sunglasses,nouns,3368facc-09af-479d-b9ec-ea6423f9c1ed,clothing
+Everyday Life,Clothing accessories,tie,nouns,4776f3c3-5b7b-49df-9cb0-821d4cdf26f5,clothing
+Everyday Life,Clothing accessories,watch,nouns,ad227115-2c21-4a66-8e53-58284d26bdff,clothing
+Everyday Life,Getting ready & bedtime,brush your hair,verbs,97a6d2e1-73c3-4f60-9c39-40cc4d34cd7f,daily life
+Everyday Life,Getting ready & bedtime,brush your teeth,verbs,615ad0ce-7013-4aa9-aa33-a10ee857bd92,daily life
+Everyday Life,Getting ready & bedtime,get dressed,verbs,60120e69-2b57-41cd-aeae-70b757a72c36,daily life
+Everyday Life,Getting ready & bedtime,go to bed,verbs,7bab038b-6fbe-4d01-a645-014e2e44f5a8,daily life
+Everyday Life,Getting ready & bedtime,put your shoes on,verbs,bf14d565-2f22-4ccb-9b54-7feb4048441f,daily life
+Everyday Life,Getting ready & bedtime,sleep,verbs,48fb02dd-72bf-4217-950f-5b6c8a7dccb2,daily life
+Everyday Life,Getting ready & bedtime,take a shower,verbs,b04d8bf8-4094-479d-a0ff-7d6bcf232cbe,daily life
+Everyday Life,Getting ready & bedtime,take your shoes off,verbs,ff9ebc81-728d-49e4-940f-56f340a16f34,daily life
+Everyday Life,Getting ready & bedtime,wake up,verbs,9dadc73b-81ff-4575-9eea-94c1248702d8,daily life
+Everyday Life,Getting ready & bedtime,wash your face,verbs,1b65c3b2-9022-4573-b17e-c603fd1f29e4,daily life
+Everyday Life,Getting ready & bedtime,wash your hands,verbs,cb06d491-b42a-4d13-825c-8e68d474958c,daily life
+Everyday Life,Getting ready & bedtime,wear,verbs,009f5a88-985b-429e-8554-fe0cc1c7e613,daily life
+Everyday Life,Meals & shopping,buy groceries,verbs,188e6582-302e-4cc6-ab5e-fe2634c8f2ad,daily life
+Everyday Life,Meals & shopping,buy snacks,verbs,932d8c03-0a6f-4ba9-a096-7fae75063fc8,daily life
+Everyday Life,Meals & shopping,cook dinner,verbs,6a5b57b4-9b20-49cc-8fd7-cab6132c1935,daily life
+Everyday Life,Meals & shopping,drink,verbs,d1aa97cd-00f0-449a-aac9-b69db6529267,daily life
+Everyday Life,Meals & shopping,eat,verbs,16f2c47b-7e85-4359-8fe5-afa753b07f1b,daily life
+Everyday Life,Meals & shopping,eat breakfast,verbs,d099adfb-5857-4040-94d3-344157ba8c18,daily life
+Everyday Life,Meals & shopping,eat dinner,verbs,bc5108a9-1dcd-454a-894e-b3dede30ff19,daily life
+Everyday Life,Meals & shopping,eat lunch,verbs,f54c4d11-a332-49e7-86c0-fc1c9f70271d,daily life
+Everyday Life,Meals & shopping,go shopping,verbs,edced291-21c9-456f-969f-71f98a3fdda9,daily life
+Everyday Life,Meals & shopping,have a snack,verbs,159f7c92-71f9-481c-aa02-f3a9fcc44946,daily life
+Everyday Life,School & work routines,do homework,verbs,d73c1949-faa6-4317-b75e-ccb1971761ca,daily life
+Everyday Life,School & work routines,finish class,verbs,4f221d42-681f-457d-b307-6ca947285e71,daily life
+Everyday Life,School & work routines,finish school,verbs,77afe4a1-59c1-42db-819c-a5ee06a286cf,daily life
+Everyday Life,School & work routines,finish work,verbs,cfa8cb53-e627-484e-827f-d62700baf3e9,daily life
+Everyday Life,School & work routines,go to school,verbs,b20c1c38-5616-46a5-87a4-2f87cd6e5267,daily life
+Everyday Life,School & work routines,go to work,verbs,e5662f43-2832-47e2-8178-29d24cc32fa4,daily life
+Everyday Life,School & work routines,read,verbs,82a00c28-08c2-4e4c-91eb-511e441d2feb,daily life
+Everyday Life,School & work routines,study,verbs,dfa7fc4d-3f29-451f-83a7-a843a30da12d,daily life
+Everyday Life,School & work routines,study English,verbs,4470a79b-ef65-4045-8437-9d59ce3404e5,daily life
+Everyday Life,School & work routines,study math,verbs,779b4f89-a0df-4f41-a3b5-c0d911d793cf,daily life
+Everyday Life,School & work routines,study science,verbs,a1789124-5d7a-4f8c-8314-d4b5342a22e4,daily life
+Everyday Life,School & work routines,work together,verbs,bd8c0048-a01b-4618-ac72-350c938be190,daily life
+Everyday Life,Tops & outerwear,blazer,nouns,2e9b12aa-e80d-4b86-892f-c1476f64e4f8,clothing
+Everyday Life,Tops & outerwear,coat,nouns,8662c3d3-53fa-40bb-822b-e068ea37f535,clothing
+Everyday Life,Tops & outerwear,dress,nouns,c0823590-91b3-4abe-bc92-75b083a14056,clothing
+Everyday Life,Tops & outerwear,hoodie,nouns,44bf40c9-d38c-42c3-9fd2-9dc2bb634e40,clothing
+Everyday Life,Tops & outerwear,jacket,nouns,08fbc138-591b-4c63-9ba8-fe3edf8cdd65,clothing
+Everyday Life,Tops & outerwear,puffer vest,nouns,84d1883e-4993-4e31-b1b5-9d50bd25a0cf,clothing
+Everyday Life,Tops & outerwear,school uniform,nouns,016dfa49-cfd5-4fda-b79c-bdd6877f0a77,clothing
+Everyday Life,Tops & outerwear,shirt,nouns,91a2b8fa-fe82-44f5-a7f6-c2d1474ff5bd,clothing
+Everyday Life,Tops & outerwear,sweater,nouns,6c32f3ba-7395-45f9-8a79-dff997d721de,clothing
+Everyday Life,Tops & outerwear,t-shirt,nouns,0fb7d109-e3a0-4933-b27c-62dba1da4c7b,clothing
+Everyday Life,Tops & outerwear,vest,nouns,cca8e6f0-9b01-4773-a34d-ece63b2e33ee,clothing
+Feelings & Experiences,Describing experiences,amazing,adjectives,113f6d91-bec1-4748-9afa-f32b4b63d5ab,causes
+Feelings & Experiences,Describing experiences,annoying,adjectives,e121267c-e9a1-4fa6-b5b2-1a4b02262a42,causes
+Feelings & Experiences,Describing experiences,boring,adjectives,98f95016-40da-47de-bf45-9dbfe98e15cc,causes
+Feelings & Experiences,Describing experiences,confusing,adjectives,4846ef19-76e8-4df1-bbdc-3ab080808cca,causes
+Feelings & Experiences,Describing experiences,disappointing,adjectives,6162a988-7339-4759-b96e-6a315bd1e4bd,causes
+Feelings & Experiences,Describing experiences,embarrassing,adjectives,e70bd13a-0837-4e42-b24e-dc1629751211,causes
+Feelings & Experiences,Describing experiences,encouraging,adjectives,ba87cdba-1bbd-455f-af76-ad7a4229e6dd,causes
+Feelings & Experiences,Describing experiences,exciting,adjectives,cb4b8c38-a15f-4152-ae50-1e24fe2dfed6,causes
+Feelings & Experiences,Describing experiences,exhausting,adjectives,ab259226-2fd2-4e5b-91df-ac142e5758d1,causes
+Feelings & Experiences,Describing experiences,frightening,adjectives,4e67e388-2c85-41fd-af6b-f05f1600e6b7,causes
+Feelings & Experiences,Describing experiences,frustrating,adjectives,a7cda766-6b03-407a-a1ea-9878bf85d579,causes
+Feelings & Experiences,Describing experiences,interesting,adjectives,2de47182-04b2-4687-be95-bbf7c83d242e,causes
+Feelings & Experiences,Describing experiences,relaxing,adjectives,6b8f9468-757b-4a04-b9b8-8ee90fff6741,causes
+Feelings & Experiences,Describing experiences,satisfying,adjectives,b5859be5-02c3-4437-9870-ede0d0baa186,causes
+Feelings & Experiences,Describing experiences,scary,adjectives,0898ad5b-dbcd-4a66-83ee-b3022eda911f,causes
+Feelings & Experiences,Describing experiences,shocking,adjectives,cb45913d-5cc0-4804-91b7-b8f632f4155e,causes
+Feelings & Experiences,Describing experiences,surprising,adjectives,1483aed3-6c49-42c1-956d-49e8c7c825c7,causes
+Feelings & Experiences,Describing experiences,terrifying,adjectives,24d5666c-b33d-4a99-89fc-1bebb930fd49,causes
+Feelings & Experiences,Describing experiences,tiring,adjectives,9c70a27e-d187-4f0a-bd30-230d48d73c4e,causes
+Feelings & Experiences,Describing experiences,worrying,adjectives,026ab0f0-2e60-453e-881a-4aef701b6627,causes
+Feelings & Experiences,Difficult feelings,angry,adjectives,ab8957ce-df76-4c81-8fe4-bcea78785ef4,feelings
+Feelings & Experiences,Difficult feelings,annoyed,adjectives,cea7f10a-48c8-46be-8218-ec656af2e3d1,feelings
+Feelings & Experiences,Difficult feelings,bored,adjectives,234d6982-2e57-4fa5-9a8c-5bae656bad9b,feelings
+Feelings & Experiences,Difficult feelings,confused,adjectives,a5d6c0f4-edf1-41a5-b9a7-dba544ab705b,feelings
+Feelings & Experiences,Difficult feelings,disappointed,adjectives,796ac180-bf04-4e89-8dfb-97d0a48772e0,feelings
+Feelings & Experiences,Difficult feelings,embarrassed,adjectives,b958e654-85d2-442e-97a1-262b5943a3c1,feelings
+Feelings & Experiences,Difficult feelings,frightened,adjectives,f08924fb-2ee9-43c3-b67c-573de8192bc6,feelings
+Feelings & Experiences,Difficult feelings,frustrated,adjectives,f5a5eb1c-56f1-404d-a4bd-be2528cd5bf5,feelings
+Feelings & Experiences,Difficult feelings,helpless,adjectives,2eba1583-495c-408d-b8f1-69be8b6999e2,feelings
+Feelings & Experiences,Difficult feelings,hopeless,adjectives,d9dc23a3-71c9-41d9-bb5f-7038151f3272,feelings
+Feelings & Experiences,Difficult feelings,lonely,adjectives,a4cd6db6-85fa-42fc-b46e-da7ac3462c61,feelings
+Feelings & Experiences,Difficult feelings,nervous,adjectives,0894a3bf-e27c-4c68-aaad-5d9946171d98,feelings
+Feelings & Experiences,Difficult feelings,restless,adjectives,66905c45-efd9-404b-bc6d-0dd442ff1bbb,feelings
+Feelings & Experiences,Difficult feelings,sad,adjectives,eba38472-26a3-4ddd-b615-c1ecdd7ae086,feelings
+Feelings & Experiences,Difficult feelings,scared,adjectives,a64f97cf-45c6-4832-80e0-fe13c2eaee69,feelings
+Feelings & Experiences,Difficult feelings,shocked,adjectives,c38c664e-4b14-41b0-862b-776482b2e778,feelings
+Feelings & Experiences,Difficult feelings,stressed,adjectives,f81ad658-beee-45b7-b725-efcbfd46c74c,feelings
+Feelings & Experiences,Difficult feelings,terrified,adjectives,eb57988b-1d15-42ea-8bd9-7c095bdbd94b,feelings
+Feelings & Experiences,Difficult feelings,worried,adjectives,1bb5339b-8075-4e60-8c9a-bc89693b2d41,feelings
+Feelings & Experiences,Other feelings,amazed,adjectives,b005a9ca-1025-42ab-b9bf-10ff14e440c6,feelings
+Feelings & Experiences,Other feelings,surprised,adjectives,fa9e8fd9-6738-4fc9-89cf-54a8e96dc0c8,feelings
+Feelings & Experiences,Physical feelings,cold,adjectives,a446f480-e10b-456f-b9ac-62fd974eeb96,feelings
+Feelings & Experiences,Physical feelings,exhausted,adjectives,b78ce758-29aa-4d75-adb3-6007a9f69944,feelings
+Feelings & Experiences,Physical feelings,hot,adjectives,bebbf432-1cfd-4997-8633-80851d39f25c,feelings
+Feelings & Experiences,Physical feelings,hungry,adjectives,748b8416-0e4e-4668-85ab-4af92f62783c,feelings
+Feelings & Experiences,Physical feelings,sleepy,adjectives,e7be8089-6f71-4d5b-8c01-dfc3a7f421ec,feelings
+Feelings & Experiences,Physical feelings,thirsty,adjectives,6501fc22-ffee-4cbe-bdc9-61639f18349d,feelings
+Feelings & Experiences,Physical feelings,tired,adjectives,9f97d9e1-7188-48ac-be74-35cae37c9e79,feelings
+Feelings & Experiences,Pleasant feelings,calm,adjectives,82f29f28-81ea-4ec2-a12e-935a95385b1d,feelings
+Feelings & Experiences,Pleasant feelings,encouraged,adjectives,24e79b04-79cd-4da7-9c77-fcb0dcadcc99,feelings
+Feelings & Experiences,Pleasant feelings,excited,adjectives,ebefb350-3b7b-4486-82be-73a1c7ab2af5,feelings
+Feelings & Experiences,Pleasant feelings,happy,adjectives,2c107414-79f7-4f0d-b844-3a3d194065dc,feelings
+Feelings & Experiences,Pleasant feelings,hopeful,adjectives,d8902a5d-0ff9-42c5-9065-bdbd9d1ddff9,feelings
+Feelings & Experiences,Pleasant feelings,interested,adjectives,ea6af08c-8a2b-4dee-b433-f8ecf5562f8d,feelings
+Feelings & Experiences,Pleasant feelings,proud,adjectives,9e2a6cff-baec-4c61-966c-ca26e1e6b8f6,feelings
+Feelings & Experiences,Pleasant feelings,relaxed,adjectives,40b50373-b29c-4043-8a8d-749835d09436,feelings
+Feelings & Experiences,Pleasant feelings,satisfied,adjectives,6c7dccc3-993f-418a-8c1b-20c11631ca56,feelings
+Feelings & Experiences,Pleasant feelings,thankful,adjectives,2540d6a3-19a3-49a8-b2e1-6476ba6d0ad8,feelings
+Food & Drink,Bread & breakfast,baguette,nouns,db50aa01-a9c4-4b58-8a2f-d153e2e3c56c,food & drinks
+Food & Drink,Bread & breakfast,bread,nouns,dc1838a6-a1d5-434a-bab7-7abc0976f8d0,food & drinks
+Food & Drink,Bread & breakfast,breakfast,nouns,bc60db31-48f8-4c61-8f65-6e52c5d4c19b,food & drinks
+Food & Drink,Bread & breakfast,cereal,nouns,47b2cf9a-753b-4bee-8cca-1a31bc3de8ef,food & drinks
+Food & Drink,Bread & breakfast,egg,nouns,aa89664d-271e-4d08-ae46-be2c4f5d97b3,food & drinks
+Food & Drink,Bread & breakfast,fried egg,nouns,f465b13b-b14d-4775-8c74-0d0ee83a3039,food & drinks
+Food & Drink,Bread & breakfast,omelette,nouns,511f5903-94c3-46eb-ab55-a042327cd86d,food & drinks
+Food & Drink,Bread & breakfast,porridge,nouns,491d7151-b1b5-488d-b323-5e6d9479e330,food & drinks
+Food & Drink,Bread & breakfast,scrambled egg,nouns,17c66ee6-28aa-4ca0-b328-656715f61654,food & drinks
+Food & Drink,Bread & breakfast,toast,nouns,221a86a7-ca02-41fd-8233-a9a209c6e03a,food & drinks
+Food & Drink,Bread & breakfast,waffle,nouns,f308b14a-4daf-42e9-99d1-169ea1a2ada2,food & drinks
+Food & Drink,Bread & breakfast,yogurt,nouns,396aa137-a314-4fe9-bd37-7220c9c6e6b8,food & drinks
+Food & Drink,Containers & drinkware,bottle,nouns,fdf9fa6b-5590-4d64-90d7-141f13450196,kitchen
+Food & Drink,Containers & drinkware,bowl,nouns,fa3a7aae-b95b-4987-af59-e921afe98f9d,kitchen
+Food & Drink,Containers & drinkware,container,nouns,94390a52-1049-4e8d-a420-4e30d09f97c1,kitchen
+Food & Drink,Containers & drinkware,cup,nouns,e530c785-0fca-427e-9d46-fd2ef1d68ceb,kitchen
+Food & Drink,Containers & drinkware,glass,nouns,f82c87ed-f3da-4117-abb1-bb075f7a7dc4,kitchen
+Food & Drink,Containers & drinkware,jar,nouns,1dd64a5b-02ba-4f0d-9155-13556aec43ae,kitchen
+Food & Drink,Containers & drinkware,jug,nouns,54795bd4-8dc7-4559-8ae9-0c47a556258f,kitchen
+Food & Drink,Containers & drinkware,lunchbox,nouns,1746ccc8-8a7b-43d1-b800-608bd2bc876b,kitchen
+Food & Drink,Containers & drinkware,mug,nouns,43168d0b-68e6-405a-aeb4-97bb200b5de5,kitchen
+Food & Drink,Containers & drinkware,thermos,nouns,1cfa47c5-e5df-458f-8039-95f2514d12b8,kitchen
+Food & Drink,Cooking & preparation,air fryer,nouns,b42332fc-54a8-4d54-bb54-d536f7324463,kitchen
+Food & Drink,Cooking & preparation,bottle opener,nouns,ba833f5a-ac8b-49ea-84e7-dc6d44d22493,kitchen
+Food & Drink,Cooking & preparation,chopping board,nouns,cf047312-167b-4862-9716-5a9214d70cc1,kitchen
+Food & Drink,Cooking & preparation,colander,nouns,8f324a70-3600-4963-ab0c-ba339b17ef32,kitchen
+Food & Drink,Cooking & preparation,frying pan,nouns,d8eff422-ab63-411a-8005-901565ccb61f,kitchen
+Food & Drink,Cooking & preparation,kettle,nouns,12f7f3d9-9512-41a7-82cc-c37e75e822ef,kitchen
+Food & Drink,Cooking & preparation,kitchen,nouns,b6f358b2-f287-452b-afdb-17fe43214410,kitchen
+Food & Drink,Cooking & preparation,knife,nouns,4194f919-48ef-41dc-897f-2bac294433ad,kitchen
+Food & Drink,Cooking & preparation,pan,nouns,dd4b9960-0187-4682-aef3-f0b6c22266a4,kitchen
+Food & Drink,Cooking & preparation,peeler,nouns,56051733-7694-428a-b91c-fb8e02648ee7,kitchen
+Food & Drink,Cooking & preparation,rice cooker,nouns,e09824c5-3bbf-45dc-baef-9b931b6e13c1,kitchen
+Food & Drink,Cooking & preparation,scissors,nouns,195057d0-b51d-4730-862d-2e20c01a9ee9,kitchen
+Food & Drink,Cooking & preparation,tongs,nouns,770634ac-4ae0-4fe3-9f57-02937e1d3e2c,kitchen
+Food & Drink,Cooking & preparation,whisk,nouns,46b87bdd-7e46-49f5-a0c3-6d804d9b3d66,kitchen
+Food & Drink,Cooking & preparation,wok,nouns,cf779444-5a7b-4878-986b-69b0258faf51,kitchen
+Food & Drink,Drinks,coffee,nouns,f11b176e-8e80-4ad2-b8bc-9f17678517b9,food & drinks
+Food & Drink,Drinks,hot chocolate,nouns,71fe755b-02cc-4a3c-8e31-c882c58738b0,food & drinks
+Food & Drink,Drinks,iced coffee,nouns,a6dd9275-7b7b-4a7b-8c97-f63e7663cf4f,food & drinks
+Food & Drink,Drinks,iced tea,nouns,32b950d5-3d75-4930-bcd3-a04e1062fb37,food & drinks
+Food & Drink,Drinks,juice,nouns,3ab61fe8-b4ab-488d-9ce0-f829a87942ac,food & drinks
+Food & Drink,Drinks,lemonade,nouns,affa1819-8c4a-4f99-b168-c9abecbdd428,food & drinks
+Food & Drink,Drinks,milk,nouns,dce2df6f-2091-4ae2-b498-753dcb58200f,food & drinks
+Food & Drink,Drinks,milkshake,nouns,ae031a9a-8ae1-4680-ae56-17e3ecee2c2c,food & drinks
+Food & Drink,Drinks,smoothie,nouns,66e91474-fa52-42a0-a1eb-cb2bc0c44373,food & drinks
+Food & Drink,Drinks,soda,nouns,745077ef-0840-4a78-a2c0-f322a760e300,food & drinks
+Food & Drink,Drinks,tea,nouns,14a62f92-2381-4fb1-a5de-fd5b9394069c,food & drinks
+Food & Drink,Drinks,water,nouns,e49305a7-1775-4f17-997b-833196402324,food & drinks
+Food & Drink,Eating & serving,bowl,nouns,fa3a7aae-b95b-4987-af59-e921afe98f9d,kitchen
+Food & Drink,Eating & serving,chopsticks,nouns,c192d704-d1e1-406b-b254-ff30836484af,kitchen
+Food & Drink,Eating & serving,cup,nouns,e530c785-0fca-427e-9d46-fd2ef1d68ceb,kitchen
+Food & Drink,Eating & serving,fork,nouns,2440b177-4e46-4c3f-a372-3fa15f824ebd,kitchen
+Food & Drink,Eating & serving,glass,nouns,f82c87ed-f3da-4117-abb1-bb075f7a7dc4,kitchen
+Food & Drink,Eating & serving,knife,nouns,4194f919-48ef-41dc-897f-2bac294433ad,kitchen
+Food & Drink,Eating & serving,mug,nouns,43168d0b-68e6-405a-aeb4-97bb200b5de5,kitchen
+Food & Drink,Eating & serving,plate,nouns,4a1b550e-6f23-4930-bbb2-1b79981febab,kitchen
+Food & Drink,Eating & serving,spoon,nouns,4db0a5d7-3fa6-4eec-a2be-b72e41bd4cd6,kitchen
+Food & Drink,Eating & serving,tongs,nouns,770634ac-4ae0-4fe3-9f57-02937e1d3e2c,kitchen
+Food & Drink,Eating & serving,tray,nouns,e068c17c-4a98-4bdc-8e62-4f25e9148aa3,kitchen
+Food & Drink,Food & drink places,bakery,nouns,0a82d491-195b-4777-b99b-6d11918db748,buildings & places (proposed cross-list)
+Food & Drink,Food & drink places,cafe,nouns,427d3b48-c86f-49c2-a4ce-e80769e0539d,buildings & places (proposed cross-list); food & drinks
+Food & Drink,Food & drink places,coffee shop,nouns,5cd2a8cb-18db-4b5c-b9c6-34fbe531d753,buildings & places (proposed cross-list)
+Food & Drink,Food & drink places,kids cafe,nouns,b137b3db-c85b-4007-a7f4-073b9ad93cb1,buildings & places (proposed cross-list)
+Food & Drink,Food & drink places,restaurant,nouns,e81b2e09-79fe-4c01-93ae-b49a97d61dac,buildings & places (proposed cross-list)
+Food & Drink,Fruit,apple,nouns,4602822b-bde8-4c62-8167-6226afd351f7,food & drinks
+Food & Drink,Fruit,avocado,nouns,932b25cb-d40a-4e13-b01f-47c33c820dff,food & drinks
+Food & Drink,Fruit,banana,nouns,901cb73f-ebe8-432c-b068-8e89b195395c,food & drinks
+Food & Drink,Fruit,blackberry,nouns,850746fd-06de-4ea0-a5aa-7e322290ca7e,food & drinks
+Food & Drink,Fruit,cherry,nouns,be60c08f-3c57-433e-bdec-fa08d346683c,food & drinks
+Food & Drink,Fruit,coconut,nouns,39a48496-6fce-4d2f-9af3-6dbd1929d701,food & drinks
+Food & Drink,Fruit,grapefruit,nouns,68d5dd67-649d-49b7-85c3-b957d46267a7,food & drinks
+Food & Drink,Fruit,grapes,nouns,69822436-bd64-48e4-b3b6-8f4b090201dd,food & drinks
+Food & Drink,Fruit,kiwi,nouns,7707c35e-bb6a-407b-84dc-c41eb41a03f5,food & drinks
+Food & Drink,Fruit,lemon,nouns,adfafe93-57fa-4e39-ae79-cca40b5e12bf,food & drinks
+Food & Drink,Fruit,mango,nouns,1af23b94-254a-46dc-874a-7fde98ff9fdf,food & drinks
+Food & Drink,Fruit,melon,nouns,c67cf988-6bdd-4838-97b4-eeddeb5bfabb,food & drinks
+Food & Drink,Fruit,orange,nouns,eb9cd5e5-b993-4a63-8180-ab6b192fd6f1,food & drinks
+Food & Drink,Fruit,peach,nouns,eb2fae1c-2e16-4be6-bc53-10934ee10a65,food & drinks
+Food & Drink,Fruit,pear,nouns,00eb592c-17fa-4723-8a84-c592a102a4e8,food & drinks
+Food & Drink,Fruit,pineapple,nouns,55859085-138b-46e2-b897-432fd2c7e3f5,food & drinks
+Food & Drink,Fruit,plum,nouns,f3ce1311-96ee-4c60-acfa-f8dc174e9b9d,food & drinks
+Food & Drink,Fruit,strawberry,nouns,54821560-ba50-4d44-a2ae-9705ebbcecb4,food & drinks
+Food & Drink,Fruit,watermelon,nouns,0f26b3ec-2f55-4f7a-881f-d8af1bb6aecd,food & drinks
+Food & Drink,Meals & dishes,cheeseburger,nouns,28ea6853-d074-46eb-89b4-5585e36e417c,food & drinks
+Food & Drink,Meals & dishes,curry,nouns,c5052081-3e28-4ae4-9bdf-029f2e7536e2,food & drinks
+Food & Drink,Meals & dishes,fried rice,nouns,5c51df30-a96c-49bf-acc0-0bc6cde3337b,food & drinks
+Food & Drink,Meals & dishes,fries,nouns,50511a2d-7e2e-43ab-9069-7e6d6c88503a,food & drinks
+Food & Drink,Meals & dishes,hamburger,nouns,54bfbb22-3c1e-4c17-871b-1b0f147ad881,food & drinks
+Food & Drink,Meals & dishes,hotdog,nouns,fa2f1049-2a0c-4b54-ae38-18bdb6a220c5,food & drinks
+Food & Drink,Meals & dishes,kebab,nouns,a3896da9-229c-4310-af0b-eff40735fba7,food & drinks
+Food & Drink,Meals & dishes,kimbab,nouns,4fc4b4f2-403a-46a3-ac2c-fa480cc531f0,food & drinks
+Food & Drink,Meals & dishes,pasta,nouns,0fcb049d-dea0-4b2c-bb1e-d5d291bd8e1e,food & drinks
+Food & Drink,Meals & dishes,pizza,nouns,ca714725-767e-403b-8f5b-8a43cd6aab95,food & drinks
+Food & Drink,Meals & dishes,porridge,nouns,491d7151-b1b5-488d-b323-5e6d9479e330,food & drinks
+Food & Drink,Meals & dishes,ramen,nouns,7b7b4561-c2f1-49a4-8fd3-93c4b364a019,food & drinks
+Food & Drink,Meals & dishes,rice,nouns,d654d89c-23e7-4349-ac93-019b8f2ebdd8,food & drinks
+Food & Drink,Meals & dishes,salad,nouns,971324cd-3dd1-4748-829f-0c9ea5564828,food & drinks
+Food & Drink,Meals & dishes,sandwich,nouns,40c313b6-30e4-4155-8fd9-6242f8c7acd3,food & drinks
+Food & Drink,Meals & dishes,soup,nouns,909d37ff-0a94-4cfe-896a-bfae97332b9d,food & drinks
+Food & Drink,Meals & dishes,spaghetti,nouns,7b506099-24aa-4aab-a70b-ff080ac5f9da,food & drinks
+Food & Drink,Meals & dishes,sushi,nouns,08c720b5-7335-4b14-a430-44e70fc5d1bd,food & drinks
+Food & Drink,Meals & dishes,taco,nouns,aa97c701-6002-4b25-bc14-07a2e8fa3322,food & drinks
+Food & Drink,Meals & food words,breakfast,nouns,bc60db31-48f8-4c61-8f65-6e52c5d4c19b,food & drinks
+Food & Drink,Meals & food words,cheese,nouns,62df7251-53bf-4b39-bd36-6a0fed1bc6c8,food & drinks
+Food & Drink,Meals & food words,dessert,nouns,27e8581c-f544-4a54-b978-31a7fd4ca456,food & drinks
+Food & Drink,Meals & food words,dinner,nouns,f8fb49cc-4387-424f-9b1e-10eefad1f40c,food & drinks
+Food & Drink,Meals & food words,ice,nouns,cb30a735-0609-4239-b214-310329bbebe4,food & drinks
+Food & Drink,Meals & food words,snack,nouns,c5ccf7ad-94fe-4ba1-9c38-08a629e5031c,food & drinks
+Food & Drink,"Meat, fish & eggs",bacon,nouns,4c558b49-3632-43f8-b84d-aed2ddf28a89,food & drinks
+Food & Drink,"Meat, fish & eggs",beef,nouns,320d0bc7-8432-4c7d-a3e3-07e25e92c142,food & drinks
+Food & Drink,"Meat, fish & eggs",chicken,nouns,d7d3536c-857f-45d7-a497-d391bfa92621,food & drinks
+Food & Drink,"Meat, fish & eggs",duck meat,nouns,bdf754db-470f-41e6-9ed3-6e495aacae9d,food & drinks
+Food & Drink,"Meat, fish & eggs",egg,nouns,aa89664d-271e-4d08-ae46-be2c4f5d97b3,food & drinks
+Food & Drink,"Meat, fish & eggs",fish,nouns,3c611cb4-3485-48b0-bc18-d5115398664b,food & drinks
+Food & Drink,"Meat, fish & eggs",fried chicken,nouns,eb2ea57d-ea8b-4972-ac4f-c8720f2828ff,food & drinks
+Food & Drink,"Meat, fish & eggs",fried egg,nouns,f465b13b-b14d-4775-8c74-0d0ee83a3039,food & drinks
+Food & Drink,"Meat, fish & eggs",ham,nouns,b2131374-f6b5-4d91-9361-7645e192b572,food & drinks
+Food & Drink,"Meat, fish & eggs",omelette,nouns,511f5903-94c3-46eb-ab55-a042327cd86d,food & drinks
+Food & Drink,"Meat, fish & eggs",pork,nouns,df672e65-be06-4ef7-b319-2cb63b5102fc,food & drinks
+Food & Drink,"Meat, fish & eggs",pork cutlet,nouns,16305068-9f12-42a8-a38d-e4db294b01e3,food & drinks
+Food & Drink,"Meat, fish & eggs",scrambled egg,nouns,17c66ee6-28aa-4ca0-b328-656715f61654,food & drinks
+Food & Drink,"Meat, fish & eggs",steak,nouns,167e1b93-f4ad-41aa-83ae-1bd28b0f46da,food & drinks
+Food & Drink,"Meat, fish & eggs",tuna,nouns,46e7bdf5-4663-4ea0-9fc3-3605558ffacb,food & drinks
+Food & Drink,Snacks & sweet treats,cake,nouns,528e27a2-aafc-4b3f-93fc-61e42f2fd235,food & drinks
+Food & Drink,Snacks & sweet treats,cookie,nouns,3ae2b072-59e5-4cd7-8f62-625f2c51393e,food & drinks
+Food & Drink,Snacks & sweet treats,dessert,nouns,27e8581c-f544-4a54-b978-31a7fd4ca456,food & drinks
+Food & Drink,Snacks & sweet treats,donut,nouns,5233f1ac-0973-42f0-8a0e-777baf7e9f9c,food & drinks
+Food & Drink,Snacks & sweet treats,ice cream,nouns,46d4905c-bf0d-489e-a642-d76e461252c4,food & drinks
+Food & Drink,Snacks & sweet treats,muffin,nouns,9d62e2d7-1fc5-42d4-9589-93d6d19914b0,food & drinks
+Food & Drink,Snacks & sweet treats,potato chips,nouns,e04f2407-fc7e-4677-b9ed-746f2fc85f66,food & drinks
+Food & Drink,Snacks & sweet treats,snack,nouns,c5ccf7ad-94fe-4ba1-9c38-08a629e5031c,food & drinks
+Food & Drink,Snacks & sweet treats,waffle,nouns,f308b14a-4daf-42e9-99d1-169ea1a2ada2,food & drinks
+Food & Drink,Snacks & sweet treats,yogurt,nouns,396aa137-a314-4fe9-bd37-7220c9c6e6b8,food & drinks
+Food & Drink,Vegetables,broccoli,nouns,8904c735-4da4-4e20-8bd3-1ecd7a1df62b,food & drinks
+Food & Drink,Vegetables,cabbage,nouns,44c223b9-d8d8-4b0e-9560-f4da04bd7dfb,food & drinks
+Food & Drink,Vegetables,carrot,nouns,f2545e1b-cd9b-4870-a58b-a53f345b0a3c,food & drinks
+Food & Drink,Vegetables,chili,nouns,d48e9970-7d6c-4671-b334-b9d3c35314af,food & drinks
+Food & Drink,Vegetables,corn,nouns,baa7c15f-0bc3-4523-abfd-56934a8a7bfd,food & drinks
+Food & Drink,Vegetables,cucumber,nouns,546d229c-d410-4c4f-8b0b-4022c5dcad4d,food & drinks
+Food & Drink,Vegetables,eggplant,nouns,2fc4b9b0-6e06-4db8-8651-48361182f7ce,food & drinks
+Food & Drink,Vegetables,garlic,nouns,5db71e19-e712-41c4-b871-13bd0f457640,food & drinks
+Food & Drink,Vegetables,lettuce,nouns,b925f45d-55d8-4192-bcca-72f9b4ced14f,food & drinks
+Food & Drink,Vegetables,mushroom,nouns,5c7db21e-620c-48b5-becd-cb773752eb83,food & drinks
+Food & Drink,Vegetables,onion,nouns,ec39e501-1029-45a7-b1d6-4c7aaa64d96f,food & drinks
+Food & Drink,Vegetables,pepper,nouns,c52360e1-0eed-4639-9928-1def94ca1408,food & drinks
+Food & Drink,Vegetables,potato,nouns,de64f7e6-a2f7-48aa-9f3d-73634f1491a3,food & drinks
+Food & Drink,Vegetables,pumpkin,nouns,33a38522-a9c8-4f8d-9f76-08415fa1cee0,food & drinks
+Food & Drink,Vegetables,spinach,nouns,66d34776-160d-4758-9072-b3385b1b6281,food & drinks
+Food & Drink,Vegetables,tomato,nouns,4eb8af96-fd51-4fac-be03-4bfc964567e4,food & drinks
+Food & Drink,Vegetables,turnip,nouns,7d3f6b70-4fd3-425c-8f6f-ab327961fc24,food & drinks
+Food & Drink,Vegetables,zucchini,nouns,0b6fa9b7-c424-4884-b1a9-451877395f07,food & drinks
+Grammar,Adverbs,angry,adjectives,ab8957ce-df76-4c81-8fe4-bcea78785ef4,derived mode: adverb
+Grammar,Adverbs,bad,adjectives,b0d1e0bb-f531-41a0-b9dd-4675758f469e,derived mode: adverb
+Grammar,Adverbs,beautiful,adjectives,baf3892c-ac81-42c3-9af4-5df7923d26ca,derived mode: adverb
+Grammar,Adverbs,brave,adjectives,cc453845-bbb2-460d-89b6-ea1a4f3ab5dd,derived mode: adverb
+Grammar,Adverbs,bright,adjectives,a39222a1-d7d1-469b-adeb-a4730c0d62c8,derived mode: adverb
+Grammar,Adverbs,calm,adjectives,82f29f28-81ea-4ec2-a12e-935a95385b1d,derived mode: adverb
+Grammar,Adverbs,careful,adjectives,917496f0-d361-4f0e-99e9-5cb59e409e45,derived mode: adverb
+Grammar,Adverbs,careless,adjectives,6f1e00ec-944c-4373-aa11-fee0cc5a3143,derived mode: adverb
+Grammar,Adverbs,easy,adjectives,98c6534b-7327-4654-89fa-2b9f7ae17e62,derived mode: adverb
+Grammar,Adverbs,good,adjectives,ad2e8c49-6d16-46cb-a3cb-c921430aa08a,derived mode: adverb
+Grammar,Adverbs,happy,adjectives,2c107414-79f7-4f0d-b844-3a3d194065dc,derived mode: adverb
+Grammar,Adverbs,helpful,adjectives,99a6f34c-b2f6-4a2e-9fd2-f9458afa35dd,derived mode: adverb
+Grammar,Adverbs,honest,adjectives,a5435544-3264-4453-a222-b68d492d1373,derived mode: adverb
+Grammar,Adverbs,lazy,adjectives,ecb38c18-4021-47d7-91b4-2cc5770c0d8e,derived mode: adverb
+Grammar,Adverbs,loud,adjectives,119e4add-cb7f-4de7-beec-26e7132165de,derived mode: adverb
+Grammar,Adverbs,nervous,adjectives,0894a3bf-e27c-4c68-aaad-5d9946171d98,derived mode: adverb
+Grammar,Adverbs,polite,adjectives,675af7f8-0d47-4c11-807e-613fe689b5b9,derived mode: adverb
+Grammar,Adverbs,powerful,adjectives,cc55d544-168b-4061-b9b9-d435608c8e01,derived mode: adverb
+Grammar,Adverbs,quick,adjectives,22e6c577-2c7a-4d6f-849d-33e59da74d70,derived mode: adverb
+Grammar,Adverbs,quiet,adjectives,4555ec93-08c2-4d89-b9d8-7cb3cae842b9,derived mode: adverb
+Grammar,Adverbs,rude,adjectives,9c56bc12-1871-4da9-a8ac-b7a6f6919021,derived mode: adverb
+Grammar,Adverbs,safe,adjectives,9b2fb3e1-a0d2-4b92-9e10-7e84509676c5,derived mode: adverb
+Grammar,Adverbs,slow,adjectives,2be477b5-5f5f-4232-9dd5-39ce23214035,derived mode: adverb
+Grammar,Adverbs,soft,adjectives,ab1ecf17-9e64-4b68-8690-459a1cfb04cd,derived mode: adverb
+Grammar,Adverbs,successful,adjectives,f318d999-21e1-431c-bcac-335506558f56,derived mode: adverb
+Grammar,Comparatives,bad,adjectives,b0d1e0bb-f531-41a0-b9dd-4675758f469e,derived mode: comparative
+Grammar,Comparatives,beautiful,adjectives,baf3892c-ac81-42c3-9af4-5df7923d26ca,derived mode: comparative
+Grammar,Comparatives,big,adjectives,c12795a4-b0ed-47d1-8790-77d42a4fa743,derived mode: comparative
+Grammar,Comparatives,careful,adjectives,917496f0-d361-4f0e-99e9-5cb59e409e45,derived mode: comparative
+Grammar,Comparatives,cold,adjectives,a446f480-e10b-456f-b9ac-62fd974eeb96,derived mode: comparative
+Grammar,Comparatives,dangerous,adjectives,75b6d653-e594-454a-81eb-17fada3f013a,derived mode: comparative
+Grammar,Comparatives,difficult,adjectives,569f638f-d65d-4d5a-8b3a-a8f7d2c54733,derived mode: comparative
+Grammar,Comparatives,easy,adjectives,98c6534b-7327-4654-89fa-2b9f7ae17e62,derived mode: comparative
+Grammar,Comparatives,expensive,adjectives,df94be9b-6035-4111-8f81-3a7b948809d9,derived mode: comparative
+Grammar,Comparatives,far,adjectives,6e7002db-d5e0-4d75-90ca-15cb50da69a9,derived mode: comparative
+Grammar,Comparatives,fast,adjectives,9e27c123-ff9c-4545-9099-38e23c3a6369,derived mode: comparative
+Grammar,Comparatives,funny,adjectives,c3beec58-5a98-4036-9c76-743b241eb18f,derived mode: comparative
+Grammar,Comparatives,good,adjectives,ad2e8c49-6d16-46cb-a3cb-c921430aa08a,derived mode: comparative
+Grammar,Comparatives,happy,adjectives,2c107414-79f7-4f0d-b844-3a3d194065dc,derived mode: comparative
+Grammar,Comparatives,heavy,adjectives,5dbbaf6e-89cb-4ca7-aa65-6ddfa23f496a,derived mode: comparative
+Grammar,Comparatives,hot,adjectives,bebbf432-1cfd-4997-8633-80851d39f25c,derived mode: comparative
+Grammar,Comparatives,interesting,adjectives,2de47182-04b2-4687-be95-bbf7c83d242e,derived mode: comparative
+Grammar,Comparatives,long,adjectives,b78de0f6-4134-4eea-abcf-67f9e2f8d1a4,derived mode: comparative
+Grammar,Comparatives,pretty,adjectives,84432789-6dd0-48cc-a2be-8e9fdde0852a,derived mode: comparative
+Grammar,Comparatives,quick,adjectives,22e6c577-2c7a-4d6f-849d-33e59da74d70,derived mode: comparative
+Grammar,Comparatives,short,adjectives,7e2c37e7-7275-495f-8e51-085a52a0d354,derived mode: comparative
+Grammar,Comparatives,slow,adjectives,2be477b5-5f5f-4232-9dd5-39ce23214035,derived mode: comparative
+Grammar,Comparatives,small,adjectives,0853882a-af45-4e42-936e-c47841882c7e,derived mode: comparative
+Grammar,Comparatives,tall,adjectives,e21ccd7e-b183-4e7f-beaf-56a8f25b02a5,derived mode: comparative
+Grammar,Comparatives,tiny,adjectives,2b138ddb-a54c-4008-81e9-32056e3d7c2f,derived mode: comparative
+Grammar,Superlatives,bad,adjectives,b0d1e0bb-f531-41a0-b9dd-4675758f469e,derived mode: superlative
+Grammar,Superlatives,beautiful,adjectives,baf3892c-ac81-42c3-9af4-5df7923d26ca,derived mode: superlative
+Grammar,Superlatives,big,adjectives,c12795a4-b0ed-47d1-8790-77d42a4fa743,derived mode: superlative
+Grammar,Superlatives,careful,adjectives,917496f0-d361-4f0e-99e9-5cb59e409e45,derived mode: superlative
+Grammar,Superlatives,cold,adjectives,a446f480-e10b-456f-b9ac-62fd974eeb96,derived mode: superlative
+Grammar,Superlatives,dangerous,adjectives,75b6d653-e594-454a-81eb-17fada3f013a,derived mode: superlative
+Grammar,Superlatives,difficult,adjectives,569f638f-d65d-4d5a-8b3a-a8f7d2c54733,derived mode: superlative
+Grammar,Superlatives,easy,adjectives,98c6534b-7327-4654-89fa-2b9f7ae17e62,derived mode: superlative
+Grammar,Superlatives,expensive,adjectives,df94be9b-6035-4111-8f81-3a7b948809d9,derived mode: superlative
+Grammar,Superlatives,far,adjectives,6e7002db-d5e0-4d75-90ca-15cb50da69a9,derived mode: superlative
+Grammar,Superlatives,fast,adjectives,9e27c123-ff9c-4545-9099-38e23c3a6369,derived mode: superlative
+Grammar,Superlatives,funny,adjectives,c3beec58-5a98-4036-9c76-743b241eb18f,derived mode: superlative
+Grammar,Superlatives,good,adjectives,ad2e8c49-6d16-46cb-a3cb-c921430aa08a,derived mode: superlative
+Grammar,Superlatives,happy,adjectives,2c107414-79f7-4f0d-b844-3a3d194065dc,derived mode: superlative
+Grammar,Superlatives,heavy,adjectives,5dbbaf6e-89cb-4ca7-aa65-6ddfa23f496a,derived mode: superlative
+Grammar,Superlatives,hot,adjectives,bebbf432-1cfd-4997-8633-80851d39f25c,derived mode: superlative
+Grammar,Superlatives,interesting,adjectives,2de47182-04b2-4687-be95-bbf7c83d242e,derived mode: superlative
+Grammar,Superlatives,long,adjectives,b78de0f6-4134-4eea-abcf-67f9e2f8d1a4,derived mode: superlative
+Grammar,Superlatives,pretty,adjectives,84432789-6dd0-48cc-a2be-8e9fdde0852a,derived mode: superlative
+Grammar,Superlatives,quick,adjectives,22e6c577-2c7a-4d6f-849d-33e59da74d70,derived mode: superlative
+Grammar,Superlatives,short,adjectives,7e2c37e7-7275-495f-8e51-085a52a0d354,derived mode: superlative
+Grammar,Superlatives,slow,adjectives,2be477b5-5f5f-4232-9dd5-39ce23214035,derived mode: superlative
+Grammar,Superlatives,small,adjectives,0853882a-af45-4e42-936e-c47841882c7e,derived mode: superlative
+Grammar,Superlatives,tall,adjectives,e21ccd7e-b183-4e7f-beaf-56a8f25b02a5,derived mode: superlative
+Grammar,Superlatives,tiny,adjectives,2b138ddb-a54c-4008-81e9-32056e3d7c2f,derived mode: superlative
+Home & Furniture,Bathroom items,bathroom,nouns,ee2b5517-69e3-4eb6-84a1-d83b1823d3fa,furniture & home
+Home & Furniture,Bathroom items,bathtub,nouns,7c673366-857e-41f3-a907-5eac6e76afdc,furniture & home
+Home & Furniture,Bathroom items,mirror,nouns,5480314f-47b6-49d4-aaaa-2c8298f586c4,furniture & home
+Home & Furniture,Bathroom items,shower,nouns,aa587b1e-06bc-4b75-bc44-27d653587f5c,furniture & home
+Home & Furniture,Bathroom items,sink,nouns,02165c82-873f-4dd5-971c-8f64a1ba66d8,furniture & home
+Home & Furniture,Bathroom items,toilet,nouns,21d36b46-df10-41e2-9f71-f32badcdd516,furniture & home
+Home & Furniture,Bathroom items,toilet,nouns,811d5239-8e03-4392-9fd5-4b0f2c454802,furniture & home
+Home & Furniture,Furniture,armchair,nouns,a59338ec-e304-4ef8-a8e6-e7a728b0341e,furniture & home
+Home & Furniture,Furniture,bed,nouns,c23a221d-0ec3-418e-bda5-32cbaaef8ad9,furniture & home
+Home & Furniture,Furniture,bookcase,nouns,ba5f9873-6f77-4722-a095-4ee6eb704b5b,furniture & home
+Home & Furniture,Furniture,chair,nouns,2798e63f-f24d-4329-bd0a-0dcb977dbe67,furniture & home
+Home & Furniture,Furniture,closet,nouns,08519164-131e-42e1-b8f4-9ae2d90bae0c,furniture & home
+Home & Furniture,Furniture,couch,nouns,6126fdcd-8d83-4067-b73d-6b01427fa884,furniture & home
+Home & Furniture,Furniture,cupboard,nouns,6ea2f6ca-c2d1-4d04-9791-a7ce50d8266f,furniture & home
+Home & Furniture,Furniture,desk,nouns,7e0e7dc7-803e-4dbe-8e30-532518acd9fa,furniture & home
+Home & Furniture,Furniture,dining table,nouns,de4994fb-ea1f-42df-a16e-9b23fc783c88,furniture & home
+Home & Furniture,Furniture,drawer,nouns,0c522f34-c45c-4228-8874-2b07d531096c,furniture & home
+Home & Furniture,Furniture,night stand,nouns,45df59ad-d139-4b43-be16-b9328efc9285,furniture & home
+Home & Furniture,Furniture,shelf,nouns,47401a56-8ae9-4f91-adb8-0f3ef2d6a6f3,furniture & home
+Home & Furniture,Furniture,sofa,nouns,3f344c82-0a9b-4117-aad4-64ececb6ac57,furniture & home
+Home & Furniture,Furniture,stool,nouns,a04b611f-9242-4cce-8b71-c858b13c31cd,furniture & home
+Home & Furniture,Furniture,wardrobe,nouns,4a13a69a-1eb8-4bef-b3c9-f0eef0d0a476,furniture & home
+Home & Furniture,Home appliances,air conditioner,nouns,eb23f92e-990c-433a-86dd-f4c8dfdce67d,furniture & home
+Home & Furniture,Home appliances,air fryer,nouns,b42332fc-54a8-4d54-bb54-d536f7324463,kitchen (proposed cross-list)
+Home & Furniture,Home appliances,computer,nouns,c6371e47-ce5c-47e3-85ac-35d22303f312,furniture & home
+Home & Furniture,Home appliances,dishwasher,nouns,5d79abaf-196a-4026-883c-86e820ec8599,furniture & home
+Home & Furniture,Home appliances,dryer,nouns,c34b5d32-85dd-4200-a36d-5e8701302acc,furniture & home
+Home & Furniture,Home appliances,freezer,nouns,6e1fe977-9832-4c26-844d-e7d25f20ac17,furniture & home
+Home & Furniture,Home appliances,kettle,nouns,12f7f3d9-9512-41a7-82cc-c37e75e822ef,kitchen (proposed cross-list)
+Home & Furniture,Home appliances,oven,nouns,a3484ad3-f16d-48c3-a847-1480b7efce28,furniture & home
+Home & Furniture,Home appliances,refrigerator,nouns,2625ad53-8c58-4d85-8a94-0c04d9cbb093,furniture & home
+Home & Furniture,Home appliances,remote control,nouns,0325be0e-ee2e-40cc-90dc-0d5f3dfe7392,furniture & home
+Home & Furniture,Home appliances,rice cooker,nouns,e09824c5-3bbf-45dc-baef-9b931b6e13c1,kitchen (proposed cross-list)
+Home & Furniture,Home appliances,stove,nouns,de4bebc5-a47a-4912-985c-91878071bc34,furniture & home
+Home & Furniture,Home appliances,toaster,nouns,53462137-c4d2-4121-90d9-009dc7ced6e3,furniture & home
+Home & Furniture,Home appliances,TV,nouns,297cf761-c32a-4d18-8df5-4580d1498553,furniture & home
+Home & Furniture,Home appliances,washing machine,nouns,b92db2a0-cea1-4b1e-ba9b-9c601c5a4814,furniture & home
+Home & Furniture,Home details & decoration,clock,nouns,c7517016-90ba-4e0e-9f5b-6a7981ac60e7,furniture & home
+Home & Furniture,Home details & decoration,curtain,nouns,cd38834d-955c-4707-88c7-02d8d645d260,furniture & home
+Home & Furniture,Home details & decoration,cushion,nouns,d0b60a35-1f36-4259-9290-026ff461d687,furniture & home
+Home & Furniture,Home details & decoration,door,nouns,2d2f97d7-3c7d-4c7c-82ea-157b090ec0b7,furniture & home
+Home & Furniture,Home details & decoration,front door,nouns,3002272c-c609-411a-bc70-9347cfc5abee,furniture & home
+Home & Furniture,Home details & decoration,hanger,nouns,75eedcbf-6e30-4e9c-b622-ad24a2e75edc,furniture & home
+Home & Furniture,Home details & decoration,lamp,nouns,eb2d7b88-f62b-4c5a-8113-73f104c2fab5,furniture & home
+Home & Furniture,Home details & decoration,laundry basket,nouns,30407a01-0583-42d2-8165-b8d98188ccbc,furniture & home
+Home & Furniture,Home details & decoration,light,nouns,d9e11707-0d23-4526-85a7-b9215b193140,furniture & home
+Home & Furniture,Home details & decoration,mat,nouns,af4c0308-69b9-4c40-bece-034bb5159ab2,furniture & home
+Home & Furniture,Home details & decoration,mirror,nouns,5480314f-47b6-49d4-aaaa-2c8298f586c4,furniture & home
+Home & Furniture,Home details & decoration,photograph,nouns,0934aa5e-4634-48d1-a62c-3a4648cf353a,furniture & home
+Home & Furniture,Home details & decoration,picture frame,nouns,51d8653a-b3d1-4f2d-a924-4eca3331e134,furniture & home
+Home & Furniture,Home details & decoration,pillow,nouns,07fa62b8-00a3-48f2-b901-6adbdc42ef66,furniture & home
+Home & Furniture,Home details & decoration,plant,nouns,65645ffa-0797-4b46-a4bf-d0caf0372a35,furniture & home
+Home & Furniture,Home details & decoration,poster,nouns,83243910-cf73-4318-ba10-dfa513584c4f,furniture & home
+Home & Furniture,Home details & decoration,rug,nouns,f966f8ed-710a-49cd-9d75-6848fbd763d4,furniture & home
+Home & Furniture,Home details & decoration,window,nouns,99d941e4-2f69-4118-be9f-d0b0bb77def3,furniture & home
+Home & Furniture,Rooms in a home,attic,nouns,960dbd5c-2590-441c-ac75-38c465ea69ff,furniture & home
+Home & Furniture,Rooms in a home,balcony,nouns,1cfa3da3-10ba-440d-8856-dec7ff3809c3,furniture & home
+Home & Furniture,Rooms in a home,basement,nouns,0cbbaccc-0164-4488-9d7d-fa9a10d9b6d8,furniture & home
+Home & Furniture,Rooms in a home,bathroom,nouns,ee2b5517-69e3-4eb6-84a1-d83b1823d3fa,furniture & home
+Home & Furniture,Rooms in a home,bedroom,nouns,415d373c-ff8f-40cb-808d-e1877c59d965,furniture & home
+Home & Furniture,Rooms in a home,dining room,nouns,7acfb5e1-6ba9-41f5-8480-16f54494fc89,furniture & home
+Home & Furniture,Rooms in a home,dressing room,nouns,e207bc35-8674-412d-965b-57c78b847185,furniture & home
+Home & Furniture,Rooms in a home,garage,nouns,e377d388-8b85-444d-ae00-c06a41f657da,furniture & home
+Home & Furniture,Rooms in a home,hall,nouns,6ce00e80-2fc3-4eb1-8133-0818813465d4,furniture & home
+Home & Furniture,Rooms in a home,home office,nouns,2dcdf578-71d2-4d0c-82ab-e12bdd37cc4d,furniture & home
+Home & Furniture,Rooms in a home,kids room,nouns,8d639922-54a5-4484-a342-83d68e89bc38,furniture & home
+Home & Furniture,Rooms in a home,kitchen,nouns,b6f358b2-f287-452b-afdb-17fe43214410,kitchen (proposed cross-list)
+Home & Furniture,Rooms in a home,laundry room,nouns,dc46cd3d-c423-446a-9d7a-f7b973e6c695,furniture & home
+Home & Furniture,Rooms in a home,living room,nouns,3d3027b8-6043-46f4-8de2-02d767f83b80,furniture & home
+Home & Furniture,Rooms in a home,master bedroom,nouns,08a16cff-c6cc-44ec-9cbe-bf687da7e31a,furniture & home
+Home & Furniture,Rooms in a home,pantry,nouns,9edcf8f9-4ff2-4abf-903c-7c847503c3c2,furniture & home
+Home & Furniture,Rooms in a home,study room,nouns,709f3803-cd5f-476c-a5ea-3c8e2b212fa4,furniture & home
+Jobs,"Arts, media & sport",artist,nouns,20af2147-f861-4796-9ca4-423335ed4136,jobs
+Jobs,"Arts, media & sport",athlete,nouns,7bd93c06-184a-49c5-bb85-cc68f4d3cce6,jobs
+Jobs,"Arts, media & sport",baseball player,nouns,07026a3c-9174-4a62-9352-ea32fbd88af9,jobs
+Jobs,"Arts, media & sport",basketball player,nouns,d558b4e9-0029-4a43-8d2f-c4e878f278ce,jobs
+Jobs,"Arts, media & sport",musician,nouns,cafb6e99-eacc-4940-b1d3-ed11f86b424b,jobs
+Jobs,"Arts, media & sport",photographer,nouns,ab1087ee-c8ea-4cf8-9db3-6c50b80c891e,jobs
+Jobs,"Arts, media & sport",singer,nouns,4622d23d-ea27-4325-931a-5c715ed7ae15,jobs
+Jobs,"Arts, media & sport",soccer player,nouns,0282f804-3f82-4fba-8bfd-236e73b390e3,jobs
+Jobs,"Arts, media & sport",writer,nouns,d8f34058-2b96-41fa-89cc-07faa50fb214,jobs
+Jobs,"Arts, media & sport",youtuber,nouns,83096380-0308-401f-80f7-95c0f1fa8c6c,jobs
+Jobs,"Building, transport & technology",architect,nouns,1b4fdc82-ffea-4b61-b7f2-03edba11645c,jobs
+Jobs,"Building, transport & technology",astronaut,nouns,6fa35445-a927-4de7-94b1-64fb9a93c985,jobs
+Jobs,"Building, transport & technology",builder,nouns,913ba5ae-7f9a-4d20-8e1b-297a6779986b,jobs
+Jobs,"Building, transport & technology",bus driver,nouns,c5358916-b079-424b-8021-a2f59c446366,jobs
+Jobs,"Building, transport & technology",carpenter,nouns,f0edaba6-cfcf-42ba-ace9-804204e2b316,jobs
+Jobs,"Building, transport & technology",engineer,nouns,1ac55179-edbc-4d01-a383-6b43b576be90,jobs
+Jobs,"Building, transport & technology",mechanic,nouns,92fccaf8-7c16-45fb-b315-7d6357b81e64,jobs
+Jobs,"Building, transport & technology",pilot,nouns,c5f3a996-87aa-4611-84d8-b4b51f3de4b2,jobs
+Jobs,"Building, transport & technology",programmer,nouns,67639ffe-8798-4043-a14d-66e285e9ce91,jobs
+Jobs,"Building, transport & technology",scientist,nouns,fe954cc4-7b78-4a02-9166-af8157ddb51d,jobs
+Jobs,"Building, transport & technology",taxi driver,nouns,56208ade-1283-43a4-ae7a-99f3ae48e346,jobs
+Jobs,Community & public service,firefighter,nouns,204ceb4d-481f-4f58-a71f-d1e3bd3243a8,jobs
+Jobs,Community & public service,judge,nouns,2b0aa55a-4dff-49dd-9f8a-5838f4267812,jobs
+Jobs,Community & public service,lawyer,nouns,55718bf9-4426-4480-9a20-905e4f212c4f,jobs
+Jobs,Community & public service,mail carrier,nouns,4778f600-dc85-4167-aaf5-f62154d8e494,jobs
+Jobs,Community & public service,police officer,nouns,61f645dc-9e72-44ae-87ba-36fbd7fa9ac2,jobs
+Jobs,Community & public service,professor,nouns,93e724ca-4c70-4aa6-ad5f-c218d9753107,jobs
+Jobs,Community & public service,soldier,nouns,d072ef4b-92ba-4a12-a85f-680f97115ae6,jobs
+Jobs,Community & public service,teacher,nouns,70fefffb-7e16-4ef1-9961-ff62022d5a8a,jobs
+Jobs,"Food, shops & services",baker,nouns,f57923cb-1c93-4c65-baaf-ca6bd8a49411,jobs
+Jobs,"Food, shops & services",barber,nouns,eb158540-9236-4988-89b5-8100c0d0c9b1,jobs
+Jobs,"Food, shops & services",cashier,nouns,f624b33d-77d3-4679-ae1c-9bd72267c871,jobs
+Jobs,"Food, shops & services",chef,nouns,19513017-ea5b-4c31-854a-4011c484ce00,jobs
+Jobs,"Food, shops & services",cook,nouns,495482a2-3d44-4222-8826-a9f393ee20c0,jobs
+Jobs,"Food, shops & services",farmer,nouns,da0a7008-5e62-408a-97fd-1639a3d08ab0,jobs
+Jobs,"Food, shops & services",hairdresser,nouns,67e896bf-c123-40f3-ad05-87023b878cff,jobs
+Jobs,"Food, shops & services",waiter,nouns,f80031e5-807a-4815-b5a4-a821da08e4c7,jobs
+Jobs,Health & care,dentist,nouns,72f0baa5-0a8f-47fc-8b90-43c7ca45a144,jobs
+Jobs,Health & care,doctor,nouns,c21a1915-55a3-40ee-9dd1-405a1b317864,jobs
+Jobs,Health & care,nurse,nouns,0f27082e-71c7-413c-a92d-c7aaa5d48777,jobs
+Jobs,Health & care,vet,nouns,c0699dac-5131-4ab3-aea4-175dd8c53c64,jobs
+Jobs,Office & services,barber,nouns,eb158540-9236-4988-89b5-8100c0d0c9b1,jobs
+Jobs,Office & services,cashier,nouns,f624b33d-77d3-4679-ae1c-9bd72267c871,jobs
+Jobs,Office & services,hairdresser,nouns,67e896bf-c123-40f3-ad05-87023b878cff,jobs
+Jobs,Office & services,mail carrier,nouns,4778f600-dc85-4167-aaf5-f62154d8e494,jobs
+Jobs,Office & services,office worker,nouns,113592a0-33d1-4593-9b4a-dd872c4387fb,jobs
+Jobs,Office & services,waiter,nouns,f80031e5-807a-4815-b5a4-a821da08e4c7,jobs
+Music & Sound,Music & sound,listen to music,verbs,15f5a23a-be9f-4f96-bf42-fccf9962fee3,cross-list
+Music & Sound,Music & sound,music,nouns,a4c0b46d-9271-474f-82a6-a04031427fbe,cross-list
+Music & Sound,Music & sound,musician,nouns,cafb6e99-eacc-4940-b1d3-ed11f86b424b,cross-list
+Music & Sound,Music & sound,sing,verbs,78025ead-6872-4e3b-9327-1289ecacfc50,cross-list
+Music & Sound,Music & sound,speaker,nouns,b0112a77-774c-4fbc-8193-e05dfaa14618,music
+Nature & Weather,Nature,bee,nouns,a453c7c7-fd3f-46db-98dc-efbb1d4bdf4d,nature
+Nature & Weather,Nature,bug,nouns,83e33f87-48cb-49e7-a29b-1cac5ef2f020,nature
+Nature & Weather,Nature,bush,nouns,b1266409-f4be-40d0-bf4c-7ce062dde7de,nature
+Nature & Weather,Nature,butterfly,nouns,a17d6a2d-b360-4c74-bd42-6547275f8482,nature
+Nature & Weather,Nature,desert,nouns,cc02113a-0892-438b-b5f9-1bf1ae25a271,nature
+Nature & Weather,Nature,flower,nouns,4ca6fbf9-ceee-40a9-ab4d-bba5bbb682f9,nature
+Nature & Weather,Nature,forest,nouns,b3f9bd13-b56d-4f45-96fb-765d90c64483,nature
+Nature & Weather,Nature,grass,nouns,309f492f-a20c-460e-8582-8dadb564b8a1,nature
+Nature & Weather,Nature,island,nouns,03384d82-bfa8-4451-8fda-c56584dbdaa2,nature
+Nature & Weather,Nature,jungle,nouns,55887882-3251-4b0b-a2d1-706d6d7cebb0,nature
+Nature & Weather,Nature,lake,nouns,05985d86-9f5f-471e-a133-823e9f0a5df5,nature
+Nature & Weather,Nature,lake,nouns,14cb1f26-bc15-4f42-9926-829b7c3a2d87,nature
+Nature & Weather,Nature,mosquito,nouns,67f9f071-4e95-477e-ae18-a365f587e17c,nature
+Nature & Weather,Nature,mountain,nouns,09322324-0dd0-46ac-b860-3cdf490b3ca7,nature
+Nature & Weather,Nature,ocean,nouns,62106858-5817-4ee8-acde-193dc9454f12,nature
+Nature & Weather,Nature,pond,nouns,43fc68e3-edfe-4c46-8b36-6f45ced0f7d6,nature
+Nature & Weather,Nature,river,nouns,8bc4d73f-95cd-45fe-8768-39ee8cde882e,nature
+Nature & Weather,Nature,river,nouns,9eaabef2-1d23-413c-bd0b-0854db4386c6,nature
+Nature & Weather,Nature,rock,nouns,542663a6-88b8-4245-9783-82f4c7b399c4,nature
+Nature & Weather,Nature,spider,nouns,e511b9f9-e605-428c-9034-350be6f76e48,nature
+Nature & Weather,Nature,tree,nouns,c724deac-f521-42cb-969f-4d23891723cc,nature
+Nature & Weather,Nature,worm,nouns,1c16a27c-af8e-44c5-bdf3-bc3845e6b143,nature
+Nature & Weather,Weather,blizzard,nouns,c9f0dd6d-69e7-4ecc-a709-5efed5368cfe,weather
+Nature & Weather,Weather,cloudy,nouns,e7a09389-4a47-4c51-9a76-8118c61663b2,weather
+Nature & Weather,Weather,cold,nouns,a17c24e6-48c4-4731-aa2f-11772aa59e94,weather
+Nature & Weather,Weather,foggy,nouns,c613975c-aac9-4fa1-8c24-c3904e2b7847,weather
+Nature & Weather,Weather,freezing,nouns,2668ce68-f1ac-4b79-947c-7acb94df5a4f,weather
+Nature & Weather,Weather,hail,nouns,f467b252-b128-483b-8086-3e4884b33635,weather
+Nature & Weather,Weather,hot,nouns,9b9d7ae9-732d-4080-b600-2f656fd5fa02,weather
+Nature & Weather,Weather,lightning,nouns,72ce7cdd-3b5e-4ac8-ac78-eef643ce0ad5,weather
+Nature & Weather,Weather,overcast,nouns,ce0c7fee-6a9a-4071-a96d-e9ddc607a510,weather
+Nature & Weather,Weather,rainbow,nouns,edcf9530-32ac-4660-959a-823d3df4cadd,weather
+Nature & Weather,Weather,raining,nouns,25fa8ba2-e9c5-4520-b333-bd79aa9baac3,weather
+Nature & Weather,Weather,smoggy,nouns,400f8267-6930-4af3-bf3c-0cfc5dc0080d,weather
+Nature & Weather,Weather,snowing,nouns,c9ae1586-60de-4cf5-af16-4b82e057c623,weather
+Nature & Weather,Weather,stormy,nouns,ce6ac99f-16c0-40da-8d77-2c151b3f3664,weather
+Nature & Weather,Weather,sunny,nouns,fee72921-5687-4a76-91d4-84d2572afdca,weather
+Nature & Weather,Weather,temperature,nouns,d1ec6df9-2ce4-461f-b1bc-eea117f30b52,weather
+Nature & Weather,Weather,thunder,nouns,fd46a67e-fa61-4827-8cf8-3afeb18e052f,weather
+Nature & Weather,Weather,warm,nouns,c37be4d0-ff04-405a-bc97-3d247ea82300,weather
+Nature & Weather,Weather,windy,nouns,9d6cca3c-a418-4e17-99db-d520974df84e,weather
+Numbers,Numbers 11–20,eighteen,nouns,b50b2704-af14-4bf3-84b6-f9a26f82bab6,numbers
+Numbers,Numbers 11–20,eleven,nouns,6142c9da-3d37-4bf1-8c04-0119ff363164,numbers
+Numbers,Numbers 11–20,fifteen,nouns,5198e469-11ec-424e-8a75-55c067d80251,numbers
+Numbers,Numbers 11–20,fourteen,nouns,233f230b-435d-4aa1-ab0c-d62ed0d277dd,numbers
+Numbers,Numbers 11–20,nineteen,nouns,bf9cb02c-6327-4bc2-8d51-9141dbaac540,numbers
+Numbers,Numbers 11–20,seventeen,nouns,369528d4-b740-4b1d-9750-260a91d60241,numbers
+Numbers,Numbers 11–20,sixteen,nouns,543a615b-473d-436d-a995-ddd769e50ff4,numbers
+Numbers,Numbers 11–20,thirteen,nouns,604a4b55-60b3-41f6-b9ee-2d3e201455d7,numbers
+Numbers,Numbers 11–20,twelve,nouns,bd55c360-4ab2-4b38-b26d-bb2be7ec2b7a,numbers
+Numbers,Numbers 11–20,twenty,nouns,a6e2648e-7321-4146-b227-4861a5f89855,numbers
+Numbers,Numbers 1–10,eight,nouns,df36778c-5672-4c4e-b928-00793439725f,numbers
+Numbers,Numbers 1–10,five,nouns,d9b7b288-bc8a-4e6b-ad11-f5c6545b2a88,numbers
+Numbers,Numbers 1–10,four,nouns,31219137-87d7-446f-95a7-d794f6f222ce,numbers
+Numbers,Numbers 1–10,nine,nouns,c0ee4c24-2206-4794-bbbd-1c87927936a0,numbers
+Numbers,Numbers 1–10,one,nouns,caf18346-5eb9-4c76-81ce-5d762ccb34c5,numbers
+Numbers,Numbers 1–10,seven,nouns,f9b9df7a-2a97-4844-8dbe-37509b7ab798,numbers
+Numbers,Numbers 1–10,six,nouns,221f66d1-1200-4b6b-92eb-ae1e26899927,numbers
+Numbers,Numbers 1–10,ten,nouns,227910b7-6bdd-4342-8aab-b0873ea93535,numbers
+Numbers,Numbers 1–10,three,nouns,9a0b6852-7322-41ac-98ee-33fdb9261b2d,numbers
+Numbers,Numbers 1–10,two,nouns,79b2cc0f-70c8-4cea-9f42-2ed0c2b97f12,numbers
+Numbers,Numbers 21–31,thirty,nouns,f1b32efa-3332-4263-9225-7e3051cbf24a,numbers
+Numbers,Numbers 21–31,thirty one,nouns,2ac79c24-b1a4-4a24-86f9-db2c2f19c08a,numbers
+Numbers,Numbers 21–31,twenty eight,nouns,b6d2482a-4b57-4d09-9d99-7a595778c0d6,numbers
+Numbers,Numbers 21–31,twenty five,nouns,ff4ae9ec-0ba4-44d3-91f5-6b56208ad1a5,numbers
+Numbers,Numbers 21–31,twenty four,nouns,e8fc1ad6-03c8-43a0-a989-e8b9d5c06ed3,numbers
+Numbers,Numbers 21–31,twenty nine,nouns,76ad930d-4e9b-4a19-bfcf-1414699b32a8,numbers
+Numbers,Numbers 21–31,twenty one,nouns,1e89c4aa-1950-4a58-ae5a-9fdece3420bb,numbers
+Numbers,Numbers 21–31,twenty seven,nouns,9a390530-3e60-4f00-a483-a5f6fb640ffb,numbers
+Numbers,Numbers 21–31,twenty six,nouns,05ad4b19-f69a-42d8-a357-7e789ff6f65c,numbers
+Numbers,Numbers 21–31,twenty three,nouns,1e8923a4-88c7-4c1c-86eb-ca575bf4620b,numbers
+Numbers,Numbers 21–31,twenty two,nouns,38f49895-4a8f-43ee-8b57-5693b6c50c4a,numbers
+Numbers,"Tens, hundreds & beyond",eighty,nouns,f59b5315-16d4-4409-ad34-c327ded96d58,numbers
+Numbers,"Tens, hundreds & beyond",fifty,nouns,22fd734e-c2ff-43d2-bf3c-a0a5a3fc9c54,numbers
+Numbers,"Tens, hundreds & beyond",forty,nouns,c3862c31-676c-44c2-b6b2-3440c512c894,numbers
+Numbers,"Tens, hundreds & beyond",ninety,nouns,1d997682-814a-4aa8-bf03-1e31366b0456,numbers
+Numbers,"Tens, hundreds & beyond",number,nouns,fd78feb7-5d34-4780-ae19-a4ca048f172b,numbers
+Numbers,"Tens, hundreds & beyond",one hundred,nouns,54ec6486-a9d0-43ef-93d7-9172d2d4dffe,numbers
+Numbers,"Tens, hundreds & beyond",one hundred thousand,nouns,6d6b3865-9def-4f74-9ce6-3b3272fded1c,numbers
+Numbers,"Tens, hundreds & beyond",one million,nouns,830d72e2-1853-4334-8eb4-51f24fa71751,numbers
+Numbers,"Tens, hundreds & beyond",one thousand,nouns,4d8a9c2b-1060-4b12-93ae-b1ccdb8d016f,numbers
+Numbers,"Tens, hundreds & beyond",seventy,nouns,914a97e9-9303-4fb1-bac3-0321c82bf1c7,numbers
+Numbers,"Tens, hundreds & beyond",sixty,nouns,10aff7be-c323-4d2f-806b-8f5d2752ae73,numbers
+Numbers,"Tens, hundreds & beyond",ten thousand,nouns,e54f3e5b-5c85-4bd5-a584-043b20a0a435,numbers
+Numbers,"Tens, hundreds & beyond",thirty,nouns,f1b32efa-3332-4263-9225-7e3051cbf24a,numbers
+People & Family,Family,aunt,nouns,58e03994-449b-44fb-8184-d0bdfd2d5880,family
+People & Family,Family,baby,nouns,3ed4a7d8-5db1-4e75-b5c2-9d2cfea8c815,family
+People & Family,Family,brother,nouns,89aa6eac-c16d-42ec-8b69-747f61607914,family
+People & Family,Family,cousin,nouns,1afada41-f2f2-4a9d-a880-1e653eca302f,family
+People & Family,Family,family friend,nouns,d4bb3145-3991-48d8-b1f7-47d2c4058746,family
+People & Family,Family,father,nouns,11bdc94a-30db-4c02-8e6a-d176e4d050cf,family
+People & Family,Family,grandfather,nouns,0dce9082-4bc2-4ba3-9e3f-3c173b1cc62e,family
+People & Family,Family,grandmother,nouns,9e5723c8-035b-4d81-99e6-d8bcfd7abd12,family
+People & Family,Family,mother,nouns,183d7140-0e85-47e4-b012-af9220a9bb7e,family
+People & Family,Family,sister,nouns,d9087541-f06f-44e6-a1cf-99d6885b3535,family
+People & Family,Family,uncle,nouns,44713a4c-823b-4df4-8680-a2440663d668,family
+People & Family,People,adult,nouns,6441578c-dab1-49cc-b9a0-155d0d8c2dbd,people
+People & Family,People,boy,nouns,33f96c19-ffc1-40e6-8458-2863d1eed86e,people
+People & Family,People,child,nouns,1976e356-4d14-4cf1-92db-09af22e24b00,people
+People & Family,People,friend,nouns,09511fde-0324-4ecf-b605-4a50f36e432c,people
+People & Family,People,girl,nouns,bf1d472a-394b-43eb-a39f-1a8661c1b178,people
+People & Family,People,king,nouns,b429f01a-73a0-4540-a497-82e133a7f004,people
+People & Family,People,man,nouns,9fc1d156-88b3-4e6e-bf7e-ac456fd67671,people
+People & Family,People,neighbor,nouns,185dd7b1-dbca-40b2-8a11-a5400fcde6fa,people
+People & Family,People,person,nouns,a5773920-b0da-454e-a0cb-4351e7462571,people
+People & Family,People,queen,nouns,5ca61446-d29e-4300-8473-22fe761b03b9,people
+People & Family,People,student,nouns,5e696e75-0231-45fd-a392-443b2396428f,people
+People & Family,People,teenager,nouns,663af2b0-e98b-43bb-816b-d205248f6995,people
+People & Family,People,woman,nouns,905f94f3-6245-4d57-986f-26f16133e080,people
+Phonics & Reading,Alphabet,Aa,phonics,332d171a-2f82-4cfa-b6ac-0ce687018649,alphabet
+Phonics & Reading,Alphabet,Bb,phonics,8876f9e3-1395-4406-bae7-f78580dde81d,alphabet
+Phonics & Reading,Alphabet,Cc,phonics,9648c61a-33e9-4703-9b70-506f03f346ea,alphabet
+Phonics & Reading,Alphabet,Dd,phonics,9a05934b-a464-493c-88be-dba913c64ab4,alphabet
+Phonics & Reading,Alphabet,Ee,phonics,dc82a255-f809-455f-884b-c82c3ce624a2,alphabet
+Phonics & Reading,Alphabet,Ff,phonics,c55970d9-06bd-4415-bc77-ac709ed40cc2,alphabet
+Phonics & Reading,Alphabet,Gg,phonics,96f738c7-d6be-4756-aac5-de0d92ff23cd,alphabet
+Phonics & Reading,Alphabet,Hh,phonics,009455b5-7c6f-46fe-8e4e-1b021eba2c78,alphabet
+Phonics & Reading,Alphabet,Ii,phonics,f078d6b5-f54c-42ca-bae7-2c0899dadd68,alphabet
+Phonics & Reading,Alphabet,Jj,phonics,fc31680e-f936-4e74-b7b2-9acc63f6382a,alphabet
+Phonics & Reading,Alphabet,Kk,phonics,65bd09c4-0aa8-42ef-bd0a-e3c3be43112e,alphabet
+Phonics & Reading,Alphabet,Ll,phonics,2735f4ac-7fae-4b46-bd03-ee4eb3754fbe,alphabet
+Phonics & Reading,Alphabet,Mm,phonics,c2be7129-8045-4955-bb9a-f3a6d3720e33,alphabet
+Phonics & Reading,Alphabet,Nn,phonics,1d1ed61b-055f-4ce4-b414-9d461d976a31,alphabet
+Phonics & Reading,Alphabet,Oo,phonics,c57d4e64-a868-4f20-8c73-e05972eb1606,alphabet
+Phonics & Reading,Alphabet,Pp,phonics,2f6794ac-a9d6-417a-b2fc-4dc95dab8ade,alphabet
+Phonics & Reading,Alphabet,Qq,phonics,6aa556e3-89fc-42b0-bd56-e27627fc49fd,alphabet
+Phonics & Reading,Alphabet,Rr,phonics,01976b50-9927-4c17-962a-b29ea4d5e1dd,alphabet
+Phonics & Reading,Alphabet,Ss,phonics,a92d90a5-6f4f-44ff-b758-0196c4c0dc60,alphabet
+Phonics & Reading,Alphabet,Tt,phonics,e1226fcc-d78b-404f-8ff8-99b7f19c0333,alphabet
+Phonics & Reading,Alphabet,Uu,phonics,5ad58ecf-4902-4f8f-9643-905d56a01817,alphabet
+Phonics & Reading,Alphabet,Vv,phonics,8786a56c-4af4-4706-9947-969f0add6239,alphabet
+Phonics & Reading,Alphabet,Ww,phonics,c9c48b0d-2e25-4a91-a534-82ca776dbbc5,alphabet
+Phonics & Reading,Alphabet,Xx,phonics,d26b6ff6-b24c-4fa0-97e6-98b1a4d8c841,alphabet
+Phonics & Reading,Alphabet,Yy,phonics,a5ada40b-3e83-4e3a-b4df-95df768aac26,alphabet
+Phonics & Reading,Alphabet,Zz,phonics,9b8ed8a5-a97f-4bfe-a6c2-20e13118919e,alphabet
+Phonics & Reading,Consonant blends,black,phonics,cfdba086-cb72-4ebd-b0e9-7b0048a2c2fd,consonant blends
+Phonics & Reading,Consonant blends,block,phonics,9837780e-a775-4461-9b0b-6e021405a2a4,consonant blends
+Phonics & Reading,Consonant blends,brick,phonics,aed0ece5-23c3-4d7b-9a75-5e743be79608,consonant blends
+Phonics & Reading,Consonant blends,clap,phonics,f0d4e266-588d-4e4c-b339-697ce6d0f706,consonant blends
+Phonics & Reading,Consonant blends,cross,phonics,58b483a5-93ff-48dd-bfc0-6ff317f4bb1b,consonant blends
+Phonics & Reading,Consonant blends,drop,phonics,54ca1e63-a58a-4581-bbda-530194c583c0,consonant blends
+Phonics & Reading,Consonant blends,drum,phonics,bf952be2-3a00-4a12-8c20-2707a67d57a4,consonant blends
+Phonics & Reading,Consonant blends,flag,phonics,9c998a96-53c8-46a1-88c6-39e3dd951932,consonant blends
+Phonics & Reading,Consonant blends,glad,phonics,62047c93-13b9-47a5-a568-b424d38cae70,consonant blends
+Phonics & Reading,Consonant blends,hand,phonics,905feac9-cbda-446f-96af-de4036fe1b25,consonant blends
+Phonics & Reading,Consonant blends,sled,phonics,2704e8d8-84af-441c-9629-61faf13c009e,consonant blends
+Phonics & Reading,Consonant blends,smell,phonics,68cad683-6305-4bfa-a1cc-3313f26c6dd3,consonant blends
+Phonics & Reading,Consonant blends,stop,phonics,4e3dbe19-a80c-4df6-ba0a-4d9a92980167,consonant blends
+Phonics & Reading,Consonant blends,swan,phonics,544011e8-d81a-44bb-9bf1-06a29bd41b9a,consonant blends
+Phonics & Reading,Consonant blends,sweep,phonics,d7566db7-00ca-4555-ac3b-ce1d9456028e,consonant blends
+Phonics & Reading,Consonant blends,trip,phonics,8a214254-5345-4335-bddd-b5466ac48628,consonant blends
+Phonics & Reading,Consonant blends,trumpet,phonics,3536b1d4-55f7-436e-8cbe-a9ddee3c541e,consonant blends
+Phonics & Reading,Consonant blends,wind,phonics,8e58d134-b895-4c9b-987d-4d5aa55c049c,consonant blends
+Phonics & Reading,Digraphs,bench,phonics,3fed175d-b2d2-444f-8a6c-530a7d0b5306,digraphs
+Phonics & Reading,Digraphs,chin,phonics,5135ab46-ff0b-4a30-a2cc-5cdf056b73dd,digraphs
+Phonics & Reading,Digraphs,dish,phonics,07271e68-9b1b-43eb-992f-31e7e6132625,digraphs
+Phonics & Reading,Digraphs,elephant,phonics,783c6603-d355-4507-ac97-510ed96a9a78,digraphs
+Phonics & Reading,Digraphs,king,phonics,8ecf22bf-e6c5-43d1-a17e-8431f6c6f96a,digraphs
+Phonics & Reading,Digraphs,lunch,phonics,75c42efb-d079-4d1f-8081-e0ed64540fc0,digraphs
+Phonics & Reading,Digraphs,pink,phonics,9ea26310-7278-43ca-bf9c-f52b655f78a0,digraphs
+Phonics & Reading,Digraphs,ring,phonics,08932b16-a3a2-4b60-a038-b9c99ca48a8f,digraphs
+Phonics & Reading,Digraphs,ship,phonics,9b386fff-923a-4ca5-8dc3-69e865b68bd0,digraphs
+Phonics & Reading,Digraphs,sing,phonics,541f4eef-b3e4-4df2-97fe-fa6b7f077216,digraphs
+Phonics & Reading,Digraphs,think,phonics,21e6df18-c0df-4fc7-95ca-209fff6f505f,digraphs
+Phonics & Reading,Digraphs,whisker,phonics,33099a62-cbd2-4ef9-8992-9e671ccc18a8,digraphs
+Phonics & Reading,Digraphs,whisper,phonics,2a41fb22-4c19-4f20-88cd-f3a3fbfe7ea8,digraphs
+Phonics & Reading,Long a · silent e,bake,phonics,25e0f518-c81f-4a69-bf31-ae76501f6533,silent-e long vowels
+Phonics & Reading,Long a · silent e,cake,phonics,92dff251-8b6b-4043-9c96-74a853b6c72e,silent-e long vowels
+Phonics & Reading,Long a · silent e,cape,phonics,57f59796-60e0-4dc6-886c-257a15055454,silent-e long vowels
+Phonics & Reading,Long a · silent e,cave,phonics,c1e5980e-8267-460d-93c8-61957a456e05,silent-e long vowels
+Phonics & Reading,Long a · silent e,face,phonics,5ef5a98f-b648-4724-8c54-613929065c77,silent-e long vowels
+Phonics & Reading,Long a · silent e,game,phonics,d3acfd1d-b0e0-4613-b43c-c9c17daec132,silent-e long vowels
+Phonics & Reading,Long a · silent e,gate,phonics,4243245e-ff83-460c-954c-ca87ddb10e18,silent-e long vowels
+Phonics & Reading,Long a · silent e,race,phonics,d40a8688-85ad-4629-bda6-c6477e9a8411,silent-e long vowels
+Phonics & Reading,Long a · silent e,whale,phonics,2d56a4ca-7b40-4291-ad64-38d94b021d1c,silent-e long vowels
+Phonics & Reading,Long i · silent e,bite,phonics,eecba55c-c1a0-4050-a7d7-b639aaa5cc0e,silent-e long vowels
+Phonics & Reading,Long i · silent e,bride,phonics,b63e862e-17c9-46e4-804b-46dd5c7e8155,silent-e long vowels
+Phonics & Reading,Long i · silent e,dice,phonics,18dcf0a8-544c-4b47-ab29-580eed6b95d1,silent-e long vowels
+Phonics & Reading,Long i · silent e,dive,phonics,6e899ce9-fda1-41fe-a458-c9ae507f4f66,silent-e long vowels
+Phonics & Reading,Long i · silent e,hike,phonics,dbc82d51-a3c8-45ae-886d-90b95848d7f8,silent-e long vowels
+Phonics & Reading,Long i · silent e,ice,phonics,2b431ab9-4e73-4152-94f2-f7e53dd96e33,silent-e long vowels
+Phonics & Reading,Long i · silent e,kite,phonics,b4fbfaf8-6a47-4463-b0a4-a39e307c4eb6,silent-e long vowels
+Phonics & Reading,Long i · silent e,nine,phonics,8988bf07-4824-4be3-afc9-0a98fbbd40e1,silent-e long vowels
+Phonics & Reading,Long i · silent e,price,phonics,867569b4-a22d-43b4-bf2a-fc3417514957,silent-e long vowels
+Phonics & Reading,Long i · silent e,side,phonics,2e56b8d2-cac0-42e5-884d-be75e6579a83,silent-e long vowels
+Phonics & Reading,Long i · silent e,slice,phonics,b8b20009-f161-4cfb-82a3-649c6c17a3fa,silent-e long vowels
+Phonics & Reading,Long i · silent e,slide,phonics,4ed90d26-8e49-4edd-9917-b23afa572b02,silent-e long vowels
+Phonics & Reading,Long i · silent e,white,phonics,9d58fbdc-19fd-4079-b2c5-717cdd72f4d5,silent-e long vowels
+Phonics & Reading,Long o · silent e,bone,phonics,73a479de-21c7-4f85-8a02-14304d6d846e,silent-e long vowels
+Phonics & Reading,Long o · silent e,hole,phonics,f915af39-9aac-4bf9-b804-40c1757477ca,silent-e long vowels
+Phonics & Reading,Long o · silent e,joke,phonics,f98e2a89-c522-44a6-8381-ed0b45007d21,silent-e long vowels
+Phonics & Reading,Long o · silent e,nose,phonics,34919cff-3fb4-48ff-b5ae-2df34993ff9e,silent-e long vowels
+Phonics & Reading,Long o · silent e,note,phonics,dda04c67-67dc-4605-955f-177ffaf666e7,silent-e long vowels
+Phonics & Reading,Long o · silent e,phone,phonics,26887584-0225-4a0c-ab84-3426f9dcca83,silent-e long vowels
+Phonics & Reading,Long o · silent e,poke,phonics,18f28175-7a7a-4ebe-a2bf-0efa3a9fe442,silent-e long vowels
+Phonics & Reading,Long o · silent e,rope,phonics,b3910745-7593-4d13-8de3-fe73507ba84b,silent-e long vowels
+Phonics & Reading,Long o · silent e,rose,phonics,4079aab9-46f1-46a7-af37-bb04212fc5b2,silent-e long vowels
+Phonics & Reading,Long o · silent e,smoke,phonics,202f9d67-dcd5-4f33-96a1-40137c51e5a3,silent-e long vowels
+Phonics & Reading,Long u · silent e,cube,phonics,5b206591-3366-4006-988d-564e09ce6c7c,silent-e long vowels
+Phonics & Reading,Long u · silent e,dune,phonics,69908ce3-c9a6-4d1f-8acf-fca3ba9dc73f,silent-e long vowels
+Phonics & Reading,Long u · silent e,flute,phonics,43dbd01f-b606-4a0f-8fbb-6f7203fd79dc,silent-e long vowels
+Phonics & Reading,Long u · silent e,huge,phonics,de0bcceb-d251-4010-8c03-f162ae6b38b1,silent-e long vowels
+Phonics & Reading,Long u · silent e,mute,phonics,0ff7f0aa-7241-4d5c-882b-000a1764e42d,silent-e long vowels
+Phonics & Reading,Long u · silent e,tube,phonics,9bc9dce4-0603-40f4-acc1-b8ab6ace1c7b,silent-e long vowels
+Phonics & Reading,Long u · silent e,tune,phonics,d091f0cf-85b6-40ac-bdd7-b0b356e2c959,silent-e long vowels
+Phonics & Reading,Long u · silent e,use,phonics,dcbc1f09-a226-4417-9614-02494fb2cd03,silent-e long vowels
+Phonics & Reading,Long vowel teams,bowl,phonics,75a27a4d-2ce0-46f7-80f3-590d055ba217,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,coat,phonics,35e0e38f-2a89-4455-8b34-6f27e2e63715,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,crow,phonics,8c6a75ec-c630-452b-9cd9-406b4f9df0ca,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,day,phonics,748386d8-a481-4ce1-aed5-9fd2a7dc73dd,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,feet,phonics,6207049c-d358-4934-bf44-715cec7967c2,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,green,phonics,cc3c1e08-d7a7-4627-a6fa-95c2c983de28,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,meet,phonics,82cc50d5-9fc1-40dd-abe7-4de087728861,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,rain,phonics,b64df6d5-2ad4-42f1-a57b-d9d4f6170469,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,road,phonics,7ba6923c-2d31-4bd9-a6a1-34b315029a8b,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,sea,phonics,83f2ab29-f9a7-47a3-9306-e47e019c470b,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,seal,phonics,cf544f1a-e050-4870-b42b-ccca5135edcf,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,tail,phonics,b4249a9e-176c-493d-8998-c5f2a25780ab,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,tea,phonics,396d3be2-26e5-4091-ad95-37d54d45ee4c,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,teeth,phonics,e57ff45d-3241-4c1d-9e3c-dc793c6cb2c4,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,tray,phonics,e5008535-d0e3-4b02-b961-b01e9a7276f9,vowel teams & diphthongs
+Phonics & Reading,Long vowel teams,wait,phonics,cefcb9a7-a203-4db7-bd8a-706bd64b134e,vowel teams & diphthongs
+Phonics & Reading,OI & OY sounds,boil,phonics,4dceb197-5e29-4293-8950-6596608e603e,vowel teams & diphthongs
+Phonics & Reading,OI & OY sounds,joy,phonics,0fb3d3b0-b1b1-4e96-9491-9f22279f9b8b,vowel teams & diphthongs
+Phonics & Reading,OI & OY sounds,point,phonics,bf66050d-0f95-4daf-a215-5884bc9500cc,vowel teams & diphthongs
+Phonics & Reading,OI & OY sounds,soil,phonics,b034deda-b6aa-417f-9869-e2341d968df7,vowel teams & diphthongs
+Phonics & Reading,OI & OY sounds,toy,phonics,1bea5b81-9ddb-4ae6-b4f6-c14bc0038fc9,vowel teams & diphthongs
+Phonics & Reading,OO sounds,book,phonics,06eb5fff-9b96-47d9-a403-cfe4e13ba54b,vowel teams & diphthongs
+Phonics & Reading,OO sounds,boots,phonics,097cfd73-c9a7-4abe-999d-6e77a0b7992b,vowel teams & diphthongs
+Phonics & Reading,OO sounds,hook,phonics,095b9010-1e6c-4f77-9833-fd7a7100ce44,vowel teams & diphthongs
+Phonics & Reading,OO sounds,moon,phonics,f03ecbd1-5e8a-4733-bcd6-389c381b7779,vowel teams & diphthongs
+Phonics & Reading,OO sounds,wood,phonics,5e7685c3-ec42-4c54-b6b7-5b09facbcbd1,vowel teams & diphthongs
+Phonics & Reading,OU & OW sounds,house,phonics,bda037f3-d1df-4f2a-bbed-81c77ebe5168,vowel teams & diphthongs
+Phonics & Reading,OU & OW sounds,owl,phonics,f3e0493d-c4f9-4d11-84da-74ae24af02e9,vowel teams & diphthongs
+Phonics & Reading,OU & OW sounds,pouch,phonics,3a84bb02-7e36-4126-8fb5-397b423c6108,vowel teams & diphthongs
+Phonics & Reading,OU & OW sounds,shout,phonics,169f0a2d-ca81-4177-a428-8f4bd803b4b6,vowel teams & diphthongs
+Phonics & Reading,OU & OW sounds,town,phonics,91347f1d-f180-4fba-9aaa-e89217ad85a7,vowel teams & diphthongs
+Phonics & Reading,Phonics placement to review,violin,phonics,f073d790-e3f5-4dad-838c-7fb10ae98a3c,vowel teams & diphthongs
+Phonics & Reading,R-controlled vowels,barn,phonics,a0bc5d0c-0358-4d67-a10f-edbb76eaab30,r-controlled vowels
+Phonics & Reading,R-controlled vowels,cart,phonics,81af7f2a-8795-4e84-b46c-e585e24a6fcb,r-controlled vowels
+Phonics & Reading,R-controlled vowels,corner,phonics,398c7e77-776c-4b0f-8e7b-8606b2a65036,r-controlled vowels
+Phonics & Reading,R-controlled vowels,fur,phonics,22f8b063-3ae6-4568-bdf2-55c437938a4b,r-controlled vowels
+Phonics & Reading,R-controlled vowels,girl,phonics,a272cf0c-5b01-452b-a665-95b2588d0c11,r-controlled vowels
+Phonics & Reading,R-controlled vowels,horn,phonics,ea03391f-44fe-4250-945b-074485ff8002,r-controlled vowels
+Phonics & Reading,R-controlled vowels,skirt,phonics,72ad8f34-56e6-4974-8eb5-865c067f3c02,r-controlled vowels
+Phonics & Reading,R-controlled vowels,star,phonics,33c5bbe8-aa5c-4faf-86a6-e0f039bd0564,r-controlled vowels
+Phonics & Reading,Short a,can,phonics,98d38d19-cb4f-41dd-aa0b-e59a2bbb74aa,short vowels
+Phonics & Reading,Short a,cap,phonics,980c24dc-e66e-468a-a442-83c4ad08e88d,short vowels
+Phonics & Reading,Short a,ham,phonics,35479eb7-fb60-48d6-b498-732793d052f2,short vowels
+Phonics & Reading,Short a,hat,phonics,8d390f58-3381-4ae8-8605-794d9cc75a5f,short vowels
+Phonics & Reading,Short a,jam,phonics,965f37f3-8b6c-4751-80bf-96e66d6df9f0,short vowels
+Phonics & Reading,Short a,mat,phonics,7b1c4cad-b89d-4eb7-9321-b7f5ad89b7e2,short vowels
+Phonics & Reading,Short a,pan,phonics,43ff5283-fd76-4197-b7d6-bd138b00f8bb,short vowels
+Phonics & Reading,Short a,tap,phonics,c99a2864-f9f5-4cb0-b61f-87e56a4ef420,short vowels
+Phonics & Reading,Short e,bed,phonics,b851fc31-a70c-457a-b2f8-521ca484ad18,short vowels
+Phonics & Reading,Short e,hen,phonics,371d10f8-087e-4189-b92c-44f97ffcec4f,short vowels
+Phonics & Reading,Short e,jet,phonics,b801296d-578b-4ba1-9338-9e8d4f939566,short vowels
+Phonics & Reading,Short e,pet,phonics,2fae6b9b-f405-4af0-ac62-d1484b3c4334,short vowels
+Phonics & Reading,Short e,red,phonics,56b3d5a7-b418-4573-a34b-009d6329d3ca,short vowels
+Phonics & Reading,Short e,ten,phonics,c77c7033-863a-4f4b-aa0d-3bd79e1376af,short vowels
+Phonics & Reading,Short e,vet,phonics,4ebcec80-7cb6-4cb3-b1cc-390817f45acb,short vowels
+Phonics & Reading,Short e,wet,phonics,5276992a-628e-4791-af31-4e77d2ace4c8,short vowels
+Phonics & Reading,Short i,fin,phonics,1357e7f9-f0d8-48b9-9b44-639aa0068d66,short vowels
+Phonics & Reading,Short i,hit,phonics,1065bf93-346c-4995-a7b6-e8e24378fde7,short vowels
+Phonics & Reading,Short i,kid,phonics,4bbc2990-1eef-4e55-bcb1-e0f861686f9c,short vowels
+Phonics & Reading,Short i,pig,phonics,c902b8ad-b9f7-40cc-9491-b3478b88067c,short vowels
+Phonics & Reading,Short i,sit,phonics,5ba15598-fa4d-4f68-a6b6-62f127536987,short vowels
+Phonics & Reading,Short i,six,phonics,dedc27e6-ada1-479f-8337-30292176be4b,short vowels
+Phonics & Reading,Short i,wig,phonics,13c68d5d-6183-4531-8061-e8ced5ad08b4,short vowels
+Phonics & Reading,Short i,win,phonics,9f0cf9e3-6849-4015-8e23-ba157cf41189,short vowels
+Phonics & Reading,Short o,box,phonics,3b637fd9-e04f-4d17-8740-0e3f601d35a6,short vowels
+Phonics & Reading,Short o,dog,phonics,204fc687-04c9-4a9f-84d0-bb366832dafd,short vowels
+Phonics & Reading,Short o,fox,phonics,ad687e49-971a-48c8-9efb-957527e0d399,short vowels
+Phonics & Reading,Short o,hop,phonics,6a4ba299-f1cc-4407-b629-e490f2f4617f,short vowels
+Phonics & Reading,Short o,hot,phonics,8229c697-5660-44a9-a1a5-09507e1e239d,short vowels
+Phonics & Reading,Short o,log,phonics,34b28792-625b-495d-969f-e8023ea7333c,short vowels
+Phonics & Reading,Short o,mop,phonics,9fd4cb3e-fc3a-4db6-8d46-c84b9c248f0e,short vowels
+Phonics & Reading,Short o,pot,phonics,662922f7-32e1-4468-97f1-53c2afd2dfae,short vowels
+Phonics & Reading,Short u,bug,phonics,afd31b3d-0688-4ada-948d-a658ca8157b5,short vowels
+Phonics & Reading,Short u,bun,phonics,993a697d-27c1-44e1-9726-fe2a25a5943f,short vowels
+Phonics & Reading,Short u,cub,phonics,f7ef8bea-aa6f-4520-95f2-0facb7f9d05e,short vowels
+Phonics & Reading,Short u,cup,phonics,d7705375-6024-43ca-aff9-008fdacca56b,short vowels
+Phonics & Reading,Short u,hug,phonics,b84046e9-8ec1-42f1-bb67-179e1ba60b4c,short vowels
+Phonics & Reading,Short u,nut,phonics,98ebc659-620a-48e8-88ab-aa4dd5db5b2e,short vowels
+Phonics & Reading,Short u,sun,phonics,f8017b40-eb29-4194-951c-3378f8f91184,short vowels
+Phonics & Reading,Short u,tub,phonics,46e0957e-490c-4223-9a48-3dfaffd933d1,short vowels
+Phonics & Reading,Sight words,all,phonics,988a0dec-4d43-45c8-b70a-76df49455715,sight words
+Phonics & Reading,Sight words,are,phonics,c4395430-afa9-49c7-8c68-e5f9f8faf59e,sight words
+Phonics & Reading,Sight words,by,phonics,82755bee-708d-4ed8-ae62-f42d6a34ac53,sight words
+Phonics & Reading,Sight words,for,phonics,6dc0c10c-c3e6-46e5-b3b8-7d1e9232c6bc,sight words
+Phonics & Reading,Sight words,her,phonics,191eeaeb-5ffe-4974-a3a5-e0d0941af93b,sight words
+Phonics & Reading,Sight words,his,phonics,64f506c6-0708-45db-8708-606d63117487,sight words
+Phonics & Reading,Sight words,i,phonics,c2acc6f6-7752-4d6b-8f53-de32cff8c052,sight words
+Phonics & Reading,Sight words,if,phonics,ca33051b-9c53-4ab7-9788-935b1732aa9c,sight words
+Phonics & Reading,Sight words,in,phonics,1394eab6-1d0e-4b48-8c4d-63984846b109,sight words
+Phonics & Reading,Sight words,is,phonics,4d65010a-62ae-4055-914d-185882512413,sight words
+Phonics & Reading,Sight words,it,phonics,2d880176-38a1-4940-9679-bdb7a3f55799,sight words
+Phonics & Reading,Sight words,my,phonics,7bd76a6c-968d-42d3-bc6d-0625d0c2c285,sight words
+Phonics & Reading,Sight words,of,phonics,a0c8dfd3-1190-4b02-87d1-58207142cc2f,sight words
+Phonics & Reading,Sight words,out,phonics,acbe46e0-f547-4fdf-a2f4-ffb54c89cba1,sight words
+Phonics & Reading,Sight words,over,phonics,4e05ed17-a14e-40ac-b099-fd36a0ac0987,sight words
+Phonics & Reading,Sight words,the,phonics,a731a72f-a467-4ebd-a508-b9d2b9229531,sight words
+Phonics & Reading,Sight words,they,phonics,95175d50-c032-43b2-8b20-d310f37d45de,sight words
+Phonics & Reading,Sight words,to,phonics,8030777b-76a0-4459-839d-84a23f71d418,sight words
+Phonics & Reading,Sight words,was,phonics,1d5ffe3f-0b4c-42e1-94d7-8d3496c96d21,sight words
+Phonics & Reading,Sight words,we,phonics,9a7288bb-c2a1-4723-a929-7ac1f6309756,sight words
+Phonics & Reading,Sight words,with,phonics,b629f72b-f9ee-49dd-8232-59a89534a075,sight words
+Phonics & Reading,Sight words,you,phonics,4f66abd4-5786-400a-826f-3e438116dcaa,sight words
+Places,Community & learning,church,nouns,620b0048-8145-4e7f-b840-0cfe9aae6d93,buildings & places
+Places,Community & learning,fire station,nouns,2bc34332-207c-47c2-a613-7a1bd36be35f,buildings & places
+Places,Community & learning,library,nouns,c2e6c0be-1598-4bcf-b95d-aeaf5ff0691e,buildings & places
+Places,Community & learning,museum,nouns,e70194fd-02df-4e86-87a4-b0378337b008,buildings & places
+Places,Community & learning,offices,nouns,ced5bfc7-5db1-4135-ba2e-a4a8a0d3ad5d,buildings & places
+Places,Community & learning,police station,nouns,42e315e5-15fb-4c73-a37b-62519a8e000a,buildings & places
+Places,Community & learning,school,nouns,5cf13352-efba-4e5b-8a35-f99ad6bf6cb2,buildings & places
+Places,Food & drink places,bakery,nouns,0a82d491-195b-4777-b99b-6d11918db748,buildings & places
+Places,Food & drink places,cafe,nouns,427d3b48-c86f-49c2-a4ce-e80769e0539d,buildings & places
+Places,Food & drink places,coffee shop,nouns,5cd2a8cb-18db-4b5c-b9c6-34fbe531d753,buildings & places
+Places,Food & drink places,kids cafe,nouns,b137b3db-c85b-4007-a7f4-073b9ad93cb1,buildings & places
+Places,Food & drink places,restaurant,nouns,e81b2e09-79fe-4c01-93ae-b49a97d61dac,buildings & places
+Places,Health & care places,dentist,nouns,e280f113-744c-4104-a2ca-fbc6cdbae15d,buildings & places
+Places,Health & care places,hospital,nouns,30679f46-ec78-40ce-a406-958ada4e4808,buildings & places
+Places,Health & care places,pharmacy,nouns,2eb16e4d-62b4-4f13-8d42-07e4b865ed56,buildings & places
+Places,Health & care places,veterinary clinic,nouns,6c72ced0-d9ba-4611-a303-7b68f4fdebc2,buildings & places
+Places,"Home, work & travel stays",factory,nouns,d1647036-ee93-4ee4-a61d-3ae290ba1359,buildings & places
+Places,"Home, work & travel stays",home,nouns,7a0d79a7-496e-474a-93eb-3f668b6b93ad,buildings & places
+Places,"Home, work & travel stays",hotel,nouns,2734abde-9014-414b-8f28-22ed44ad1804,buildings & places
+Places,"Home, work & travel stays",offices,nouns,ced5bfc7-5db1-4135-ba2e-a4a8a0d3ad5d,buildings & places
+Places,Leisure & outdoors,amusement park,nouns,943854fd-c359-466f-8d14-01f8e4d385f4,buildings & places
+Places,Leisure & outdoors,aquarium,nouns,6221a91d-7409-4d8f-9313-7be0d273f467,buildings & places
+Places,Leisure & outdoors,beach,nouns,b1bc1ae3-416f-4721-ba01-507278933d49,buildings & places
+Places,Leisure & outdoors,cinema,nouns,545686fe-7f38-4570-b1c9-1d4a88eedfce,buildings & places
+Places,Leisure & outdoors,kids cafe,nouns,b137b3db-c85b-4007-a7f4-073b9ad93cb1,buildings & places
+Places,Leisure & outdoors,park,nouns,80b3b40b-1f5d-4e97-88ae-7fe2649e6ddd,buildings & places
+Places,Leisure & outdoors,stadium,nouns,0a95134b-be84-4bca-9cd0-502b3eeeca38,buildings & places
+Places,Leisure & outdoors,swimming pool,nouns,c14dc645-c956-4b3d-8fc4-45f6537ccb4a,buildings & places
+Places,Leisure & outdoors,zoo,nouns,ec218e83-0add-4437-8892-8972605b8ab8,buildings & places
+Places,Shops & services,bakery,nouns,0a82d491-195b-4777-b99b-6d11918db748,buildings & places
+Places,Shops & services,bank,nouns,a9f7c7d9-2f5d-4699-9584-a8c03114225c,buildings & places
+Places,Shops & services,barber shop,nouns,64ca585b-fe17-40bb-9ab4-e8f6bb1031ea,buildings & places
+Places,Shops & services,book store,nouns,6aa6d83a-c6e3-4a5a-824a-a4dea006b700,buildings & places
+Places,Shops & services,clothes store,nouns,579af7ef-90e8-4422-bcd9-3c8ebd2dd967,buildings & places
+Places,Shops & services,convenience store,nouns,6882c931-b874-4541-ba5f-4029f75c55a2,buildings & places
+Places,Shops & services,department store,nouns,2d44fd7d-4525-4276-a65c-839f119c43f4,buildings & places
+Places,Shops & services,electronics store,nouns,30812faa-689b-488b-bfd2-a4a7bc8841b0,buildings & places
+Places,Shops & services,hair salon,nouns,a38dfa3c-5afa-491c-9418-5bcc84c2098a,buildings & places
+Places,Shops & services,pharmacy,nouns,2eb16e4d-62b4-4f13-8d42-07e4b865ed56,buildings & places
+Places,Shops & services,post office,nouns,1f8327ef-d108-4c77-b1f5-504aa6d39225,buildings & places
+Places,Shops & services,shoe store,nouns,d9ac1ea4-c1dc-4fba-b0f1-b1416eb590e1,buildings & places
+Places,Shops & services,shopping center,nouns,d4316571-40d9-4153-a0c8-16b3ed04252f,buildings & places
+Places,Shops & services,supermarket,nouns,23d54a0b-4380-41aa-a197-b56f907dc006,buildings & places
+Places,Travel & transport places,airport,nouns,5d3b4f82-7e01-464c-8c24-821065cdedcb,buildings & places
+Places,Travel & transport places,bus stop,nouns,7c6bcc17-dbc2-4caa-b21c-a795a01a55ae,buildings & places
+Places,Travel & transport places,bus terminal,nouns,066d43a1-6e5e-4b3c-9c8d-40405086ad9c,buildings & places
+Places,Travel & transport places,gas station,nouns,47152956-b9dc-4ef7-a0ee-66b20e878a19,buildings & places
+Places,Travel & transport places,train station,nouns,4824ff77-86c0-4c01-951b-5e30dae24938,buildings & places
+Play & Celebrations,Holidays & events,Buddha's Birthday,nouns,d349fc7b-82b7-46e1-bee1-fdcf9948c658,holidays & events
+Play & Celebrations,Holidays & events,Children's day,nouns,2e7b5e29-6cbf-4714-be57-c8f4083e984e,holidays & events
+Play & Celebrations,Holidays & events,Christmas,nouns,31185790-9085-4454-8755-c73d3274e652,holidays & events
+Play & Celebrations,Holidays & events,Christmas Eve,nouns,5aa38caf-b8f8-48c0-8c99-3fe83341f3f2,holidays & events
+Play & Celebrations,Holidays & events,Diwali,nouns,439a7acf-9f8d-4063-a720-305c03586dd7,holidays & events
+Play & Celebrations,Holidays & events,Easter,nouns,ea4110f8-e8b7-48ca-89bd-e102e8e7e802,holidays & events
+Play & Celebrations,Holidays & events,Halloween,nouns,cbcabd5b-fd91-48a5-8de6-4f824adf2481,holidays & events
+Play & Celebrations,Holidays & events,Hanukkah,nouns,765f18ee-bbf6-49dc-bdb0-8dce647b963a,holidays & events
+Play & Celebrations,Holidays & events,Independence Day,nouns,3a70fbd2-ea20-48f5-bcc4-f91aa6762f85,holidays & events
+Play & Celebrations,Holidays & events,Lunar New Year,nouns,b9b5c6f4-7d71-4a6c-b031-04604e5c73c1,holidays & events
+Play & Celebrations,Holidays & events,New Year's Eve,nouns,3518c5fd-e50b-4a6f-9b5c-c628844247a8,holidays & events
+Play & Celebrations,Holidays & events,Ramadan,nouns,6ca504fc-20e6-4b4f-b7a1-5e92859b63a6,holidays & events
+Play & Celebrations,Holidays & events,St. Patrick's Day,nouns,f2e52ab0-74bb-475b-bd8a-55008638efd4,holidays & events
+Play & Celebrations,Holidays & events,Thanksgiving,nouns,110f3d48-0722-4a75-bebb-34f0a81f8e34,holidays & events
+Play & Celebrations,Holidays & events,Valentine's Day,nouns,9af9c4bc-c4bd-4309-8075-d7a7cc8fcded,holidays & events
+Play & Celebrations,Sports & hobbies,american football,nouns,69523a6a-8905-4937-83ff-32989d160ace,sports & hobbies
+Play & Celebrations,Sports & hobbies,badminton,nouns,a3412c86-5028-4b08-ae80-89078d5e2b4e,sports & hobbies
+Play & Celebrations,Sports & hobbies,baseball,nouns,dcee5344-e047-4921-b5cf-006dd865b646,sports & hobbies
+Play & Celebrations,Sports & hobbies,basketball,nouns,db85cf61-f4b0-4815-a91f-44a99f7160a2,sports & hobbies
+Play & Celebrations,Sports & hobbies,bowling,nouns,78e6d013-763d-45a8-be0a-3502a0530923,sports & hobbies
+Play & Celebrations,Sports & hobbies,cricket,nouns,97f8b89e-6ee9-470f-b08f-3c5929d7a8be,sports & hobbies
+Play & Celebrations,Sports & hobbies,darts,nouns,939f78c8-6f1a-4d1f-bf58-4e3f0e78c185,sports & hobbies
+Play & Celebrations,Sports & hobbies,field hockey,nouns,2148f124-c105-477a-9801-371897e09dac,sports & hobbies
+Play & Celebrations,Sports & hobbies,golf,nouns,0d5bbaa2-888e-4b18-bfbc-9dd8bf11b763,sports & hobbies
+Play & Celebrations,Sports & hobbies,ice hockey,nouns,c863a30e-3de5-4c22-8149-1a5a53d8195c,sports & hobbies
+Play & Celebrations,Sports & hobbies,ice skating,nouns,9eb5ab5b-dd20-481a-8d7c-4bb557734d01,sports & hobbies
+Play & Celebrations,Sports & hobbies,inline skating,nouns,83693521-ecc2-4aa5-9d1e-562fb8c5a580,sports & hobbies
+Play & Celebrations,Sports & hobbies,rugby,nouns,5edc6b1d-b44f-4490-b98a-6e025aaa23b0,sports & hobbies
+Play & Celebrations,Sports & hobbies,soccer,nouns,1f4dd72d-93de-43a0-9962-c5a3b583bbf7,sports & hobbies
+Play & Celebrations,Sports & hobbies,tennis,nouns,0a537cf1-5e3d-4bb2-bc6b-2b90a5db35f7,sports & hobbies
+Play & Celebrations,Toys & games,ball,nouns,cae6c364-ad7f-41a6-b447-2ba446704b1a,toys & games
+Play & Celebrations,Toys & games,block,nouns,72f3a6d9-31d5-4032-b0c9-ad3c9e3224b2,toys & games
+Play & Celebrations,Toys & games,computer game,nouns,99b65a57-c6fc-412c-92cf-27c136898571,toys & games
+Play & Celebrations,Toys & games,doll,nouns,275609b7-0053-428b-9d36-4f7339db9c89,toys & games
+Play & Celebrations,Toys & games,doll house,nouns,90079686-061e-4454-a4ca-8f5338662de4,toys & games
+Play & Celebrations,Toys & games,drone,nouns,a9e13b40-8a64-4c7b-bee6-8b662d10d6e0,toys & games
+Play & Celebrations,Toys & games,game,nouns,4b478df4-082b-4896-9199-ecb1a01732ca,toys & games
+Play & Celebrations,Toys & games,game console,nouns,5a1a7e86-8853-41ff-b0ff-5d99742ab4ae,toys & games
+Play & Celebrations,Toys & games,puppet,nouns,69f96a7c-880d-41db-a277-d482b17ff3d4,toys & games
+Play & Celebrations,Toys & games,robot,nouns,372d8df2-a442-46d0-be88-7c07d0c4e02b,toys & games
+Play & Celebrations,Toys & games,smartphone,nouns,bda9322e-7741-41c2-ba43-44141c6067d2,toys & games
+Play & Celebrations,Toys & games,smartwatch,nouns,837364eb-6ba1-4130-91d4-6d872841bf28,toys & games
+Play & Celebrations,Toys & games,tablet,nouns,951e892c-b712-4840-bbf8-aa07624aa632,toys & games
+Play & Celebrations,Toys & games,teddy bear,nouns,fb67c800-491c-48bc-827f-25d2389d42ab,toys & games
+Play & Celebrations,Toys & games,top,nouns,51dcc886-6024-43dc-bc4d-608b4b32685a,toys & games
+Play & Celebrations,Toys & games,toy car,nouns,96bf5e2b-10ba-4644-b9bd-4d0eafb443d9,toys & games
+Play & Celebrations,Toys & games,toy plane,nouns,3bfe5ff2-1bbf-45c6-a738-0217b4116378,toys & games
+Play & Celebrations,Toys & games,webcam,nouns,fec0f3d6-4473-4d16-a8f2-149f7c1558b4,toys & games
+Play & Celebrations,Toys & games,yo-yo,nouns,f89c51eb-b758-4c4e-87df-c19c9cb573f4,toys & games
+Position & Direction,Directions,cross,prepositions,dc07c543-9f7a-4053-b8fc-99223eb4ad3d,directions
+Position & Direction,Directions,go around,prepositions,fc153ff4-0b37-4f70-9c1f-af61eb621cb5,directions
+Position & Direction,Directions,go past,prepositions,f674604f-d3d3-4435-840c-ee5c3f1a3a0f,directions
+Position & Direction,Directions,go straight,prepositions,7895835b-fe27-4bff-b786-82f45f8edd17,directions
+Position & Direction,Directions,go through,prepositions,c1ca2e17-4ab3-49d5-b57d-83c9f83967a6,directions
+Position & Direction,Directions,head toward,prepositions,bb869105-68cf-41ea-bf56-5f6398fb9e6c,directions
+Position & Direction,Directions,turn left,prepositions,c78f29b5-df43-421e-aff0-37a45bb33a1c,directions
+Position & Direction,Directions,turn right,prepositions,ed308ad4-d1c2-4d6c-81d9-e08d5f00fb46,directions
+Position & Direction,Directions,walk along,prepositions,7a9852a3-77c9-40f5-9e13-58eadf060b44,directions
+Position & Direction,Movement,across,prepositions,9e0c966e-476e-466b-8fe1-8f766abb7898,movement
+Position & Direction,Movement,around,prepositions,ef3cfbc9-eff1-480c-be2d-8b54fb79f31b,movement
+Position & Direction,Movement,away from,prepositions,4555ed4b-c01a-4cac-a944-fe8a060f59a2,movement
+Position & Direction,Movement,down,prepositions,bd28a105-aa49-48db-94a1-42f2a5639122,movement
+Position & Direction,Movement,from,prepositions,cfc07ae8-38ea-49db-9179-ae44a0f564b7,movement
+Position & Direction,Movement,go to,prepositions,88b09b61-2140-4a73-b4ca-51b753d2ce18,movement
+Position & Direction,Movement,into,prepositions,83f0967e-6798-4b14-abff-1e38dc4c323b,movement
+Position & Direction,Movement,onto,prepositions,47fba3c6-921a-4f55-8b4b-833b7e51f5c7,movement
+Position & Direction,Movement,through,prepositions,a197ee4b-0341-4721-b4b5-a2950b382129,movement
+Position & Direction,Movement,toward,prepositions,fee21870-23a1-4784-ade1-39425c9a1257,movement
+Position & Direction,Movement,up,prepositions,78625bde-6794-41c8-83c1-d3088d164dd2,movement
+Position & Direction,Place,above,prepositions,38360ad3-df2e-46ca-b12f-c583042391e0,place
+Position & Direction,Place,among,prepositions,f96f65ac-5f79-48e4-927e-3b6769076341,place
+Position & Direction,Place,behind,prepositions,40994934-8d87-406e-ba4d-9544544a6533,place
+Position & Direction,Place,below,prepositions,2e37fc0d-3109-4a88-9a6e-1610fc2ac911,place
+Position & Direction,Place,between,prepositions,a96a1354-d4e2-4f6a-bc67-1e2ed711943e,place
+Position & Direction,Place,far from,prepositions,21f9baba-2666-4e16-b7ce-f3cfa384cb6f,place
+Position & Direction,Place,in,prepositions,00306cb3-5964-4ac5-9d65-0c770f008303,place
+Position & Direction,Place,in front of,prepositions,67cc71fa-bae3-48a1-86d1-ec59e8fe88ae,place
+Position & Direction,Place,near,prepositions,2b2215dc-8169-4205-be92-a3300d0b14b9,place
+Position & Direction,Place,next to,prepositions,ed4e9e79-9a57-4c57-94a9-4f5633d6234f,place
+Position & Direction,Place,on,prepositions,48143e48-4f17-4d1d-99e5-5b4491783ce4,place
+Position & Direction,Place,over,prepositions,114f8bd2-f33d-44f7-b9ab-5772398436a9,place
+Position & Direction,Place,under,prepositions,0a8b8c7c-a054-44b9-91c1-97538147d4c9,place
+School & Learning,Classroom furniture & equipment,chair,nouns,0fc94d66-67de-4fc6-a2e9-0d29957e78aa,classroom
+School & Learning,Classroom furniture & equipment,computer,nouns,8ba2a81c-ec9a-4f67-af9c-7ba20d25e3e9,classroom
+School & Learning,Classroom furniture & equipment,desk,nouns,249b03b4-f2b0-4795-bc83-b3a87f0c5695,classroom
+School & Learning,Classroom furniture & equipment,projector,nouns,141c9edb-e032-42d0-8834-9e606cd3f87a,classroom
+School & Learning,Classroom furniture & equipment,school bag,nouns,172590e8-5186-4d7e-885a-b55121c978b9,classroom
+School & Learning,Classroom furniture & equipment,trash can,nouns,4b71b213-1c33-4de9-b393-51e08b445110,classroom
+School & Learning,Classroom furniture & equipment,whiteboard,nouns,9f725b73-90cb-46f5-8fc3-e2db950d8406,classroom
+School & Learning,Classroom supplies,colored pencils,nouns,0d52be15-e253-4235-8a96-7769b3443f13,classroom
+School & Learning,Classroom supplies,crayon,nouns,8686b6ad-88d4-4434-bac7-889579c9ba82,classroom
+School & Learning,Classroom supplies,eraser,nouns,23fa7fe4-f272-499f-ba88-4a183235f7e2,classroom
+School & Learning,Classroom supplies,glue,nouns,9976e36f-6df5-4332-aaf3-a845281d1cf6,classroom
+School & Learning,Classroom supplies,lunchbox,nouns,1746ccc8-8a7b-43d1-b800-608bd2bc876b,classroom
+School & Learning,Classroom supplies,marker,nouns,74dd1943-dc46-4be7-a46e-1d598908c1d0,classroom
+School & Learning,Classroom supplies,notebook,nouns,25c4c82d-fd2c-4532-8469-c71bf666582f,classroom
+School & Learning,Classroom supplies,paintbrush,nouns,ee7711b0-40e3-41ee-9c9f-7ce6d5e68017,classroom
+School & Learning,Classroom supplies,paper,nouns,68b90cc6-29d1-4830-80db-f9010b6768d3,classroom
+School & Learning,Classroom supplies,paper clip,nouns,aa198667-c798-4e64-a152-5dd0f8a68143,classroom
+School & Learning,Classroom supplies,pen,nouns,38de4262-fc21-4507-9c9f-e21c12ba90bc,classroom
+School & Learning,Classroom supplies,pencil,nouns,b7695675-aad2-44db-81ee-f3cc6d99ab6d,classroom
+School & Learning,Classroom supplies,pencil case,nouns,7e356692-280a-4c18-8a36-9ed45097c7e7,classroom
+School & Learning,Classroom supplies,pencil sharpener,nouns,8be85ef8-3a47-4054-841d-0a83d11b0b5c,classroom
+School & Learning,Classroom supplies,ruler,nouns,f3246551-a2d6-4647-9b9c-81060b441d71,classroom
+School & Learning,Classroom supplies,scissors,nouns,bdd3aa4f-104b-4f26-97bb-143b895c489b,classroom
+School & Learning,Classroom supplies,stapler,nouns,190990a8-012e-4a1f-8661-3f4b6e3740b4,classroom
+School & Learning,Classroom supplies,textbook,nouns,02566060-8ba7-4954-adc5-b123e2f7f5f9,classroom
+School & Learning,Classroom supplies,thermos,nouns,1cfa47c5-e5df-458f-8039-95f2514d12b8,classroom
+School & Learning,Classroom supplies,workbook,nouns,c381a75d-915f-4750-ae51-4efe237254f0,classroom
+School & Learning,School subjects,art,nouns,5ce0ca1f-c275-45fa-969c-1c1ade7f820e,school subjects
+School & Learning,School subjects,Chinese,nouns,190c79cb-8aba-4182-bbce-f07a49c4ae34,school subjects
+School & Learning,School subjects,computer class,nouns,9164ef19-0a16-480d-8753-191dc92de1bc,school subjects
+School & Learning,School subjects,English,nouns,c29ff9cf-24c1-46cd-a2c8-3d9ef44a9a33,school subjects
+School & Learning,School subjects,ethics,nouns,d10ec68c-5f51-44e9-a188-f63b65a867cd,school subjects
+School & Learning,School subjects,French,nouns,f234710c-3bdd-42c6-ac96-cc3dbef4b537,school subjects
+School & Learning,School subjects,geography,nouns,d21f6831-877b-4d75-b5b6-77d6cf1bcfbe,school subjects
+School & Learning,School subjects,German,nouns,29d5ed67-3c03-404f-91ea-f0ac240730a8,school subjects
+School & Learning,School subjects,history,nouns,f7c2853a-b994-485e-9296-4a05ffac0833,school subjects
+School & Learning,School subjects,Japanese,nouns,a09cebd5-25e6-4b2d-b2c2-5f3fe90f9891,school subjects
+School & Learning,School subjects,Korean,nouns,4c3bcfef-e9e9-4f2a-9c6c-78e433aea3e0,school subjects
+School & Learning,School subjects,math,nouns,e7304bf2-b21c-404e-adcf-9258956fa000,school subjects
+School & Learning,School subjects,music,nouns,a4c0b46d-9271-474f-82a6-a04031427fbe,school subjects
+School & Learning,School subjects,PE,nouns,a0cdd91b-7b8f-490b-89bb-7d78358f080a,school subjects
+School & Learning,School subjects,science,nouns,9aaff58e-3035-484c-9327-d533c8de2ff3,school subjects
+School & Learning,School subjects,social studies,nouns,80db362b-bbe5-44a4-b65d-d4e726b8fff8,school subjects
+School & Learning,School subjects,Spanish,nouns,1a20a856-93af-489e-9407-fafb33801420,school subjects
+School & Learning,School subjects,swimming class,nouns,4fd3f6a5-0d14-4e5b-aa68-e3a6aa4dbcac,school subjects
+Time,Days of the week,Friday,nouns,ebd3580e-1ffe-4528-af07-738b744cc05b,time
+Time,Days of the week,Monday,nouns,68b1b69f-aa8d-488c-8981-4a9d87582ad0,time
+Time,Days of the week,Saturday,nouns,92914d55-6efa-45ae-af63-1edb623b7755,time
+Time,Days of the week,Sunday,nouns,2667e6a1-ed46-4d0f-a09d-f6d1ffc937b9,time
+Time,Days of the week,Thursday,nouns,3f096ae9-b717-4fb2-b6ad-c7342d351cc2,time
+Time,Days of the week,Tuesday,nouns,64ffc503-21a1-43ee-a17b-4fb7b46339bb,time
+Time,Days of the week,Wednesday,nouns,7878bfac-3f2b-4a30-8b69-9a750ba58412,time
+Time,Months of the year,April,nouns,bbcf40c0-6c00-497d-a749-b174e20038c8,time
+Time,Months of the year,August,nouns,86a12108-ad09-4a79-9fd1-4d490b12a35c,time
+Time,Months of the year,December,nouns,d4a104f5-57bf-4233-9ef6-c060d68c315a,time
+Time,Months of the year,February,nouns,8a0f84c1-e7e5-4745-8ff2-04d926a51581,time
+Time,Months of the year,January,nouns,b29b6b87-ef25-4958-92d4-9beb93c28be6,time
+Time,Months of the year,July,nouns,93cdd4be-5055-4395-8c18-cb6beddf2abe,time
+Time,Months of the year,June,nouns,2f56a39f-5e55-4b5c-be51-588d963ba103,time
+Time,Months of the year,March,nouns,083674d9-f3c5-4a10-9307-2dfb986f3884,time
+Time,Months of the year,May,nouns,87eff44b-b04d-4209-b30b-32c3b822e029,time
+Time,Months of the year,November,nouns,ad5e1268-e28b-40e8-bcb2-9931a18e2ff5,time
+Time,Months of the year,October,nouns,28528562-c065-4361-a7df-0fc5c5a0d8eb,time
+Time,Months of the year,September,nouns,deeb5d1e-5f94-44c9-a7fc-b076804587b4,time
+Time,Parts of the day,afternoon,nouns,86c7be68-c796-42ba-9609-2ea6095ada36,time
+Time,Parts of the day,evening,nouns,31747649-80c5-463c-b277-c7072c87caad,time
+Time,Parts of the day,midday,nouns,5a396a41-95be-4454-b906-743aa0f41229,time
+Time,Parts of the day,midnight,nouns,7f96c98b-4fe4-4d57-bfdc-ab2d551c53f6,time
+Time,Parts of the day,morning,nouns,297f23cf-b819-4017-98f2-fc8ddff42477,time
+Time,Parts of the day,night,nouns,2c62c28f-b188-4ea3-a99b-22f07381ecb6,time
+Time,Parts of the day,noon,nouns,10ba2d3b-7a5c-4b7e-8595-e41615687fe6,time
+Time,Talking about dates,birthday,nouns,2f13af24-cf08-4176-8cc3-353e228991fa,time
+Time,Talking about dates,christmas,nouns,95c6ff3b-f632-4c5d-89e3-775069fd383a,time
+Time,Talking about dates,halloween,nouns,17036678-f39a-4f07-a550-21886dac8d23,time
+Time,Talking about dates,last month,nouns,dc3846c7-9223-4752-be2c-5b8c0df57d27,time
+Time,Talking about dates,last week,nouns,144213db-5af1-4080-864d-37cf35b58db3,time
+Time,Talking about dates,month,nouns,9f7d5b76-48e5-4ad2-96c1-45730a3db27e,time
+Time,Talking about dates,next month,nouns,0377e6f0-3b45-4b2c-900d-5cbd5113d54f,time
+Time,Talking about dates,next week,nouns,3bb71b60-2a49-4d61-a84d-6738c292e0a4,time
+Time,Talking about dates,tomorrow,nouns,4ab5d96d-0c1b-40b7-b1fa-e0c93524f2e3,time
+Time,Talking about dates,year,nouns,7b10b3dd-02f0-4f98-9116-f6120f652765,UNASSIGNED
+Time,Talking about dates,yesterday,nouns,aaf2bbf3-8a2b-4a6b-9fd3-a8ed356d369a,time
+Time,Telling the time,eight fifteen,nouns,3df06e13-5c91-4f5c-8e01-6bc108c14e40,time
+Time,Telling the time,eight forty-five,nouns,37c2c797-b064-4bd8-b837-f07e6f844cdd,time
+Time,Telling the time,eight o'clock,nouns,ade59bd2-e04a-4e95-8c1f-c8e78c6d0e37,time
+Time,Telling the time,eight thirty,nouns,1fb3f60e-ae50-44b2-9a8f-6b7bda5b749b,time
+Time,Telling the time,eleven o'clock,nouns,18d58780-4e45-4d31-8295-0e4ac60267bf,time
+Time,Telling the time,five fifteen,nouns,65cf7313-c9b1-4048-b58b-d1bf78966dec,time
+Time,Telling the time,five forty-five,nouns,ff6172c6-532b-4825-a31c-74ba96ca68dc,time
+Time,Telling the time,five o'clock,nouns,c5853f31-968c-414c-a50c-38862106af01,time
+Time,Telling the time,five thirty,nouns,45f60867-081d-4022-a736-b6d9293923d2,time
+Time,Telling the time,four o'clock,nouns,d730d4a6-99f4-48df-8983-ddbe0afcb34e,time
+Time,Telling the time,nine o'clock,nouns,fbe4e62e-faec-41d8-969b-d499e3d3b281,time
+Time,Telling the time,one o'clock,nouns,bc2b1ba0-b912-4fbf-b2e5-ca8a97bbe7f5,time
+Time,Telling the time,seven o'clock,nouns,6b344319-c9fa-46ac-8673-1f55bbd607c4,time
+Time,Telling the time,six o'clock,nouns,d23eb2f4-8f23-4c48-ac67-53bb3fd5d568,time
+Time,Telling the time,ten fifteen,nouns,ae6b72a5-c458-4593-9044-808425002407,time
+Time,Telling the time,ten forty-five,nouns,e61fcf9e-a070-4b26-8317-48862fe4ea14,time
+Time,Telling the time,ten o'clock,nouns,5ac5e69c-b2b3-4a94-803c-ecfc35c8f246,time
+Time,Telling the time,ten thirty,nouns,4d59cc7b-0717-42f9-a619-86d41817410e,time
+Time,Telling the time,three o'clock,nouns,7571ce79-909b-48f8-b503-85dd8fb7ba6c,time
+Time,Telling the time,twelve o'clock,nouns,030d3762-d8fd-491e-85fb-68e7a7b5ee95,time
+Time,Telling the time,two fifteen,nouns,d2fc6d75-3a4a-43e0-8692-bf9937e3ef54,time
+Time,Telling the time,two forty-five,nouns,60951c43-ce67-43df-a45c-b17b92f7eff0,time
+Time,Telling the time,two o'clock,nouns,5153ec78-4796-451e-94e6-c9d9c2ac0d2d,time
+Time,Telling the time,two thirty,nouns,c2a76366-62b9-4310-8cfd-164336535093,time
+Travel & Transport,Transport,airplane,nouns,8a6fae9d-e075-4a85-95e6-360199b52d36,transportation
+Travel & Transport,Transport,bike,nouns,12ef1a3d-ba8d-4b02-8315-d962cb36cd2c,transportation
+Travel & Transport,Transport,boat,nouns,c1d5cf23-e355-48ca-ade5-3cc248102350,transportation
+Travel & Transport,Transport,bus,nouns,51fe7d20-d72f-4c2d-8f56-68069106c92c,transportation
+Travel & Transport,Transport,car,nouns,52207826-34c9-4142-a6f9-aa25e8844a18,transportation
+Travel & Transport,Transport,electric car,nouns,24598cf3-d009-48da-8f36-91583b8c72c4,transportation
+Travel & Transport,Transport,ferry,nouns,d481a206-15b8-4d5a-81fb-951e8e6cd578,transportation
+Travel & Transport,Transport,helicopter,nouns,552da478-f1c8-4710-bae4-711dfbb7e099,transportation
+Travel & Transport,Transport,moped,nouns,efbc0808-c450-4805-b263-47dfcbc406eb,transportation
+Travel & Transport,Transport,motorbike,nouns,b2cc944c-2f3a-453c-bae6-a28ee416af52,transportation
+Travel & Transport,Transport,scooter,nouns,1b97aaaf-bfcf-431f-a907-6881fe239d80,transportation
+Travel & Transport,Transport,subway,nouns,191fdfb1-2239-442f-994d-88f360075f8f,transportation
+Travel & Transport,Transport,SUV,nouns,794535d5-d6a0-466d-a69d-3717fc2724ec,transportation
+Travel & Transport,Transport,taxi,nouns,f104cbaa-ee4d-4d40-8908-c0a84ac6d1b0,transportation
+Travel & Transport,Transport,train,nouns,33dba2e5-7df8-4fd7-8287-4e6d7043f87b,transportation
+Travel & Transport,Transport,truck,nouns,6ed4d6ee-ddb0-448c-86d5-497191ce28dd,transportation
+Travel & Transport,Transport,van,nouns,42203e55-0dec-4f2d-8f80-e544224cb697,transportation

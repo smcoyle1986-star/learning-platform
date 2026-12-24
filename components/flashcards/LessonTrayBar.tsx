@@ -34,7 +34,7 @@ type LessonTrayBarProps = {
   onGoLessonPlans?: () => void;
   onGoWorksheets: () => void;
   onPrint: () => void;
-  onClearTray: () => void;
+  moreLessonTools?: React.ReactNode;
 };
 
 export default function LessonTrayBar({
@@ -64,7 +64,7 @@ export default function LessonTrayBar({
   onGoLessonPlans,
   onGoWorksheets,
   onPrint,
-  onClearTray,
+  moreLessonTools,
 }: LessonTrayBarProps) {
   return (
     <section data-quick-start="tray" data-testid="lesson-tray" className="sticky top-0 z-40 bg-[var(--color-bg-main)] border-b border-black/5">
@@ -190,11 +190,10 @@ export default function LessonTrayBar({
                 Print
               </button>
 
-              <button onClick={onClearTray} className="btn btn-secondary px-3 py-2 text-sm sm:py-1 sm:text-xs">
-                Remove all
-              </button>
             </>
           )}
+
+          {!isGuest ? moreLessonTools : null}
 
           {!isGuest && lessonTray.length > 0 && !showSavedIndicator ? <span className="text-xs text-[var(--color-text-muted)]" role="status">{!editingLessonSetId ? "Not saved yet" : hasUnsavedChanges ? "Unsaved changes" : "Saved"}</span> : null}
           {showSavedIndicator && (
