@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GameHeader from "@/components/games/GameHeader";
 import { GameSettingsDropdown } from "@/components/games/GameSettingsSurface";
+import { CardDisplaySettings, type CardDisplayMode } from "@/components/games/CardDisplaySettings";
 import GameAudioSettings from "@/components/games/GameAudioSettings";
 import { GameWinnerModal } from "@/components/games/GameWinnerModal";
 import { trackGameStart } from "@/lib/games/track-game-start";
@@ -132,6 +133,7 @@ export default function FourCornersPage() {
   function anyVariantSelected() { return Object.values(variants).some(Boolean); }
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [displayMode, setDisplayMode] = useState<CardDisplayMode>("image+text");
   const [bombProb, setBombProb] = useState<number>(0.20); // default 20%
 
   /* ---------- helpers: cards ---------- */
@@ -480,7 +482,7 @@ export default function FourCornersPage() {
                     {phase === "showcard" && (
                       <div className="four-corners-reveal pointer-events-auto flex flex-col items-center justify-center gap-4">
                         <div className="four-corners-reveal-card w-[min(76vw,720px)] h-[min(42dvh,330px)] rounded-[32px] border-2 border-slate-200 bg-white shadow-2xl flex items-center justify-center overflow-hidden">
-                          {currentCard?.image ? (
+                          {displayMode !== "text" && currentCard?.image ? (
                             <img
                               src={currentCard.image}
                               alt={currentCard.word}
@@ -493,7 +495,7 @@ export default function FourCornersPage() {
                             </div>
                           )}
                         </div>
-                        {currentCard?.word && (
+                        {displayMode !== "image" && currentCard?.word && (
                           <div className="four-corners-reveal-word max-w-[min(90vw,760px)] rounded-[24px] border-2 border-slate-200 bg-white/96 px-6 py-3 shadow-xl">
                             <div style={{ fontFamily: "var(--font-comic-neue), 'Comic Sans MS', 'Comic Sans', cursive" }} className="text-2xl md:text-4xl font-bold text-slate-800 text-center leading-tight">
                               {currentCard.word}
@@ -530,6 +532,7 @@ export default function FourCornersPage() {
             <p className="text-sm text-[var(--color-text-muted)] mb-4">
               Adjust how often the bomb animation appears.
             </p>
+            <CardDisplaySettings value={displayMode} onChange={setDisplayMode} />
             <GameAudioSettings />
             <div className="mb-4 flex flex-wrap gap-2">
               <button onClick={resetAll} className="btn btn-secondary px-3 py-2 text-sm">Reset game</button>
