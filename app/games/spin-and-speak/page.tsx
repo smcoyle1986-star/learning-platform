@@ -1,6 +1,7 @@
 "use client";
 
 import { readGameTrayRaw } from "@/lib/games/session";
+import { assemblePhrase, hintPositions, normalizePhrase, phraseLetters, phraseWords } from "@/lib/games/spin-phrase";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -185,7 +186,7 @@ export default function SpinAndSpeakPage() {
   }, [showSpellHint]);
 
   function setupAction(segment: SpinSegment, card: GameCard | null) {
-    const letters = Array.from((card?.word ?? "").replace(/\s/g, ""));
+    const letters = phraseLetters(card?.word ?? "");
     const separators = letters.map((c, i) => /[a-z]/i.test(c) ? -1 : i).filter(i => i >= 0);
     setSpellEntry(letters.map(c => /[a-z]/i.test(c) ? "" : c));
     setLocked(separators);
@@ -249,10 +250,9 @@ export default function SpinAndSpeakPage() {
 
   function useHint() {
     if (hintUsed || !currentCard || resolvedRef.current) return;
-    const letters = Array.from(currentCard.word.replace(/\s/g, "").toUpperCase());
-    const vowel = (c: string) => /^[AEIOU]$/.test(c);
-    const vowels = letters.map((c, i) => vowel(c) ? i : -1).filter(i => i >= 0);
-    const consonants = letters.map((c, i) => !vowel(c) && /[A-Z]/.test(c) ? i : -1).filter(i => i >= 0);
+    const letters = phraseLetters(currentCard.word).map(letter => letter.toUpperCase());
+    const vowels = hintPositions(letters, true);
+    const consonants = hintPositions(letters, false);
     const positions = vowels.length && consonants.length ? (Math.random() < 0.5 ? vowels : consonants) : vowels.length ? vowels : consonants;
     setHintUsed(true);
     setLocked(Array.from(new Set([...locked, ...positions])));
@@ -299,8 +299,9 @@ export default function SpinAndSpeakPage() {
   }
   function checkLetters() {
     if (!currentCard || resolvedRef.current) return;
-    const answer = landedSegment?.id === "spell" ? spellEntry.join("") : scrambleSlots.map(t => t?.letter ?? "").join("");
-    if (answer.toUpperCase() === currentCard.word.replace(/\s/g, "").toUpperCase()) onCorrect();
+    const slots = landedSegment?.id === "spell" ? spellEntry : scrambleSlots.map(tile => tile?.letter ?? null);
+    const answer = assemblePhrase(currentCard.word, slots);
+    if (normalizePhrase(answer) === normalizePhrase(currentCard.word)) onCorrect();
     else failRound();
   }
   // Timer
@@ -604,7 +605,7 @@ export default function SpinAndSpeakPage() {
               </div>
             </section>
 
-            <section className="spin-speak-card-panel bg-white rounded-3xl shadow-2xl min-h-0 overflow-hidden">
+            <section className={`spin-speak-card-panel bg-white rounded-3xl shadow-2xl min-h-0 overflow-hidden ${timerActive && (landedSegment?.id === "spell" || landedSegment?.id === "scramble") ? "spin-speak-letter-panel" : ""}`}>
               <div className="spin-speak-card-visual">
                 {currentCard ? (
                   imgSrc ? (
@@ -633,27 +634,36 @@ export default function SpinAndSpeakPage() {
               )}
 
               <div className="spin-speak-turnbar">
-                {(landedSegment?.id === "spell" || landedSegment?.id === "scramble") && currentCard ? (
-                  <div className="grid justify-items-center gap-3">
+                {!showPopup && (landedSegment?.id === "spell" || landedSegment?.id === "scramble") && currentCard ? (
+                  <div className="grid w-full min-w-0 justify-items-center gap-3">
                     <div className="text-sm font-semibold text-[var(--color-text-muted)]">{landedSegment.id === "spell" ? "Spell the word" : "Arrange the letters"}</div>
-                    <div className="flex flex-wrap justify-center gap-2" aria-label="Answer positions">
-                      {(landedSegment.id === "spell" ? spellEntry : scrambleSlots).map((item, index) => (
-                        <button key={index} type="button" disabled={locked.includes(index)}
-                          onDragOver={e => e.preventDefault()}
-                          onDrop={() => { if (draggedTileRef.current) placeScrambleTile(draggedTileRef.current, index); draggedTileRef.current = null; }}
-                          onClick={() => { if (landedSegment.id === "scramble" && typeof item !== "string" && item) returnScrambleTileToBank(item.id); }}
-                          className={`h-14 w-12 rounded-xl border-2 text-2xl font-bold uppercase ${locked.includes(index) ? "border-green-600 bg-green-100" : "border-slate-300 bg-white"}`}
-                          aria-label={`Answer position ${index + 1}`}>
-                          {typeof item === "string" ? item || "_" : item?.letter ?? "_"}
-                        </button>
-                      ))}
+                    <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-x-4 gap-y-3" aria-label="Answer positions">
+                      {phraseWords(currentCard.word).map((word, wordIndex, words) => {
+                        const start = words.slice(0, wordIndex).reduce((count, part) => count + Array.from(part).length, 0);
+                        return (
+                          <div key={wordIndex} role="group" aria-label={`Word ${wordIndex + 1}`} className="flex max-w-full flex-wrap justify-center gap-1.5">
+                            {Array.from(word, (_, offset) => {
+                              const index = start + offset;
+                              const item = landedSegment.id === "spell" ? spellEntry[index] : scrambleSlots[index];
+                              return <button key={index} type="button" disabled={locked.includes(index)}
+                                onDragOver={e => e.preventDefault()}
+                                onDrop={() => { if (draggedTileRef.current) placeScrambleTile(draggedTileRef.current, index); draggedTileRef.current = null; }}
+                                onClick={() => { if (landedSegment.id === "scramble" && typeof item !== "string" && item) returnScrambleTileToBank(item.id); }}
+                                className={`h-11 w-9 shrink-0 rounded-lg border-2 text-xl font-bold uppercase sm:h-14 sm:w-12 sm:rounded-xl sm:text-2xl ${locked.includes(index) ? "border-green-600 bg-green-100" : "border-slate-300 bg-white"}`}
+                                aria-label={`Answer position ${index + 1}`}>
+                                {typeof item === "string" ? item || "_" : item?.letter ?? "_"}
+                              </button>;
+                            })}
+                          </div>
+                        );
+                      })}
                     </div>
                     {landedSegment.id === "spell" ? (
                       <div className="flex flex-wrap justify-center gap-2" aria-label="Letter keyboard">
                         {Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ").map(letter => <button key={letter} type="button" onClick={() => enterLetter(letter)} className="h-11 w-10 rounded-lg border border-green-200 bg-white text-lg font-bold shadow-sm">{letter}</button>)}
                       </div>
                     ) : (
-                      <div className="flex flex-wrap justify-center gap-2" aria-label="Available letters"
+                      <div className="flex w-full min-w-0 flex-wrap justify-center gap-2" aria-label="Available letters"
                         onDragOver={e => e.preventDefault()} onDrop={() => { if (draggedTileRef.current) returnScrambleTileToBank(draggedTileRef.current); draggedTileRef.current = null; }}>
                         {scrambleBank.map(tile => <button key={tile.id} type="button" draggable
                           onDragStart={() => { draggedTileRef.current = tile.id; }} onDragEnd={() => { draggedTileRef.current = null; }}
@@ -829,6 +839,14 @@ export default function SpinAndSpeakPage() {
           display: grid;
           grid-template-rows: minmax(0, 1fr) auto;
           min-height: 0;
+        }
+        .spin-speak-letter-panel {
+          grid-template-rows: minmax(0, 1fr) fit-content(78%);
+        }
+        .spin-speak-letter-panel .spin-speak-turnbar {
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior: contain;
         }
         .spin-speak-card-visual {
           display: flex;
