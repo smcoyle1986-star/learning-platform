@@ -1,6 +1,14 @@
 # Classendo production baseline and development workflow
 
-## Authoritative production baseline — Lesson previews and navigation, 26 December 2026
+## Authoritative production baseline — Lesson images and Premium preview navigation, 26 December 2026
+
+- Released application source: `71fe269a4b9d761caa6a4260c73d299688f24c21`. Production deployment `dpl_BzMjEzWBi6NCvNvj4z8JosU5n3ST` is READY on both live domains.
+- Immediate rollback: `dpl_9rX4Ja3DoHskBR9JhJYnQpkAEfaJ`, verified READY, source `77bdea6c2a91826d4f723f035002aa7b2e45abcc`. For a significant regression run `vercel rollback dpl_9rX4Ja3DoHskBR9JhJYnQpkAEfaJ --scope classendo` and verify both aliases.
+- Approved staging `dpl_6Zyfhqp8iCnn2GG6xwDVuu5pMHqf` used the same commit. Production was rebuilt with production configuration. Persistent learning remains disabled. No environment, database, authentication, Storage or membership changes were made.
+- Start future work from the GitHub `codex/production-baseline` tip after verifying the live source. Documentation commits follow the deployed SHA. See [release verification](preview-image-staging.md).
+- Prefer `components/images/ResponsiveStorageImage.tsx` for future vocabulary displays, including V5 integration. Choose candidates for the rendered size and density, retain original fallback and signed-source handling, and preserve stable IDs and saved mappings. Keep Classroom at 1024px and maintain print-quality Worksheet and Printable outputs.
+
+## Previous production baseline — Lesson previews and navigation, 26 December 2026
 
 - Released application source: `77bdea6c2a91826d4f723f035002aa7b2e45abcc`.
 - Production deployment: `dpl_9rX4Ja3DoHskBR9JhJYnQpkAEfaJ`, READY and assigned to `classendo.com` and `www.classendo.com`.
