@@ -53,7 +53,7 @@ export default function PremiumPreviewOverlay({
   }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-[140] flex items-center justify-center bg-[rgba(17,24,39,0.14)] px-4 backdrop-blur-[1.5px]">
+    <div data-premium-preview-overlay className="pointer-events-none absolute inset-0 z-[140] flex items-center justify-center bg-[rgba(17,24,39,0.14)] px-4 backdrop-blur-[1.5px]">
       {card}
     </div>
   );

@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Raise the sticky header itself so its open desktop menus can clear the
+   non-blocking Premium preview without changing other modal layers. */
+body:has([data-premium-preview-overlay]) [data-site-header]:has(header[data-site-chrome] details[open]) {
+  z-index: 150;
+}
+
 /* These controls are duplicated only to provide a phone-specific placement.
    The mobile media queries below reveal them; desktop keeps the original
    controls inside each game board. */
