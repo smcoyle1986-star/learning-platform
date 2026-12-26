@@ -2,6 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 
+import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
 import { CommunityLessonSet } from "@/lib/community/types";
 
 type CommunitySetCardProps = {
@@ -55,8 +56,11 @@ export default function CommunitySetCard({
         title={`Preview ${setItem.name}`}
       >
         {previewImage ? (
-          <img
+          <ResponsiveStorageImage
             src={previewImage}
+            sizes="80px"
+            widths={[160, 480]}
+            loading="lazy"
             alt={`${setItem.name} preview`}
             className="h-full w-full bg-white object-contain p-1 transition-transform duration-200 group-hover:scale-[1.02]"
           />
