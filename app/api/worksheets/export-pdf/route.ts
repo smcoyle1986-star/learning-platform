@@ -8,6 +8,7 @@ import { WorksheetDraft } from "@/lib/worksheets/types";
 import { LessonCard } from "@/lib/lessons/types";
 import { writeObservation } from "@/lib/activation/observation-write";
 import { pdfObservationKey } from "@/lib/activation/pdf-observation";
+import { pdfResourceSnapshot } from "@/lib/worksheets/pdf-resource-diagnostics";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -24,6 +25,23 @@ const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 const MAX_CARDS = 100;
 
 export async function POST(request: NextRequest) {
+  const stages: Array<{ stage: string; ms: number; failed: boolean }> = [];
+  const signals: string[] = [];
+  let resourceBefore: ReturnType<typeof pdfResourceSnapshot> | null = null;
+  let renderStarted: number | null = null;
+  let pdfBytes: number | null = null;
+  const logDiagnostic = (outcome: "response-prepared" | "error") => {
+    if (renderStarted === null) return;
+    console.info("worksheet-pdf-diagnostic", JSON.stringify({
+      outcome,
+      elapsedMs: Math.round(performance.now() - renderStarted),
+      resourceBefore,
+      resourceAfter: pdfResourceSnapshot(),
+      pdfBytes,
+      stages,
+      signals,
+    }));
+  };
   try {
     if (request.headers.get("origin") !== request.nextUrl.origin) {
       return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
@@ -68,9 +86,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    renderStarted = performance.now();
+    resourceBefore = pdfResourceSnapshot();
     const pdf = await createWorksheetPdfBuffer(cards, draft, {
       includeTeacherCopy: Boolean(body.includeTeacherCopy),
+      observeStage: (stage, ms, failed) => stages.push({ stage, ms, failed }),
+      observeSignal: signal => signals.push(signal),
     });
+    pdfBytes = pdf.byteLength;
     const eventKey=pdfObservationKey(body.analyticsConsent,body.analyticsEventId);
     if(eventKey) {
       after(async()=>{
@@ -78,7 +101,7 @@ export async function POST(request: NextRequest) {
       });
     }
     const title = draft.title?.trim() || "Bullseye";
-    return new Response(new Uint8Array(pdf), {
+    const response = new Response(new Uint8Array(pdf), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
@@ -86,7 +109,10 @@ export async function POST(request: NextRequest) {
         "Cache-Control": "no-store",
       },
     });
+    logDiagnostic("response-prepared");
+    return response;
   } catch (error: unknown) {
+    logDiagnostic("error");
     console.error("Failed to export worksheet PDF:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to export worksheet PDF." },
