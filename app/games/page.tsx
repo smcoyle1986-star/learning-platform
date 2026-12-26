@@ -295,17 +295,17 @@ export default function GamesLandingPage() {
       {/* Main content */}
       <main className="pb-32">
         <div className="max-w-7xl mx-auto px-6">
-          <section className="relative overflow-hidden rounded-[2rem] border border-black/5 bg-white/80 p-8 shadow-sm backdrop-blur-sm animate-fade-up">
+          <section className="relative overflow-hidden rounded-2xl border border-[#dce5d8] bg-white/80 p-4 shadow-sm md:p-5">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(127,163,106,0.12),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(30,64,175,0.08),transparent_28%)]" />
-            <div className="relative grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-              <div className="space-y-5">
+            <div className="relative grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-center">
+              <div className="space-y-2">
                 <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-[var(--color-bg-main)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-text-muted)]">
                   <Sparkles size={13} className="text-[var(--color-accent)]" />
                   Classroom games
                 </span>
 
                 <div className="space-y-3">
-                  <h2 className="max-w-2xl text-4xl font-black tracking-tight text-[var(--color-text-main)] md:text-5xl">
+                  <h2 className="max-w-2xl text-2xl font-bold tracking-tight text-[var(--color-text-main)] md:text-3xl">
                     Interactive Classroom Games
                   </h2>
                   <p className="max-w-2xl text-base text-[var(--color-text-muted)]">
@@ -334,7 +334,7 @@ export default function GamesLandingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-2xl border border-black/5 bg-white/90 p-4 shadow-sm">
                   <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">Games</div>
                   <div className="mt-2 text-3xl font-black text-[var(--color-text-main)]">{GAMES.length}</div>
