@@ -61,6 +61,7 @@ export default function WorksheetPreview({
   className = "",
 }: WorksheetPreviewProps) {
   const [previewHtml, setPreviewHtml] = useState("<!doctype html><html><body></body></html>");
+  const [previewReady, setPreviewReady] = useState(false);
   const previewFrameRef = useRef<HTMLDivElement | null>(null);
   const [crosswordScale, setCrosswordScale] = useState(1);
   const isFitPreview =
@@ -70,20 +71,33 @@ export default function WorksheetPreview({
     draft.type === "tic-tac-toe" ||
     draft.type === "battleship" ||
     draft.type === "wordsearch";
-  const visualPreviewScale = Math.max(crosswordScale, 0.62);
+  const visualPreviewScale = crosswordScale;
 
   useEffect(() => {
     let mounted = true;
-    buildWorksheetPreviewHtml(cards, draft, {
-      includeTeacherCopy: false,
-      interactivePreview: true,
-      previewMode: true,
-    }).then((html) => {
-      if (mounted) setPreviewHtml(html);
+    // Let the editor paint before generating the first preview.
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        buildWorksheetPreviewHtml(cards, draft, {
+          includeTeacherCopy: false,
+          interactivePreview: true,
+          previewMode: true,
+        }).then((html) => {
+          if (mounted) {
+            setPreviewHtml(html);
+            setPreviewReady(true);
+          }
+        }).catch((error) => {
+          if (mounted) console.error("Could not generate worksheet preview:", error);
+        });
+      }, 0);
     });
+    let timer: number | undefined;
 
     return () => {
       mounted = false;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
     };
   }, [cards, draft]);
 
@@ -101,7 +115,11 @@ export default function WorksheetPreview({
         draft.type === "bullseye" || draft.type === "tic-tac-toe" || draft.type === "battleship"
           ? LANDSCAPE_PREVIEW_BASE_SIZE
           : PORTRAIT_PREVIEW_BASE_SIZE;
-      const nextScale = Math.min((bounds.width - 8) / baseSize.width, (bounds.height - 8) / baseSize.height, 1);
+      // Preserve the previous readable scale when the viewport permits it.
+      // Narrow screens fit the width and scroll vertically when necessary.
+      const widthScale = Math.max((bounds.width - 34) / baseSize.width, 0.1);
+      const heightScale = Math.max((bounds.height - 34) / baseSize.height, 0.62);
+      const nextScale = Math.min(widthScale, heightScale, 1);
       setCrosswordScale(Math.max(nextScale, 0.1));
     };
 
@@ -113,21 +131,17 @@ export default function WorksheetPreview({
     return () => {
       observer.disconnect();
     };
-  }, [isFitPreview]);
+  }, [isFitPreview, draft.type]);
 
   return (
     <div className={`relative min-h-0 h-full flex flex-col ${className}`}>
-      {draft.type !== "questions" ? (
-        <div className="absolute left-5 top-5 z-20 pointer-events-none">
-          <div className="rounded-full border border-white/70 bg-white/85 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-600 shadow-[0_10px_30px_rgba(15,23,42,0.08)] backdrop-blur">
-            Print Preview
-          </div>
-        </div>
-      ) : null}
       <div
         ref={previewFrameRef}
         className={`rounded-[30px] border border-slate-200 bg-[#eef2f7] flex-1 min-h-0 relative shadow-[0_24px_80px_rgba(15,23,42,0.08)] ${isFitPreview ? "overflow-auto" : "overflow-hidden"}`}
       >
+        {!previewReady && !["questions", "reading", "writing", "sentence-scramble"].includes(draft.type ?? "") ? (
+          <p role="status" className="pointer-events-none absolute inset-x-0 top-4 z-10 text-center text-sm text-slate-600">Preparing preview…</p>
+        ) : null}
         {draft.type === "questions" ? (
           <div className="absolute inset-0 p-2">
             <QuestionBuilderPreview

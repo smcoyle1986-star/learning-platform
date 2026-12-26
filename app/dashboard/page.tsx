@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Grid2X2, List, Search } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -30,6 +31,8 @@ import {
   writeLastSavedTray,
   setLessonSourceTopic,
   writeLessonTray,
+  readLessonTray,
+  lessonCardsEqual,
 } from "@/lib/lessons/tray";
 import { LessonRecord } from "@/lib/lessons/types";
 import {
@@ -77,6 +80,9 @@ export default function DashboardPage() {
   const [onboardingMessage, setOnboardingMessage] = useState("");
   const [libraryMessage, setLibraryMessage] = useState("");
   const [libraryNotice, setLibraryNotice] = useState("");
+  const [toolNavigation, setToolNavigation] = useState("");
+  const toolNavigationPending = useRef(false);
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [lessonFilter, setLessonFilter] = useState<LessonFilter>("all");
   const [lessonSort, setLessonSort] = useState<LessonSort>("recent");
@@ -472,38 +478,37 @@ export default function DashboardPage() {
     void updateLessonLibraryState(lesson, { archived: !lesson.archivedAt });
   };
 
-  // Print lesson — writes to lesson tray and navigates to printables
-  const printLesson = async (lesson: LessonRecord) => {
-    if (lesson.isLocked) return;
-    const full = await getLessonDetails(lesson);
-    const cards = Array.isArray(full.cards) ? full.cards.filter(Boolean) : [];
-    if (!cards.length) {
-      console.warn("printLesson: lesson has no cards, aborting print.");
-      return;
+  // Navigate after loading the authorised lesson. Refresh private image URLs
+  // in the background without replacing a tray the teacher has since edited.
+  const openLessonTool = async (lesson: LessonRecord, tool: "worksheets" | "printables") => {
+    if (lesson.isLocked || toolNavigationPending.current) return;
+    toolNavigationPending.current = true;
+    setToolNavigation(tool === "worksheets" ? "Opening Worksheets…" : "Opening Print Cards…");
+    try {
+      const full = lessonDetails.current.get(lesson.id)
+        ?? normalizeLesson(await dashboardFetch(`/api/dashboard/lessons/${encodeURIComponent(lesson.id)}`));
+      const cards = Array.isArray(full.cards) ? full.cards.filter(Boolean) : [];
+      if (!cards.length) throw new Error("This lesson has no cards to open.");
+      writeLessonTray(cards);
+      writeLastSavedTray(cards);
+      persistEditingLessonSetId(full.id);
+      setLessonSourceTopic(findTopicForCards(cards)?.id ?? null);
+      router.push(tool === "worksheets" ? "/worksheets" : "/printables?from=dashboard");
+      void hydrateCreatorLessonCards(cards).then((hydrated) => {
+        lessonDetails.current.set(full.id, { ...full, cards: hydrated });
+        if (getEditingLessonSetId() === full.id && lessonCardsEqual(readLessonTray(), cards)) {
+          writeLessonTray(hydrated);
+          writeLastSavedTray(hydrated);
+        }
+      }).catch((error) => console.warn("Could not refresh lesson images:", error));
+    } catch (error) {
+      setToolNavigation(error instanceof Error ? error.message : "Could not open this lesson.");
+      toolNavigationPending.current = false;
     }
-
-    writeLessonTray(cards);
-    writeLastSavedTray(cards);
-    persistEditingLessonSetId(full.id);
-    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
-    window.location.href = "/printables?from=dashboard";
   };
 
-  const openWorksheets = async (lesson: LessonRecord) => {
-    if (lesson.isLocked) return;
-    const full = await getLessonDetails(lesson);
-    const cards = Array.isArray(full.cards) ? full.cards.filter(Boolean) : [];
-    if (!cards.length) {
-      console.warn("openWorksheets: lesson has no cards, aborting worksheets.");
-      return;
-    }
-
-    writeLessonTray(cards);
-    writeLastSavedTray(cards);
-    persistEditingLessonSetId(full.id);
-    setLessonSourceTopic(findTopicForCards(full.cards)?.id ?? null);
-    window.location.href = "/worksheets";
-  };
+  const printLesson = (lesson: LessonRecord) => openLessonTool(lesson, "printables");
+  const openWorksheets = (lesson: LessonRecord) => openLessonTool(lesson, "worksheets");
 
   const openInFlashcards = async (lesson: LessonRecord) => {
     if (lesson.isLocked) return;
@@ -689,6 +694,7 @@ export default function DashboardPage() {
 
       {/* MAIN */}
       <main className="mx-auto max-w-7xl space-y-12 px-4 pb-24 pt-8 md:space-y-16 md:px-6 md:pb-32 md:pt-12">
+        {toolNavigation ? <p role="status" className="fixed bottom-5 left-1/2 z-[120] -translate-x-1/2 rounded-full border border-[#d2dfcc] bg-[#f2f8ee] px-5 py-2 text-sm font-medium text-[#36533b] shadow-md">{toolNavigation}</p> : null}
         {onboardingMessage ? (
           <div className="rounded-2xl border border-[#cfe0c7] bg-[#f2f8ee] px-5 py-4 text-sm font-medium text-[#496143]" role="status">
             {onboardingMessage}

@@ -1,0 +1,70 @@
+.workspace {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.settings, .preview { min-width: 0; }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 1px solid #d6e1d2;
+  border-radius: 16px;
+  background: #fff;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #d6e1d2;
+  border-radius: 16px;
+  background: #fff;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  border: 1px solid #d3dfcf;
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: #fff;
+  color: #35463a;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.pill:hover { background: #eff6eb; border-color: #91ae86; }
+.pill:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.pill[aria-pressed="true"] { background: #285d3e; color: #fff; border-color: #285d3e; }
+.weekly { border-color: #d4af58; background: #fff7dc; }
+.badge { font-size: 10px; font-weight: 750; border-radius: 999px; padding: 2px 6px; background: #fae9b6; color: #684908; }
+.premium { font-size: 10px; color: #6b5930; }
+.pill[aria-pressed="true"] .premium { color: #fff0bd; }
+@media (max-width: 1099px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .settings > div > div:last-child { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+  .settings > div > div:last-child > * { margin: 0 !important; }
+}
+@media (max-width: 640px) {
+  .types { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; }
+  .settings > div > div:last-child { display: block; }
+  .settings > div > div:last-child > * + * { margin-top: 10px !important; }
+}
+.worksheetViewport { height: max(78vh, 38rem); min-width: 0; }
+@media (max-width: 640px) {
+  .worksheetViewport { height: min(75vh, 34rem); }
+}
+.printOptions { display: grid; gap: 16px; }
+@media (max-width: 1099px) {
+  .printOptions { display: flex; flex-wrap: wrap; align-items: start; gap: 12px 24px; }
+}

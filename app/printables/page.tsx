@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import UpgradeModal from "@/components/billing/UpgradeModal";
 import { useAuth } from "@/components/AuthProvider";
 import GuestFlashcardPrompt from "@/components/flashcards/GuestFlashcardPrompt";
+import { ResourcePreviewToolbar, ResourceOutputButtons, resourceEditorStyles as editor } from "@/components/resources/ResourceEditor";
 import PrintablesOptionsPanel from "@/components/printables/PrintablesOptionsPanel";
 import PrintablesPreview from "@/components/printables/PrintablesPreview";
 import {
@@ -221,7 +222,7 @@ function PrintablesPageContent() {
         />
 
         <div className="mx-auto grid max-w-7xl grid-cols-12 gap-4 px-4 pb-24 pt-4 md:gap-6 md:px-6 md:pb-32 md:pt-6">
-          <aside className="col-span-12 lg:col-span-3 self-start">
+          <aside className={editor.settings}>
             <div className="bg-white rounded-2xl border shadow-sm p-4 space-y-4">
               <div>
                 <h2 className="text-xl font-semibold">Worksheet Print Set</h2>
@@ -338,9 +339,9 @@ function PrintablesPageContent() {
       />
 
       {/* Layout: left options + main content (tray + preview). Main is wider. */}
-      <div className="mx-auto grid max-w-7xl grid-cols-12 gap-4 px-4 pb-24 pt-4 md:gap-6 md:px-6 md:pb-32 md:pt-6">
+      <div className={`mx-auto max-w-7xl px-3 pb-24 pt-3 sm:px-6 ${editor.workspace}`}>
         {/* LEFT: Print Options */}
-        <aside className="col-span-12 lg:col-span-3 self-start">
+        <aside className={editor.settings}>
           {!canUsePrintableOptions ? (
             <div className="mb-4 rounded-2xl border border-[#eadfc6] bg-[#fff9f2] px-4 py-3 text-sm text-[#7a6543]">
               {isGuest
@@ -352,8 +353,6 @@ function PrintablesPageContent() {
             selectedCardsPerPage={selectedCardsPerPage}
             contentOption={contentOption}
             inkSaving={inkSaving}
-            printing={printing}
-            exporting={exporting}
             onToggleCardsPerPage={toggleCardsPerPage}
             onSetContentOption={(value) => {
               if (!canUsePrintableOptions) {
@@ -371,12 +370,13 @@ function PrintablesPageContent() {
               }
               setInkSaving(value);
             }}
-            onPrintNow={handlePrintNow}
-            onExportPdf={handleExportPdf}
           />
         </aside>
 
-        <main className="col-span-12 lg:col-span-9">
+        <main className={editor.preview}>
+          <ResourcePreviewToolbar>
+            <ResourceOutputButtons onPrint={handlePrintNow} onExport={handleExportPdf} printing={printing} exporting={exporting} />
+          </ResourcePreviewToolbar>
           <PrintablesPreview
             pages={pages}
             selectedCardsPerPage={selectedCardsPerPage}

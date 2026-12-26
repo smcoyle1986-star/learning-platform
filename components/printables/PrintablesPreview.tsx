@@ -34,7 +34,7 @@ export default function PrintablesPreview({
   return (
     <>
       <div className="bg-white rounded-2xl p-4 shadow-sm border">
-        <h3 className="font-semibold mb-3">Preview (scroll to see pages)</h3>
+        <p className="mb-3 text-sm text-[var(--color-text-muted)]">Scroll horizontally to see additional pages.</p>
 
         <div
           id="print-preview"
