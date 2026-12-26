@@ -197,3 +197,24 @@ test("combines independent spelling mistakes and missing commas across the list"
   assert.deepEqual(buildSearchReview(["cta nebula aple"], vocabulary).suggestions, []);
   assert.deepEqual(buildSearchReview(["cta dgo aple"], [...vocabulary, "tca"]).suggestions, []);
 });
+
+test("suggests commas around an unfamiliar word in a clearly separated list", () => {
+  // The staging catalogue currently contains dog and ball, but not horse.
+  const vocabulary = ["cat", "dog", "ball", "run", "play", "jump", "school bus", "school", "bus"];
+  for (const [input, expected] of [
+    ["cat, dog ball horse, run, play, jump", ["cat", "dog", "ball", "horse", "run", "play", "jump"]],
+    ["cat, horse dog ball", ["cat", "horse", "dog", "ball"]],
+    ["cat, dog horse ball", ["cat", "dog", "horse", "ball"]],
+    ["cat, school bus dog horse", ["cat", "school bus", "dog", "horse"]],
+  ] as const) {
+    const terms = input.split(", "), review = buildSearchReview(terms, vocabulary);
+    assert.deepEqual(review.correctedTerms, expected, input);
+    assert.equal(review.suggestions.length, 1, input);
+    assert.equal(review.suggestions[0].reason, "commas");
+    assert.deepEqual(terms, input.split(", "), "the input remains unchanged until confirmed");
+  }
+  assert.deepEqual(buildSearchReview(["cat", "dog horse"], vocabulary).suggestions, []);
+  assert.deepEqual(buildSearchReview(["cat", "dog horse unicorn"], vocabulary).suggestions, []);
+  assert.deepEqual(buildSearchReview(["school bus horse"], vocabulary).suggestions, []);
+  assert.deepEqual(buildSearchReview(["dog ball horse"], [...vocabulary, "dog ball horse"]).suggestions, []);
+});

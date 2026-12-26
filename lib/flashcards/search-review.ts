@@ -117,13 +117,13 @@ function correctSingleWord(key: string, known: Map<string, string>): string | nu
 }
 
 /** Segment the complete item, preferring recognised multiword phrases. */
-function segmentCatalogueWords(term: string, known: Map<string, string>, allowSpelling = false, minimumPieces = 3) {
+function segmentCatalogueWords(term: string, known: Map<string, string>, allowSpelling = false, minimumPieces = 3, allowUnknown = false) {
   const words = term.split(/\s+/u);
   if (words.length < 2 || words.length > 12) return null;
-  type Segment = { pieces: string[]; corrections: number; exact: number; phraseScore: number };
+  type Segment = { pieces: string[]; corrections: number; exact: number; phraseScore: number; unknown: number };
   const memo = new Map<string, Segment[]>();
   function visit(offset: number, corrections: number): Segment[] {
-    if (offset === words.length) return [{ pieces: [], corrections, exact: 0, phraseScore: 0 }];
+    if (offset === words.length) return [{ pieces: [], corrections, exact: 0, phraseScore: 0, unknown: 0 }];
     const cacheKey = `${offset}:${corrections}`;
     const cached = memo.get(cacheKey);
     if (cached) return cached;
@@ -133,15 +133,16 @@ function segmentCatalogueWords(term: string, known: Map<string, string>, allowSp
       const key = normalizeSearchTerm(part);
       const exact = known.has(key);
       const corrected = !exact && allowSpelling && end === offset + 1 ? correctSingleWord(key, known) : null;
-      if (!exact && !corrected) continue;
+      const unknown = allowUnknown && end === offset + 1 && !exact && !correctSingleWord(key, known);
+      if (!exact && !corrected && !unknown) continue;
       for (const rest of visit(end, corrections + (corrected ? 1 : 0))) {
-        options.push({ pieces: [corrected ?? part, ...rest.pieces], corrections: rest.corrections, exact: rest.exact + (exact ? 1 : 0), phraseScore: rest.phraseScore + (exact ? end - offset - 1 : 0) });
+        options.push({ pieces: [corrected ?? part, ...rest.pieces], corrections: rest.corrections, exact: rest.exact + (exact ? 1 : 0), phraseScore: rest.phraseScore + (exact ? end - offset - 1 : 0), unknown: rest.unknown + (unknown ? 1 : 0) });
       }
     }
     memo.set(cacheKey, options);
     return options;
   }
-  const options = visit(0, 0).filter(result => result.pieces.length > 1 && (!allowSpelling || result.corrections > 0));
+  const options = visit(0, 0).filter(result => result.pieces.length > 1 && (!allowSpelling || result.corrections > 0) && (allowUnknown ? result.unknown === 1 && result.exact >= 2 : result.unknown === 0));
   if (!options.length) return null;
   // Prefer a real catalogue phrase to a split into its constituent words. If
   // equally strong interpretations remain, preserve the original phrase.
@@ -176,6 +177,15 @@ export function buildSearchReview(terms: string[], vocabulary: string[]): Search
     if (pieces && ((terms.length === 1 && pieces.length >= 3) || (terms.length > 1 && hasNeighbour))) {
       suggestions.push({ original: term, suggested: pieces.join(", "), reason: "commas" });
       correctedTerms.push(...pieces);
+      continue;
+    }
+    // A partial catalogue can omit a perfectly valid word. In a separated
+    // list, two recognised items can establish missing commas around one
+    // unfamiliar word. Keep that word verbatim and require confirmation.
+    const partial = terms.length > 1 && hasNeighbour ? segmentCatalogueWords(term, known, false, 3, true) : null;
+    if (partial && partial.length >= 3) {
+      suggestions.push({ original: term, suggested: partial.join(", "), reason: "commas" });
+      correctedTerms.push(...partial);
       continue;
     }
     // A spelling error within a likely list is considered only when all the
