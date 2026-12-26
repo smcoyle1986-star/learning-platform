@@ -278,9 +278,19 @@ export default function GamesLandingPage() {
       {/* Lesson Tray */}
       <section className="border-b border-black/5 bg-[var(--color-bg-main)]/96">
         <div className="max-w-7xl mx-auto px-6 py-3">
-          {user && <div className="mb-3 inline-flex rounded-full border border-[#dce5d8] bg-white p-1" role="group" aria-label="Game vocabulary source">
-            <button aria-pressed={topicsMode} onClick={() => changeSource("topics")} className={`rounded-full px-5 py-2 text-sm font-semibold ${topicsMode ? "bg-[#73965e] text-white" : "text-[#617857]"}`}>Topics</button>
-            <button aria-pressed={!topicsMode} onClick={() => changeSource("tray")} className={`rounded-full px-5 py-2 text-sm font-semibold ${!topicsMode ? "bg-[#73965e] text-white" : "text-[#617857]"}`}>My Lesson Tray</button>
+          {user && <div className="mb-3 inline-flex max-w-full gap-1 rounded-2xl border border-[#cadbc5] bg-[#edf3e9] p-1.5 shadow-sm" role="group" aria-label="Game vocabulary source">
+            <button
+              type="button"
+              aria-pressed={topicsMode}
+              onClick={() => changeSource("topics")}
+              className={`min-h-12 rounded-xl px-5 py-2.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#326643] ${topicsMode ? "bg-[#326643] text-white shadow-sm" : "text-[#38543b] hover:bg-white"}`}
+            >Topics</button>
+            <button
+              type="button"
+              aria-pressed={!topicsMode}
+              onClick={() => changeSource("tray")}
+              className={`min-h-12 rounded-xl px-5 py-2.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#326643] ${!topicsMode ? "bg-[#326643] text-white shadow-sm" : "text-[#38543b] hover:bg-white"}`}
+            >My Lesson Tray</button>
           </div>}
           {topicsMode ? <div className="rounded-2xl border border-[#dce5d8] bg-white/80 px-4 py-4">
             <p className="text-sm font-semibold">{retainedTopic ? `Current topic: ${retainedTopic.title}` : "Choose a game, then pick a topic."}</p>
