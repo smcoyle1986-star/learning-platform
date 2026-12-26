@@ -1,5 +1,10 @@
 # Classendo production baseline and development workflow
 
+## Production status — 26 December 2026
+
+The Worksheets and Printables candidate was promoted and rolled back after two browser PDF export failures. Live production remains `dpl_EjLvnatDrRx7SyEoajAWcBj1KeTY`, source `ce0e5a9d159f57ef8def6d490cddfa3dd1c69ed1`. The attempted deployment was `dpl_GUkcfuiR5PMNKz8hTh73XH7iuC9K` from `71f45d1299b8427607f81bd102243a9e36367536`. See [release attempt and verification](worksheets-printables-production-release-2026-12-26.md). The authoritative branch remains `codex/production-baseline`. No migration was applied.
+
+
 ## Authoritative production baseline — Games and scoreboards, 26 December 2026
 
 - Released application source: `ce0e5a9d159f57ef8def6d490cddfa3dd1c69ed1`. Production deployment `dpl_EjLvnatDrRx7SyEoajAWcBj1KeTY` is READY on `classendo.com` and `www.classendo.com`.
