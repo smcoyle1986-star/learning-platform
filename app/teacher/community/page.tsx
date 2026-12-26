@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FileSpreadsheet, Layers3 } from "lucide-react";
 
 import CommunityControls from "@/components/community/CommunityControls";
+import type { PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import CommunityPreviewModal from "@/components/community/CommunityPreviewModal";
 import CommunitySetCard from "@/components/community/CommunitySetCard";
 import CommunityWorksheetCard from "@/components/community/CommunityWorksheetCard";
@@ -29,7 +30,7 @@ export default function CommunityPage() {
   const worksheets = useCommunityWorksheets(libraryKind === "worksheets");
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
 
-  async function selectSetForTray(setItem: typeof lessons.sets[number]) {
+  async function selectSetForTray(setItem: typeof lessons.sets[number], destination?: PreviewTeachingPath, quiet = false) {
     try {
       const { data, error } = await supabase
         .from("cards")
@@ -54,7 +55,8 @@ export default function CommunityPage() {
       setEditingLessonSetId(null);
       setLessonSourceTopic(null);
       setSelectedSetId(setItem.id);
-      lessons.setToast({ message: `“${setItem.name}” is ready to use from the lesson tray.` });
+      if (destination) { window.location.assign(destination === "/flashcards/classroom?from=preview" ? "/flashcards/classroom?from=community" : destination); return; }
+      if (!quiet) lessons.setToast({ message: `“${setItem.name}” is ready to use from the lesson tray.` });
     } catch (error) {
       console.error("Failed to prepare Community lesson set:", error);
       lessons.setToast({ message: "Could not prepare that set for the lesson tray." });
@@ -161,7 +163,7 @@ export default function CommunityPage() {
       </main>
 
       {libraryKind === "lesson_sets" ? (
-        <CommunityPreviewModal setItem={lessons.previewSet} authorName={lessons.previewSet ? lessons.authors[lessons.previewSet.user_id] : undefined} cards={lessons.previewCards} loading={lessons.previewLoading} canAddToDashboard={lessons.canCopyToDashboard} isOwner={Boolean(lessons.previewSet && lessons.currentUserId === lessons.previewSet.user_id)} onClose={() => lessons.setPreviewSet(null)} onAddToDashboard={async (setItem) => { await lessons.addToDashboard(setItem); lessons.setPreviewSet(null); }} />
+        <CommunityPreviewModal onPrepare={() => { if (lessons.previewSet) void selectSetForTray(lessons.previewSet, undefined, true); }} onTeach={(path) => { if (lessons.previewSet) void selectSetForTray(lessons.previewSet, path); }} setItem={lessons.previewSet} authorName={lessons.previewSet ? lessons.authors[lessons.previewSet.user_id] : undefined} cards={lessons.previewCards} loading={lessons.previewLoading} canAddToDashboard={lessons.canCopyToDashboard} isOwner={Boolean(lessons.previewSet && lessons.currentUserId === lessons.previewSet.user_id)} onClose={() => lessons.setPreviewSet(null)} onAddToDashboard={async (setItem) => { await lessons.addToDashboard(setItem); lessons.setPreviewSet(null); }} />
       ) : (
         <CommunityWorksheetPreviewModal worksheet={worksheets.previewWorksheet} authorName={worksheets.previewWorksheet ? worksheets.authors[worksheets.previewWorksheet.userId] : undefined} canAddToDashboard={worksheets.canCopyToDashboard} isOwner={Boolean(worksheets.previewWorksheet && worksheets.currentUserId === worksheets.previewWorksheet.userId)} onClose={() => worksheets.setPreviewWorksheet(null)} onOpenWorksheet={(worksheet) => openCommunityWorksheet(worksheet.id)} onAddToDashboard={async (worksheet) => { await worksheets.addToDashboard(worksheet); worksheets.setPreviewWorksheet(null); }} />
       )}

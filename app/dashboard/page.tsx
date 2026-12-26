@@ -13,6 +13,7 @@ import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import SuggestedLessonPacks from "@/components/dashboard/SuggestedLessonPacks";
 import DashboardWorksheetCard from "@/components/dashboard/DashboardWorksheetCard";
 import DashboardWorksheetPreviewModal from "@/components/dashboard/DashboardWorksheetPreviewModal";
+import type { PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import DashboardPreviewModal from "@/components/dashboard/DashboardPreviewModal";
 import DeleteLessonModal from "@/components/dashboard/DeleteLessonModal";
 import LessonTrayScroller from "@/components/shared/LessonTrayScroller";
@@ -1003,6 +1004,29 @@ export default function DashboardPage() {
 
         <DashboardPreviewModal
           lesson={previewLesson}
+          onPrepare={() => {
+            if (!previewLesson || previewLesson.isLocked || !previewLesson.cards.length) return;
+            writeLessonTray(previewLesson.cards);
+            writeLastSavedTray(previewLesson.cards);
+            persistEditingLessonSetId(previewLesson.id);
+            setLessonSourceTopic(findTopicForCards(previewLesson.cards)?.id ?? null);
+          }}
+          onTeach={previewLesson ? (path: PreviewTeachingPath) => {
+            if (!previewLesson || previewLesson.isLocked) return;
+            if (path === "/flashcards/classroom?from=preview") void enterClassroom(previewLesson);
+            else if (path === "/games") void openGames(previewLesson);
+            else if (path === "/worksheets") void openWorksheets(previewLesson);
+            else if (path === "/printables?from=flashcards") void printLesson(previewLesson);
+            else {
+              const cards = previewLesson.cards;
+              if (!cards.length) return;
+              writeLessonTray(cards);
+              writeLastSavedTray(cards);
+              persistEditingLessonSetId(previewLesson.id);
+              setLessonSourceTopic(findTopicForCards(cards)?.id ?? null);
+              window.location.href = path;
+            }
+          } : undefined}
           onClose={() => setPreviewLesson(null)}
         />
 

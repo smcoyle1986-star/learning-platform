@@ -1,5 +1,6 @@
 "use client";
 
+import PreviewTeachingActions, { type PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import PreviewDialog from "@/components/shared/PreviewDialog";
 import { CommunityCardPreview, CommunityLessonSet } from "@/lib/community/types";
 import { resolveLessonImageUrl } from "@/lib/lessons/image";
@@ -12,6 +13,8 @@ type CommunityPreviewModalProps = {
   canAddToDashboard: boolean;
   isOwner?: boolean;
   onClose: () => void;
+  onTeach: (path: PreviewTeachingPath) => void;
+  onPrepare: () => void;
   onAddToDashboard: (setItem: CommunityLessonSet) => void;
 };
 
@@ -23,6 +26,8 @@ export default function CommunityPreviewModal({
   canAddToDashboard,
   isOwner = false,
   onClose,
+  onTeach,
+  onPrepare,
   onAddToDashboard,
 }: CommunityPreviewModalProps) {
   if (!setItem) return null;
@@ -97,6 +102,7 @@ export default function CommunityPreviewModal({
           ))
         )}
       </div>
+      <div className="mt-4"><PreviewTeachingActions onPrepare={onPrepare} onNavigate={onTeach} disabled={loading || !cards.length} /></div>
     </PreviewDialog>
   );
 }

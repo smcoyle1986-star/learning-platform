@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import DashboardPreviewModal from "@/components/dashboard/DashboardPreviewModal";
 import SaveLessonDialogs from "@/components/flashcards/SaveLessonDialogs";
 import { trackAnalyticsEvent } from "@/lib/analytics/client";
@@ -127,6 +128,20 @@ export default function SuggestedLessonPacks({ userId, empty, onSaved, onTeach }
     <DashboardPreviewModal
       lesson={preview ? { id: preview.id, name: preview.title, cards: preview.cards } : null}
       onClose={() => setPreview(null)}
+      onPrepare={() => {
+        if (!preview || match(preview)?.isLocked) return;
+        writeLessonTray(preview.cards);
+        writeLastSavedTray(match(preview)?.cards ?? []);
+        setEditingLessonSetId(match(preview)?.id ?? null);
+        setLessonSourceTopic(preview.id);
+      }}
+      onTeach={preview && !match(preview)?.isLocked ? (path: PreviewTeachingPath) => {
+        writeLessonTray(preview.cards);
+        writeLastSavedTray(match(preview)?.cards ?? []);
+        setEditingLessonSetId(match(preview)?.id ?? null);
+        setLessonSourceTopic(preview.id);
+        router.push(path === "/flashcards/classroom?from=preview" ? "/flashcards/classroom?from=dashboard" : path);
+      } : undefined}
       onSave={preview ? () => { const existing = match(preview); if (existing) { setPreview(null); void onTeach(existing); } else openSave(preview); } : undefined}
       saveLabel={preview && match(preview) ? "Open saved lesson" : "Save now"}
       saveDisabled={!owned || Boolean(pending) || Boolean(preview && match(preview)?.isLocked)}

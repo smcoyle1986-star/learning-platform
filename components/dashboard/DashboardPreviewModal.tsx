@@ -1,3 +1,4 @@
+import PreviewTeachingActions, { type PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import PreviewDialog from "@/components/shared/PreviewDialog";
 import { LessonRecord } from "@/lib/lessons/types";
 import { resolveLessonImageUrl } from "@/lib/lessons/image";
@@ -8,6 +9,8 @@ type DashboardPreviewModalProps = {
   onSave?: () => void;
   saveLabel?: string;
   saveDisabled?: boolean;
+  onTeach?: (path: PreviewTeachingPath) => void;
+  onPrepare?: () => void;
 };
 
 export default function DashboardPreviewModal({
@@ -16,6 +19,8 @@ export default function DashboardPreviewModal({
   onSave,
   saveLabel = "Save now",
   saveDisabled = false,
+  onTeach,
+  onPrepare,
 }: DashboardPreviewModalProps) {
   if (!lesson) return null;
 
@@ -52,6 +57,7 @@ export default function DashboardPreviewModal({
         ))}
       </div>
       {onSave ? <div className="mt-5 flex shrink-0 justify-end"><button type="button" className="btn btn-primary" onClick={onSave} disabled={saveDisabled}>{saveLabel}</button></div> : null}
+      {onTeach && <div className="mt-4"><PreviewTeachingActions onPrepare={onPrepare ?? (() => {})} onNavigate={onTeach} disabled={Boolean(lesson.isLocked || !lesson.cards.length)} /></div>}
     </PreviewDialog>
   );
 }

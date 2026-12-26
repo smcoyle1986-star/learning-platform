@@ -135,6 +135,8 @@ export default function ClassroomMode({ demo = false, tutorialStart = true }: { 
 
     if (from === "dashboard") {
       window.location.href = "/dashboard";
+    } else if (from === "community") {
+      window.location.href = "/teacher/community";
     } else if (from === "lessons") {
       window.location.href = "/lessons";
     } else {
