@@ -33,6 +33,6 @@ Verify automated alert delivery on a controlled staging cleanup failure, includi
 
 ## Rollback
 
-The recorded prior deployment `dpl_7QX7Tn6RL327XK2sgRxMU9XQ4oMg` is READY in the production project. Recheck availability and database compatibility immediately before any approved rollback. Disable learning collection first and retain cleanup and the signing secret while retained data expires. An application rollback does not reverse database writes. Preserve additive schema and arrange independent cleanup if the rollback removes the cron endpoint. Destructive SQL rollback requires separate approval and a data recovery plan.
+The current live deployment `dpl_3RZhQaBSxGy5NsJAm1zNrxV9tPW1` is the immediate rollback candidate after a new release. The older recorded fallback `dpl_7QX7Tn6RL327XK2sgRxMU9XQ4oMg` is also READY in the production project. Recheck availability and database compatibility immediately before any approved rollback. Disable learning collection first and retain cleanup and the signing secret while retained data expires. An application rollback does not reverse database writes. Preserve additive schema and arrange independent cleanup if the rollback removes the cron endpoint. Destructive SQL rollback requires separate approval and a data recovery plan.
 
 No production deployment, database or configuration changes were made during this verification.
