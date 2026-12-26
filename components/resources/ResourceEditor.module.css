@@ -64,3 +64,7 @@
 @media (max-width: 640px) {
   .worksheetViewport { height: min(75vh, 34rem); }
 }
+.printOptions { display: grid; gap: 16px; }
+@media (max-width: 1099px) {
+  .printOptions { display: flex; flex-wrap: wrap; align-items: start; gap: 12px 24px; }
+}
