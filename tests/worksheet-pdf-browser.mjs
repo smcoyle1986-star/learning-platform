@@ -109,6 +109,16 @@ try {
     } else if (parsed.error.code !== "ENOENT") throw parsed.error;
     console.log(`PASS ${type}: ${bytes.length} complete bytes, ${pages} pages`);
   }
+  const diagnostics = [...output.matchAll(/worksheet-pdf-diagnostic (\{[^\n]+\})/g)]
+    .map(match => JSON.parse(match[1]));
+  assert.equal(diagnostics.length, 2, "Each export should produce one diagnostic record");
+  for (const record of diagnostics) {
+    assert.deepEqual(Object.keys(record).sort(), ["elapsedMs", "nodeRssBytes", "outcome", "pdfBytes", "stages"]);
+    assert.equal(record.outcome, "response-prepared");
+    assert.ok(record.pdfBytes > 0 && record.nodeRssBytes > 0);
+    assert.ok(record.stages.some(stage => stage.stage === "print" && stage.failed === false));
+    assert.ok(record.stages.every(stage => Object.keys(stage).sort().join(",") === "failed,ms,stage"));
+  }
   await context.close();
 } catch (error) {
   if (page) console.error((await page.locator("body").innerText().catch(()=>"")).slice(-5000));
