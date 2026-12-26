@@ -1,6 +1,14 @@
 # Classendo production baseline and development workflow
 
-## Authoritative production baseline — Lesson images and Premium preview navigation, 26 December 2026
+## Authoritative production baseline — Games and scoreboards, 26 December 2026
+
+- Released application source: `ce0e5a9d159f57ef8def6d490cddfa3dd1c69ed1`. Production deployment `dpl_EjLvnatDrRx7SyEoajAWcBj1KeTY` is READY on `classendo.com` and `www.classendo.com`.
+- Approved staging deployment: `dpl_97TUPiXvAb15u3BT7WHocdHnUZ7s`. The production candidate was built with production configuration and promoted after approval.
+- Immediate rollback: `dpl_BzMjEzWBi6NCvNvj4z8JosU5n3ST`, source `71fe269a4b9d761caa6a4260c73d299688f24c21`. Run `vercel rollback dpl_BzMjEzWBi6NCvNvj4z8JosU5n3ST --scope classendo` and verify both aliases if a significant regression occurs.
+- The guarded release suite, TypeScript, focused lint and Google critical-feature guard passed. Both live aliases resolve to the released deployment. Public Games, homepage, resources, Flashcards and Community routes responded successfully. See [Games release verification](games-production-release.md) for scope and limitations.
+- Persistent vocabulary suggestion learning remains disabled. No production environment, database, authentication, Storage or membership configuration was changed. Future work starts from the GitHub `codex/production-baseline` tip.
+
+## Previous production baseline — Lesson images and Premium preview navigation, 26 December 2026
 
 - Released application source: `71fe269a4b9d761caa6a4260c73d299688f24c21`. Production deployment `dpl_BzMjEzWBi6NCvNvj4z8JosU5n3ST` is READY on both live domains.
 - Immediate rollback: `dpl_9rX4Ja3DoHskBR9JhJYnQpkAEfaJ`, verified READY, source `77bdea6c2a91826d4f723f035002aa7b2e45abcc`. For a significant regression run `vercel rollback dpl_9rX4Ja3DoHskBR9JhJYnQpkAEfaJ --scope classendo` and verify both aliases.
