@@ -185,7 +185,7 @@ export default function SpinAndSpeakPage() {
   }, [showSpellHint]);
 
   function setupAction(segment: SpinSegment, card: GameCard | null) {
-    const letters = Array.from(card?.word ?? "");
+    const letters = Array.from((card?.word ?? "").replace(/\s/g, ""));
     const separators = letters.map((c, i) => /[a-z]/i.test(c) ? -1 : i).filter(i => i >= 0);
     setSpellEntry(letters.map(c => /[a-z]/i.test(c) ? "" : c));
     setLocked(separators);
@@ -249,7 +249,7 @@ export default function SpinAndSpeakPage() {
 
   function useHint() {
     if (hintUsed || !currentCard || resolvedRef.current) return;
-    const letters = Array.from(currentCard.word.toUpperCase());
+    const letters = Array.from(currentCard.word.replace(/\s/g, "").toUpperCase());
     const vowel = (c: string) => /^[AEIOU]$/.test(c);
     const vowels = letters.map((c, i) => vowel(c) ? i : -1).filter(i => i >= 0);
     const consonants = letters.map((c, i) => !vowel(c) && /[A-Z]/.test(c) ? i : -1).filter(i => i >= 0);
@@ -300,7 +300,7 @@ export default function SpinAndSpeakPage() {
   function checkLetters() {
     if (!currentCard || resolvedRef.current) return;
     const answer = landedSegment?.id === "spell" ? spellEntry.join("") : scrambleSlots.map(t => t?.letter ?? "").join("");
-    if (answer.toUpperCase() === currentCard.word.toUpperCase()) onCorrect();
+    if (answer.toUpperCase() === currentCard.word.replace(/\s/g, "").toUpperCase()) onCorrect();
     else failRound();
   }
   // Timer
