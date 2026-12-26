@@ -1,4 +1,5 @@
 import PreviewTeachingActions, { type PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
+import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
 import PreviewDialog from "@/components/shared/PreviewDialog";
 import { LessonRecord } from "@/lib/lessons/types";
 import { resolveLessonImageUrl } from "@/lib/lessons/image";
@@ -45,7 +46,10 @@ export default function DashboardPreviewModal({
           >
             {card.image && card.image !== "/placeholder.png" ? (
               <div className="mb-2 w-full h-24 rounded-md bg-white border border-black/5 overflow-hidden flex items-center justify-center">
-                <img
+                <ResponsiveStorageImage
+                  sizes="96px"
+                  widths={[160, 480]}
+                  loading="lazy"
                   src={resolveLessonImageUrl(card.image)}
                   alt={card.word || "Card image"}
                   className="max-w-full max-h-full object-contain"

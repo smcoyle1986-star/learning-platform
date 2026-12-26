@@ -1,6 +1,7 @@
 "use client";
 
 import PreviewTeachingActions, { type PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
+import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
 import PreviewDialog from "@/components/shared/PreviewDialog";
 import { CommunityCardPreview, CommunityLessonSet } from "@/lib/community/types";
 import { resolveLessonImageUrl } from "@/lib/lessons/image";
@@ -87,7 +88,10 @@ export default function CommunityPreviewModal({
             <div key={card.id} className="border rounded-lg p-3 bg-[var(--color-bg-soft)]">
               {card.back ? (
                 <div className="mb-3 aspect-video rounded-md overflow-hidden bg-white border">
-                  <img
+                  <ResponsiveStorageImage
+                    sizes="(max-width: 639px) 160px, 144px"
+                    widths={[160, 480]}
+                    loading="lazy"
                     src={resolveLessonImageUrl(card.back)}
                     alt={card.front}
                     className="h-full w-full bg-white object-contain p-1"
