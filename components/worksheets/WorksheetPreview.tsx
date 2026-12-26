@@ -61,6 +61,7 @@ export default function WorksheetPreview({
   className = "",
 }: WorksheetPreviewProps) {
   const [previewHtml, setPreviewHtml] = useState("<!doctype html><html><body></body></html>");
+  const [previewReady, setPreviewReady] = useState(false);
   const previewFrameRef = useRef<HTMLDivElement | null>(null);
   const [crosswordScale, setCrosswordScale] = useState(1);
   const isFitPreview =
@@ -74,16 +75,29 @@ export default function WorksheetPreview({
 
   useEffect(() => {
     let mounted = true;
-    buildWorksheetPreviewHtml(cards, draft, {
-      includeTeacherCopy: false,
-      interactivePreview: true,
-      previewMode: true,
-    }).then((html) => {
-      if (mounted) setPreviewHtml(html);
+    // Let the editor paint before generating the first preview.
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        buildWorksheetPreviewHtml(cards, draft, {
+          includeTeacherCopy: false,
+          interactivePreview: true,
+          previewMode: true,
+        }).then((html) => {
+          if (mounted) {
+            setPreviewHtml(html);
+            setPreviewReady(true);
+          }
+        }).catch((error) => {
+          if (mounted) console.error("Could not generate worksheet preview:", error);
+        });
+      }, 0);
     });
+    let timer: number | undefined;
 
     return () => {
       mounted = false;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
     };
   }, [cards, draft]);
 
@@ -125,6 +139,9 @@ export default function WorksheetPreview({
         ref={previewFrameRef}
         className={`rounded-[30px] border border-slate-200 bg-[#eef2f7] flex-1 min-h-0 relative shadow-[0_24px_80px_rgba(15,23,42,0.08)] ${isFitPreview ? "overflow-auto" : "overflow-hidden"}`}
       >
+        {!previewReady && !["questions", "reading", "writing", "sentence-scramble"].includes(draft.type ?? "") ? (
+          <p role="status" className="pointer-events-none absolute inset-x-0 top-4 z-10 text-center text-sm text-slate-600">Preparing preview…</p>
+        ) : null}
         {draft.type === "questions" ? (
           <div className="absolute inset-0 p-2">
             <QuestionBuilderPreview
