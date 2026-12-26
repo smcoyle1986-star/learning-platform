@@ -6,7 +6,6 @@ import { Presentation } from "lucide-react";
 import GameVocabularyReturn from "@/components/games/GameVocabularyReturn";
 import ActivityReturnBanner from "@/components/shared/ActivityReturnBanner";
 import { GameFlowDialog } from "@/components/games/GameFlowDialog";
-import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import { PAGE_CONTENT } from "@/lib/seo/page-content";
 import { supabase } from "@/lib/supabase/client";
 import { loadLessonById } from "@/lib/lessons/repository";
@@ -848,7 +847,6 @@ export default function FlashcardsPage() {
         <p>{PAGE_CONTENT.flashcards.description}</p>
         <p className="font-medium text-[#52684a]">Interactive Classroom lets you present cards full-screen, shuffle them, and draw as you teach.</p>
       </section>
-      {user ? <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6"><ActivationChecklist key={user.id} userId={user.id} /></div> : null}
 
       {isGuest ? (
         <section className="border-b border-[#dce6d5] bg-[#f2f7ee]">
