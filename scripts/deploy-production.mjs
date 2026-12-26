@@ -16,6 +16,16 @@ const run = (command, args) => {
   if (result.error) throw result.error;
   if (result.status !== 0) throw Error(`${command} failed (${result.status})`);
 };
+// This release deliberately leaves persistent learning disabled. Reject any
+// production override, including branch-specific values, that could enable it.
+const assertLearningDisabled = variables => {
+  for (const item of variables) {
+    if (['FLASHCARD_LEARNING_ENABLED', 'NEXT_PUBLIC_FLASHCARD_LEARNING_ENABLED'].includes(item.key)
+      && item.target?.includes('production') && item.value !== 'false') {
+      throw Error(`Persistent learning must be disabled for this release: ${item.key}`);
+    }
+  }
+};
 const clean = () => {
   if (git('status', '--porcelain', '--untracked-files=normal')) throw Error('Candidate worktree must be clean.');
 };
@@ -37,6 +47,7 @@ if (staging.projectId !== 'prj_5Vv8CgpKIGCphrna01UGtAgtdTiA' || staging.readySta
 const project = api('/v9/projects/learning-platform');
 if (project.id !== 'prj_P9vv4niGHhXGzSBQFLJVVTMDXx1M') throw Error('Wrong production project.');
 const variables = api('/v9/projects/learning-platform/env?target=production').envs || [];
+assertLearningDisabled(variables);
 const required = { NEXT_PUBLIC_CLASSENDO_ENV:'production', NEXT_PUBLIC_RESOURCE_LIBRARY_ENABLED:'true', NEXT_PUBLIC_SUPABASE_URL:'https://tsccyjrniiamnwgrtvpw.supabase.co', CLASSENDO_ENV:'production', RESOURCE_LIBRARY_ENABLED:'true' };
 for (const [key, value] of Object.entries(required)) {
   const matches = variables.filter(item => item.key === key && item.target?.includes('production') && !item.gitBranch);
@@ -57,6 +68,7 @@ if (mode === '--check') {
   const currentStaging = api('/v13/deployments/staging.classendo.com');
   if (currentLive.id !== live.id || currentLive.readyState !== 'READY' || currentStaging.id !== staging.id || currentStaging.readyState !== 'READY') throw Error('Live or staging deployment changed during preflight; start again.');
   const currentVariables = api('/v9/projects/learning-platform/env?target=production').envs || [];
+  assertLearningDisabled(currentVariables);
   for (const [key, value] of Object.entries(required)) {
     const matches = currentVariables.filter(item => item.key === key && item.target?.includes('production') && !item.gitBranch);
     if (matches.length !== 1 || matches[0].value !== value) throw Error(`Production configuration changed during preflight: ${key}`);
