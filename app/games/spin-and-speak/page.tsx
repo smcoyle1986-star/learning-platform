@@ -6,6 +6,7 @@ import { assemblePhrase, hintPositions, normalizePhrase, phraseLetters, phraseWo
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GameHeader from "@/components/games/GameHeader";
+import { TeamScoreboard } from "@/components/games/TeamScoreboard";
 import { MobileScorePanel } from "@/components/games/MobileScorePanel";
 import { GameSettingsDropdown } from "@/components/games/GameSettingsSurface";
 import GameAudioSettings from "@/components/games/GameAudioSettings";
@@ -114,7 +115,7 @@ export default function SpinAndSpeakPage() {
   const [mobileScoreOpen, setMobileScoreOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   function addTeam() {
-    if (teams.length >= 6) return;
+    if (teams.length >= 5) return;
     const next = teams.length + 1;
     setTeams((s) => [...s, { id: `team-${next}`, name: `Team ${next}`, score: 0 }]);
   }
@@ -555,28 +556,9 @@ export default function SpinAndSpeakPage() {
       <main data-game-stage className="game-mobile-stage-shell game-spin-speak-stage pt-[72px] h-[calc(100vh-72px)] px-3 sm:px-4">
         <div className="spin-speak-layout max-w-7xl mx-auto">
           <MobileScorePanel open={mobileScoreOpen}>
-          <section className="spin-speak-scorebar bg-white/90 rounded-2xl border border-black/5 shadow-sm px-3 py-2.5" aria-label="Scoreboard">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="font-bold text-[var(--color-text-main)]">Scoreboard</span>
-                <span className="text-xs text-[var(--color-text-muted)]">{remainingCount} cards left</span>
-              </div>
-              <div className="flex flex-wrap justify-end gap-2">
-                {teams.map((team, idx) => {
-                  const isActive = idx === activeTeamIndex;
-                  return (
-                    <div key={team.id} className={`flex items-center gap-1.5 rounded-xl border px-2 py-1.5 transition ${isActive ? "border-indigo-400 bg-indigo-50 shadow-sm" : "border-black/10 bg-white"}`}>
-                      <span className="max-w-24 truncate text-xs font-semibold">{team.name}</span>
-                      <span className={`${isActive ? "text-xl font-extrabold active-score" : "text-lg font-bold"}`}>{team.score}</span>
-                      <button onClick={() => adjustScore(team.id, -1)} aria-label={`Remove a point from ${team.name}`} className="btn btn-secondary px-2 py-0.5 text-sm">−</button>
-                      <button onClick={() => adjustScore(team.id, +1)} aria-label={`Add a point to ${team.name}`} className="btn btn-secondary px-2 py-0.5 text-sm">+</button>
-                    </div>
-                  );
-                })}
-                <button onClick={() => resetGame(false)} className="btn btn-secondary px-3 py-1.5 text-xs font-semibold">Reset turn</button>
-              </div>
-            </div>
-          </section>
+          <TeamScoreboard teams={teams} activeIndex={activeTeamIndex} onAdjust={adjustScore}
+            detail={`${remainingCount} cards left`}
+            actions={<button onClick={() => resetGame(false)} className="btn btn-secondary px-3 py-2 text-xs font-semibold">Reset turn</button>} />
           </MobileScorePanel>
 
           <div className="spin-speak-playfield">
@@ -773,7 +755,7 @@ export default function SpinAndSpeakPage() {
             <div className="mb-4">
               <div className="mb-2 font-semibold">Teams</div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={addTeam} disabled={teams.length >= 6} className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50">
+                <button onClick={addTeam} disabled={teams.length >= 5} className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50">
                   Add team
                 </button>
                 <button onClick={removeTeam} disabled={teams.length <= 1} className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50">

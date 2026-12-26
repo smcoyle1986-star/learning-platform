@@ -7,6 +7,7 @@ import { resolveLessonImageUrl } from "@/lib/lessons/image";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GameHeader from "@/components/games/GameHeader";
+import { TeamScoreboard } from "@/components/games/TeamScoreboard";
 import { MobileScorePanel } from "@/components/games/MobileScorePanel";
 import { GameSettingsDropdown } from "@/components/games/GameSettingsSurface";
 import GameAudioSettings from "@/components/games/GameAudioSettings";
@@ -280,13 +281,13 @@ export default function KaBoomPage() {
     setGlowingBonusIndex(null);
   }, [rows, cols, teams.length]);
   function addTeam() {
-    if (teams.length >= 6) return;
+    if (teams.length >= 5) return;
     const next = teams.length + 1;
     setTeams((s) => [...s, { id: `team-${next}`, name: `Team ${next}`, score: 0 }]);
   }
   function removeLastTeam() {
     setTeams((s) => {
-      if (s.length <= 2) return s;
+      if (s.length <= 1) return s;
       const next = s.slice(0, -1);
       setActiveTeamIndex((i) => Math.max(0, Math.min(i, next.length - 1)));
       return next;
@@ -886,10 +887,10 @@ export default function KaBoomPage() {
             <div className="mb-4">
               <div className="mb-2 font-semibold">Teams</div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={addTeam} disabled={teams.length >= 6} className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50">
+                <button onClick={addTeam} disabled={teams.length >= 5} className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50">
                   Add team
                 </button>
-                <button onClick={removeLastTeam} disabled={teams.length <= 2} className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50">
+                <button onClick={removeLastTeam} disabled={teams.length <= 1} className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50">
                   Remove team
                 </button>
                 <button onClick={() => setTeams((s) => s.map((t) => ({ ...t, score: 0 })))} className="btn btn-secondary px-3 py-2 text-sm">
@@ -982,55 +983,9 @@ export default function KaBoomPage() {
       {/* Scoreboard + controls */}
       <MobileScorePanel open={mobileScoreOpen} className={isFullscreen ? "game-fullscreen-chrome shrink-0" : ""}>
       <div ref={controlsRef}>
-        <div className={isFullscreen ? "game-mobile-chrome game-fullscreen-scoreboard pt-[72px] max-w-7xl mx-auto px-4" : "game-mobile-chrome pt-[36px] max-w-7xl mx-auto px-4"}>
-          <div className="game-fullscreen-scorebar flex items-center justify-between gap-3 mb-2">
-            <div className="flex items-center gap-3">
-              <h2 className="text-lg font-semibold">Scoreboard</h2>
-              <div className="text-sm text-[var(--color-text-muted)]">Teams</div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white text-sm shadow-sm">
-                <div className="text-xs text-[var(--color-text-muted)]">Active</div>
-                <div className="font-semibold">{teams[activeTeamIndex]?.name}</div>
-                <div className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse ml-1" />
-              </div>
-              {!tilesRemaining && (
-                <button onClick={resetGame} title="Reset game" className="btn btn-secondary px-3 py-1.5 text-sm">
-                  Reset Game
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Team boxes */}
-          <div className="game-fullscreen-team-grid mb-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-            {teams.map((team, idx) => {
-              const isActive = idx === activeTeamIndex;
-              return (
-                <div
-                  key={team.id}
-                  className={`game-fullscreen-team-card min-h-[58px] px-3 py-2 rounded-2xl border flex items-center justify-between gap-3 transition-transform ${
-                    isActive ? "scale-[1.02] ring-2 ring-[var(--color-accent)]" : ""
-                  }`}
-                  style={{
-                    background: isActive ? "#111827" : "#f7f7f3",
-                    color: isActive ? "white" : "#111827",
-                    boxShadow: isActive ? "0 12px 30px rgba(2,6,23,0.12)" : "0 6px 12px rgba(2,6,23,0.06)",
-                  }}
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold leading-tight">{team.name}</div>
-                    {isActive && <div className="text-[11px] opacity-70 mt-0.5">Active team</div>}
-                  </div>
-
-                  <div className={`game-fullscreen-team-score ${isActive ? "text-3xl md:text-4xl font-extrabold active-score" : "text-2xl font-bold"} w-14 text-center tabular-nums`}>
-                    {team.score}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        <div className={`game-mobile-chrome ${isFullscreen ? "pt-[72px]" : "pt-[80px]"} max-w-7xl mx-auto px-4`}>
+          <TeamScoreboard teams={teams} activeIndex={activeTeamIndex} detail="Automatic scoring"
+            actions={!tilesRemaining ? <button onClick={resetGame} className="btn btn-secondary px-3 py-2 text-sm">Reset game</button> : undefined} />
         </div>
       </div>
       </MobileScorePanel>

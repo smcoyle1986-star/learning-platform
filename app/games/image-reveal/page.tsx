@@ -7,6 +7,7 @@ import { resolveLessonImageUrl } from "@/lib/lessons/image";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GameHeader from "@/components/games/GameHeader";
+import { TeamScoreboard } from "@/components/games/TeamScoreboard";
 import { MobileScorePanel } from "@/components/games/MobileScorePanel";
 import { GameSettingsDropdown } from "@/components/games/GameSettingsSurface";
 import GameAudioSettings from "@/components/games/GameAudioSettings";
@@ -537,20 +538,20 @@ export default function CardRevealPage() {
 
   // Team management helpers (preserve)
   function addTeam() {
-    if (teams.length >= 6) return;
+    if (teams.length >= 5) return;
     const next = teams.length + 1;
     setTeams((s) => [...s, { id: `team-${next}`, name: `Team ${next}`, score: 0 }]);
   }
   function removeLastTeam() {
     setTeams((s) => {
-      if (s.length <= 2) return s;
+      if (s.length <= 1) return s;
       const next = s.slice(0, -1);
       setActiveTeamIndex((i) => Math.max(0, Math.min(i, next.length - 1)));
       return next;
     });
   }
   function removeTeam(id: string) {
-    if (teams.length <= 2) return;
+    if (teams.length <= 1) return;
     setTeams((s) => s.filter((t) => t.id !== id));
     setActiveTeamIndex((i) => Math.max(0, Math.min(i, teams.length - 2)));
   }
@@ -796,7 +797,7 @@ export default function CardRevealPage() {
           <div className="flex items-center gap-2 translate-y-4">
                 <button
                   onClick={addTeam}
-                  disabled={teams.length >= 6}
+                  disabled={teams.length >= 5}
                   title="Add team"
                   className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50"
                 >
@@ -804,7 +805,7 @@ export default function CardRevealPage() {
                 </button>
                 <button
                   onClick={removeLastTeam}
-                  disabled={teams.length <= 2}
+                  disabled={teams.length <= 1}
                   title="Remove last team"
                   className="btn btn-secondary px-3 py-2 text-sm disabled:opacity-50"
                 >
@@ -852,60 +853,10 @@ export default function CardRevealPage() {
 
       {/* Compact scoreboard */}
       <MobileScorePanel open={mobileScoreOpen} className={`${isFullscreen ? "game-fullscreen-chrome " : ""}game-mobile-chrome pt-[92px] max-w-7xl mx-auto px-4`}>
-        <div className="flex items-center justify-between gap-3 mb-1">
-          <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold">Scoreboard</h2>
-            <div className="text-sm text-[var(--color-text-muted)]">Teams</div>
-            {(showWinner || gameTray.length === 0) && (
-              <button onClick={resetGame} title="Reset game" className="btn btn-secondary px-3 py-1.5 text-sm ml-2">
-                Reset Game
-              </button>
-            )}
-          </div>
-
-          {/* Controls: active, dramatic timer, timer selector, counter */}
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 px-2 py-1 rounded-md border bg-white text-sm">
-                <div className="text-xs text-[var(--color-text-muted)]">Active</div>
-                <div className="font-semibold">{teams[activeTeamIndex]?.name}</div>
-                <div className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse ml-2" />
-              </div>
-
-            {/* Dramatic countdown timer (bigger / animated) */}
-            <div className="flex items-center gap-1">
-              {isAwaitingDecision ? (
-                <div className={`countdown-big ${urgent ? "urgent" : ""}`}>
-                  {timerSeconds !== null ? `${timerSeconds}s` : `${turnTimerSeconds}s`}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="text-sm text-[var(--color-text-muted)] ml-3">Card {currentIndex + 1}/{gameTray.length}</div>
-          </div>
-        </div>
-
-        {/* Team boxes: up to 6 per row; show full "Team 1" label and move score next to it */}
-        <div className="mb-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-          {teams.map((team, idx) => {
-            const isActive = idx === activeTeamIndex;
-            return (
-              <div key={team.id} className={`p-2 rounded-md border flex items-center justify-between ${isActive ? "ring-2 ring-[var(--color-accent)]" : ""}`}>
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold">{team.name}</div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* Active team's score is larger and pulses */}
-                  <div className={`${isActive ? "text-3xl md:text-4xl font-extrabold active-score" : "text-xl font-bold"} w-12 text-center`}>
-                    {team.score}
-                  </div>
-                  <button onClick={() => adjustScore(team.id, -1)} className="btn btn-secondary px-2 py-1 text-sm">−</button>
-                  <button onClick={() => adjustScore(team.id, +1)} className="btn btn-secondary px-2 py-1 text-sm">+</button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <TeamScoreboard teams={teams} activeIndex={activeTeamIndex} onAdjust={adjustScore}
+          detail={`Card ${currentIndex + 1} / ${gameTray.length}`}
+          actions={isAwaitingDecision ? <span className="rounded-xl bg-[#edf6e7] px-3 py-2 text-xl font-extrabold tabular-nums text-[#326643]">{timerSeconds ?? turnTimerSeconds}s</span>
+            : (showWinner || gameTray.length === 0) ? <button onClick={resetGame} className="btn btn-secondary px-3 py-2 text-sm">Reset game</button> : undefined} />
       </MobileScorePanel>
 
       {/* Main game grid */}

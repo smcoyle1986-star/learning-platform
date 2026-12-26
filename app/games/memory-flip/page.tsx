@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import GameHeader from "@/components/games/GameHeader";
+import { TeamScoreboard } from "@/components/games/TeamScoreboard";
 import { MobileScorePanel } from "@/components/games/MobileScorePanel";
 import { GameSettingsDropdown } from "@/components/games/GameSettingsSurface";
 import GameAudioSettings from "@/components/games/GameAudioSettings";
@@ -133,12 +134,12 @@ export default function MemoryFlipPage() {
   }, [activeTeamIndex]);
 
   function addTeam() {
-    if (teams.length >= 6) return;
+    if (teams.length >= 5) return;
     setTeams((prev) => [...prev, { id: `team-${prev.length + 1}`, name: `Team ${prev.length + 1}`, score: 0 }]);
   }
   function removeLastTeam() {
     setTeams((prev) => {
-      if (prev.length <= 2) return prev;
+      if (prev.length <= 1) return prev;
       const next = prev.slice(0, -1);
       setActiveTeamIndex((i) => Math.max(0, Math.min(i, next.length - 1)));
       return next;
@@ -721,14 +722,14 @@ export default function MemoryFlipPage() {
                   <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                     <button
                       onClick={addTeam}
-                      disabled={teams.length >= 6}
+                      disabled={teams.length >= 5}
                       className="btn btn-secondary px-2 py-2"
                     >
                       Add team
                     </button>
                     <button
                       onClick={removeLastTeam}
-                      disabled={teams.length <= 2}
+                      disabled={teams.length <= 1}
                       className="btn btn-secondary px-2 py-2"
                     >
                       Remove team
@@ -811,67 +812,10 @@ export default function MemoryFlipPage() {
       ) : (
         <>
       {/* Scoreboard */}
-      <MobileScorePanel open={mobileScoreOpen} className="game-mobile-chrome">
-      <div style={{ maxWidth: "none", margin: 0, padding: "14px 24px 8px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Scoreboard</h2>
-            <div style={{ fontSize: 13, color: "#6b7280" }}>Teams</div>
-          </div>
-
-          <div
-            style={{
-              padding: "6px 10px",
-              borderRadius: 999,
-              border: "1px solid rgba(15,23,42,0.12)",
-              background: "white",
-              boxShadow: "0 6px 12px rgba(2,6,23,0.06)",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 13,
-            }}
-          >
-            <span style={{ color: "#6b7280" }}>Active</span>
-            <span style={{ fontWeight: 700 }}>{activeTeam?.name ?? "Team 1"}</span>
-            <span style={{ width: 8, height: 8, borderRadius: 999, background: "#88a96f", boxShadow: "0 0 0 3px rgba(136,169,111,0.18)" }} />
-          </div>
+      <MobileScorePanel open={mobileScoreOpen} className={isFullscreen ? "game-fullscreen-chrome shrink-0" : ""}>
+        <div className="game-mobile-chrome mx-auto w-full max-w-7xl px-4 pt-[80px]">
+          <TeamScoreboard teams={teams} activeIndex={activeTeamIndex} detail="Matching" />
         </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 8, width: "100%" }}>
-          {teams.map((t, i) => {
-            const isActive = activeTeamIndex === i;
-            return (
-              <div
-                key={t.id}
-                style={{
-                  width: "100%",
-                  minHeight: 52,
-                  padding: "7px 10px",
-                  borderRadius: 12,
-                  background: "white",
-                  color: "#111827",
-                  border: `1px solid ${isActive ? "rgba(136,169,111,0.65)" : "rgba(15,23,42,0.08)"}`,
-                  boxShadow: isActive ? "0 12px 30px rgba(2,6,23,0.10)" : "0 6px 12px rgba(2,6,23,0.06)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 10,
-                  animation: isActive ? "pulse 1.2s infinite" : "none",
-                }}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 900, lineHeight: 1.05 }}>{t.name}</div>
-                  </div>
-
-                <div style={{ fontSize: isActive ? 28 : 20, fontWeight: 900, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
-                  {t.score}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
       </MobileScorePanel>
 
           {/* Grid */}

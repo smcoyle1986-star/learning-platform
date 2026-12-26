@@ -5,6 +5,7 @@ import { readGameTrayRaw } from "@/lib/games/session";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GameHeader from "@/components/games/GameHeader";
+import { TeamScoreCards } from "@/components/games/TeamScoreboard";
 import { GameSettingsDropdown } from "@/components/games/GameSettingsSurface";
 import GameAudioSettings from "@/components/games/GameAudioSettings";
 import PhaserGameHost from "@/components/games/phaser/PhaserGameHost";
@@ -260,7 +261,7 @@ export default function WhackAWordPage() {
             <div className="grid gap-2 text-sm font-semibold text-slate-700">
               <span>Teams</span>
               <div className="grid grid-cols-3 gap-2">
-                {[2, 3, 4].map((count) => <button key={count} className={`rounded-lg px-2 py-2 font-bold ${teams.length === count ? "bg-[#79a961] text-white" : "bg-[#edf6e7] text-[#45663a]"}`} onClick={() => setTeamCount(count)}>{count} teams</button>)}
+                {[1, 2, 3, 4, 5].map((count) => <button key={count} className={`rounded-lg px-2 py-2 font-bold ${teams.length === count ? "bg-[#79a961] text-white" : "bg-[#edf6e7] text-[#45663a]"}`} onClick={() => setTeamCount(count)}>{count} {count === 1 ? "team" : "teams"}</button>)}
               </div>
             </div>
             <label className="grid gap-1 text-sm font-semibold text-slate-700">
@@ -315,13 +316,9 @@ export default function WhackAWordPage() {
                 widths={[160, 480]}
                 loading="eager"
               />}
-              <div className="min-w-0"><div className="text-xs font-bold tracking-[0.18em] text-[#9a5c24]">FIND</div><div className="truncate text-xl font-black uppercase tracking-wide md:text-3xl">{targetCard?.word || "…"}</div></div>
+              <div className="min-w-0"><div className="text-xs font-bold tracking-[0.18em] text-[#9a5c24]">FIND</div><div className="break-words text-xl font-black uppercase leading-tight tracking-wide md:text-2xl">{targetCard?.word || "…"}</div></div>
             </div>
-            <div className="grid h-full gap-2" style={{ gridTemplateColumns: `repeat(${teams.length}, minmax(0, 1fr))` }} aria-label="Team scores">
-              {teams.map((team, index) => <div key={team.id} className={`flex min-w-0 flex-col justify-center rounded-2xl px-3 shadow-sm ring-1 ${index === activeTeamIndex ? "bg-[#edf6e7] text-[#45663a] ring-[#b6cfa8]" : "bg-white/90 text-slate-600 ring-black/5"}`}>
-                <div className="truncate text-xs font-black uppercase tracking-wide">{team.name}</div><div className="mt-1 text-3xl font-black leading-none">{team.score}</div>
-              </div>)}
-            </div>
+            <TeamScoreCards teams={teams} activeIndex={activeTeamIndex} compact />
             <div className="flex h-full flex-col items-center justify-center rounded-2xl bg-[#0B2545] px-2 text-white shadow-sm ring-1 ring-[#0B2545]">
               <div className="text-xs font-black uppercase tracking-[0.16em] text-white/70">Time</div><div className="mt-1 text-3xl font-black leading-none tabular-nums">{timeLeft}s</div>
             </div>
@@ -330,11 +327,11 @@ export default function WhackAWordPage() {
           <div className="md:hidden">
             <div className="motion-safe:animate-pulse absolute left-0 top-0 flex max-w-[calc(100%-84px)] min-w-0 items-center gap-3 rounded-2xl bg-[#FFF4E6] px-3 py-2 shadow-sm ring-1 ring-[#f6d9b8]">
               {targetCard?.image && <ResponsiveStorageImage src={targetCard.imageFallback ?? targetCard.image} alt={targetCard.word} className="h-16 w-16 shrink-0 object-contain" sizes="64px" widths={[160, 480]} loading="eager" />}
-              <div className="min-w-0"><div className="text-xs font-bold tracking-[0.18em] text-[#9a5c24]">FIND</div><div className="truncate text-xl font-black uppercase">{targetCard?.word || "…"}</div></div>
+              <div className="min-w-0"><div className="text-xs font-bold tracking-[0.18em] text-[#9a5c24]">FIND</div><div className="break-words text-lg font-black uppercase leading-tight">{targetCard?.word || "…"}</div></div>
             </div>
             <div className="absolute right-0 top-0 flex h-[76px] w-[76px] flex-col items-center justify-center rounded-2xl bg-[#0B2545] text-white shadow-sm"><div className="text-[10px] font-black uppercase tracking-wide text-white/70">Time</div><div className="text-2xl font-black tabular-nums">{timeLeft}s</div></div>
-            <div className="absolute bottom-0 left-0 right-0 grid gap-1" style={{ gridTemplateColumns: `repeat(${teams.length}, minmax(0, 1fr))` }} aria-label="Team scores">
-              {teams.map((team, index) => <div key={team.id} className={`truncate rounded px-2 py-1 text-xs font-bold ${index === activeTeamIndex ? "bg-[#edf6e7] text-[#45663a]" : "bg-white/90 text-slate-600"}`}>{team.name} <span className="float-right font-black">{team.score}</span></div>)}
+            <div className="absolute bottom-0 left-0 right-0 h-10">
+              <TeamScoreCards teams={teams} activeIndex={activeTeamIndex} compact />
             </div>
           </div>
         </div>
@@ -388,7 +385,7 @@ export default function WhackAWordPage() {
             <div className="grid gap-1 text-sm font-bold text-slate-700 sm:col-span-2">
               <span>Teams</span>
               <div className="grid grid-cols-3 gap-2">
-                {[2, 3, 4].map((count) => <button key={count} className={`rounded-lg px-3 py-2 ${teams.length === count ? "bg-[#79a961] text-white" : "bg-white text-[#45663a]"}`} onClick={() => setTeamCount(count)}>{count} teams</button>)}
+                {[1, 2, 3, 4, 5].map((count) => <button key={count} className={`rounded-lg px-3 py-2 ${teams.length === count ? "bg-[#79a961] text-white" : "bg-white text-[#45663a]"}`} onClick={() => setTeamCount(count)}>{count} {count === 1 ? "team" : "teams"}</button>)}
               </div>
             </div>
             <label className="grid gap-1 text-sm font-bold text-slate-700">
