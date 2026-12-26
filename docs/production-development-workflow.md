@@ -1,5 +1,9 @@
 # Classendo production baseline and development workflow
 
+## Current production release — PDF diagnostic removal, 26 December 2026
+
+Application source `048aff8f067783462da16a84e800430074674f72` is live as `dpl_392ker3B62viNnUptAjwgAJUdLce` on both production domains. Its application tree matches the prior release source `71f45d1299b8427607f81bd102243a9e36367536`; this release removes the owner-approved temporary PDF diagnostics, not the underlying PDF bug. The pre-diagnostic deployment `dpl_GUkcfuiR5PMNKz8hTh73XH7iuC9K` remains READY as a compatible application rollback candidate. The temporary diagnostic deployment was `dpl_B8U1JupvozYZa9mWxVVoChRkDC1i`. Staging `dpl_ANT1uD8rGdASLGakJkMWUKK4krnf` used the same removal commit and remains protected. The guarded preflight, release suite, TypeScript, lint and Google guard passed; both live aliases and public routes passed smoke checks. Persistent vocabulary learning remains disabled. No environment or database changes were made. See [diagnostic evidence](worksheet-pdf-production-diagnostics-2026-12-26.md); the PDF export failure remains unresolved.
+
 ## Current production release — Worksheets and Printables, 26 December 2026
 
 The approved application source `71f45d1299b8427607f81bd102243a9e36367536` is live as `dpl_GUkcfuiR5PMNKz8hTh73XH7iuC9K` on classendo.com. The immediate rollback candidate is `dpl_EjLvnatDrRx7SyEoajAWcBj1KeTY` (source `ce0e5a9d159f57ef8def6d490cddfa3dd1c69ed1`), verified READY. The candidate was built using production configuration and approved staging `dpl_BBY4cUcmrhrhh4txwtrkz7WifyPq`.
