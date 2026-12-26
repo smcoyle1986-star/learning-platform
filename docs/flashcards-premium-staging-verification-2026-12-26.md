@@ -34,7 +34,7 @@ The owner’s existing signed-in staging session was used. These are application
 
 Temporary QA lesson, worksheet and class were archived. A read-only check confirmed their archived state and private visibility where applicable. During cleanup an existing lesson was briefly archived by mistake, then restored. Its active and private state was confirmed. The original seven-card tray was restored. The account's trial and genuine checklist progress remain in place.
 
-An email verification reminder remained visible even though the staging auth record showed a confirmation timestamp. Its cause was not established. Administrator image generation remains unconfigured; this is separate from the teacher Creator upload flow.
+An email verification reminder remained visible even though the staging auth record showed a confirmation timestamp. The staging email-provider account lacks the separate Classendo verification timestamp. See the [investigation](flashcards-verification-reminder-investigation.md) for the baseline comparison. Administrator image generation remains unconfigured; this is separate from the teacher Creator upload flow.
 
 ## Remaining release requirements
 
