@@ -1,6 +1,16 @@
 # Classendo production baseline and development workflow
 
-## Authoritative production baseline — 22 December 2026
+## Authoritative production baseline — Flashcards release, 26 December 2026
+
+- Released application source: `d16f2e44bd84103fae1a0840449fd43f5164926d`.
+- Production deployment: `dpl_8HnqtoYEem6v4bhBuWyCjPGj5Ebh`, READY in `learning-platform`, verified on `classendo.com` and `www.classendo.com`.
+- Immediate rollback: `dpl_3RZhQaBSxGy5NsJAm1zNrxV9tPW1`, verified READY with source `e41caebb09c07e90da9ec4b2d0567fc1326bd39e`. For a critical regression, use `vercel rollback dpl_3RZhQaBSxGy5NsJAm1zNrxV9tPW1 --scope classendo` and verify the live aliases.
+- Branded staging `dpl_F2iA9buoMJUi2VNGHWdDdR6LpntB` remains on the exact released source. The production build used production configuration and was verified before promotion.
+- Persistent suggestion learning remains disabled. No learning migrations, secrets, or feedback activation were applied. No production database or Storage migration was performed.
+- Future development must start from a descendant of the released source on `codex/production-baseline`. This subsequent documentation commit is not the deployed application SHA. Production Git integration remains disconnected.
+- See [release verification](flashcards-production-evidence/release.md) for checks and limitations.
+
+## Previous production baseline — 22 December 2026
 
 - Released application source: `e41caebb09c07e90da9ec4b2d0567fc1326bd39e`; live production deployment `dpl_3RZhQaBSxGy5NsJAm1zNrxV9tPW1`, READY and assigned to `classendo.com` after owner approval. The immediate prior READY production deployment `dpl_7QX7Tn6RL327XK2sgRxMU9XQ4oMg` is the application rollback candidate; verify compatibility and availability before rollback.
 - **Single development baseline:** GitHub `smcoyle1986-star/learning-platform`, branch `codex/production-baseline`, checked out in `/Users/Sean/.codex/worktrees/resource-modal-recovery/learning-platform`. The branch tip is a descendant of the released application SHA and includes release tooling and records; documentation-only commits after the application release do not change what was deployed. Fetch this branch and verify the current live deployment source before starting any feature, including the flashcards redesign. Create feature branches from its current tip, preserve all other worktrees, and integrate later production fixes before staging.

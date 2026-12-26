@@ -1,0 +1,9 @@
+# Flashcards production release verification
+
+- Approved and released source: `d16f2e44bd84103fae1a0840449fd43f5164926d`.
+- Production: `dpl_8HnqtoYEem6v4bhBuWyCjPGj5Ebh` (READY, production target). Promoted after verifying candidate metadata and public routes. Both live aliases resolve to it.
+- Rollback: `dpl_3RZhQaBSxGy5NsJAm1zNrxV9tPW1` (READY). Branded staging: `dpl_F2iA9buoMJUi2VNGHWdDdR6LpntB`, exact same source.
+- Guarded release suite, TypeScript, targeted lint and Google guard passed. The initial run failed because Turbopack rejected an external dependency symlink. A local copy in the clean release checkout resolved it before deployment.
+- Prior staging RLS tests recorded cross-user private-read and card-insert denial in [the staging record](../staging-progress-2026-11-27.md). The actual lesson library-state PATCH handler also passed an isolated synthetic test for unauthenticated 401, cross-owner 404 without mutation, and owner 200. Dependencies were mocked for this handler test; it was not a real authenticated HTTP mutation. Reproduce with `node docs/flashcards-production-evidence/lesson-ownership-check.cjs` from the repository root.
+- Live smoke checks covered homepage Free Resources showcase, resource pages, three valid PDF downloads and a fourth-resource 429 for a synthetic guest, repeat download without additional allowance, and guest premium Word denial. Flashcards combined correction, selecting a card, reload persistence, Classroom handoff, guest Creator gate, signed-in My Page and My Resources loading, and Image Reveal preview images passed. No real customer content was edited. Synthetic guest download allowance records were created by the normal download flow.
+- Learning flag overrides were absent or false. No learning migration or secret was installed. No real payment was initiated.
