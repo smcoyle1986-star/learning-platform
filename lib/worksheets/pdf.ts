@@ -14,23 +14,8 @@ function escapeFileName(value: string) {
   );
 }
 
-type PdfStage = "html" | "launch" | "content" | "network" | "print" | "close";
-type PdfStageObserver = (stage: PdfStage, milliseconds: number, failed: boolean) => void;
-
-async function measure<T>(stage: PdfStage, observer: PdfStageObserver | undefined, run: () => Promise<T>): Promise<T> {
-  const start = performance.now();
-  let failed = true;
-  try {
-    const result = await run();
-    failed = false;
-    return result;
-  } finally {
-    observer?.(stage, Math.round(performance.now() - start), failed);
-  }
-}
-
-async function renderHtmlToPdfBuffer(html: string, landscape: boolean, observer?: PdfStageObserver) {
-  const browser = await measure("launch", observer, () => launchPdfBrowser());
+async function renderHtmlToPdfBuffer(html: string, landscape: boolean) {
+  const browser = await launchPdfBrowser();
 
   try {
     const page = await browser.newPage({
@@ -39,34 +24,34 @@ async function renderHtmlToPdfBuffer(html: string, landscape: boolean, observer?
         : { width: 1200, height: 1700 },
     });
 
-    await measure("content", observer, () => page.setContent(html, { waitUntil: "load" }));
+    await page.setContent(html, { waitUntil: "load" });
     await page.emulateMedia({ media: "print" });
-    await measure("network", observer, () => page.waitForLoadState("networkidle")).catch(() => undefined);
+    await page.waitForLoadState("networkidle").catch(() => undefined);
     await page.waitForTimeout(200);
 
-    return await measure("print", observer, () => page.pdf({
+    return await page.pdf({
       format: "A4",
       landscape,
       printBackground: true,
       preferCSSPageSize: true,
       margin: { top: "0", right: "0", bottom: "0", left: "0" },
-    }));
+    });
   } finally {
-    await measure("close", observer, () => browser.close());
+    await browser.close();
   }
 }
 
 export async function createWorksheetPdfBuffer(
   cards: LessonCard[],
   draft: WorksheetDraft,
-  options: { includeTeacherCopy?: boolean; observeStage?: PdfStageObserver } = {}
+  options: { includeTeacherCopy?: boolean } = {}
 ) {
-  const html = await measure("html", options.observeStage, () => buildWorksheetPreviewHtml(cards, draft, {
+  const html = await buildWorksheetPreviewHtml(cards, draft, {
     includeTeacherCopy: options.includeTeacherCopy ?? false,
     previewMode: false,
-  }));
+  });
 
-  return renderHtmlToPdfBuffer(html, draft.type === "bullseye", options.observeStage);
+  return renderHtmlToPdfBuffer(html, draft.type === "bullseye");
 }
 
 export function buildWorksheetPdfFileName(title: string) {

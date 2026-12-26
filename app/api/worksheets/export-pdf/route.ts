@@ -24,19 +24,6 @@ const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 const MAX_CARDS = 100;
 
 export async function POST(request: NextRequest) {
-  const stages: Array<{ stage: string; ms: number; failed: boolean }> = [];
-  let renderStarted: number | null = null;
-  let pdfBytes: number | null = null;
-  const logDiagnostic = (outcome: "response-prepared" | "error") => {
-    if (renderStarted === null) return;
-    console.info("worksheet-pdf-diagnostic", JSON.stringify({
-      outcome,
-      elapsedMs: Math.round(performance.now() - renderStarted),
-      nodeRssBytes: process.memoryUsage().rss,
-      pdfBytes,
-      stages,
-    }));
-  };
   try {
     if (request.headers.get("origin") !== request.nextUrl.origin) {
       return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
@@ -81,12 +68,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    renderStarted = performance.now();
     const pdf = await createWorksheetPdfBuffer(cards, draft, {
       includeTeacherCopy: Boolean(body.includeTeacherCopy),
-      observeStage: (stage, ms, failed) => stages.push({ stage, ms, failed }),
     });
-    pdfBytes = pdf.byteLength;
     const eventKey=pdfObservationKey(body.analyticsConsent,body.analyticsEventId);
     if(eventKey) {
       after(async()=>{
@@ -94,7 +78,7 @@ export async function POST(request: NextRequest) {
       });
     }
     const title = draft.title?.trim() || "Bullseye";
-    const response = new Response(new Uint8Array(pdf), {
+    return new Response(new Uint8Array(pdf), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
@@ -102,10 +86,7 @@ export async function POST(request: NextRequest) {
         "Cache-Control": "no-store",
       },
     });
-    logDiagnostic("response-prepared");
-    return response;
   } catch (error: unknown) {
-    logDiagnostic("error");
     console.error("Failed to export worksheet PDF:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to export worksheet PDF." },
