@@ -143,10 +143,10 @@ export default function SpinAndSpeakPage() {
   }
   const [currentCardIndex, setCurrentCardIndex] = useState<number | null>(null);
   useEffect(() => {
-    if (tray.length > 0 && currentCardIndex === null) {
+    if (tray.length > 0 && currentCardIndex === null && usedIndices.length === 0) {
       setCurrentCardIndex(Math.floor(Math.random() * tray.length));
     }
-  }, [tray.length, currentCardIndex]);
+  }, [tray.length, currentCardIndex, usedIndices.length]);
   function drawNewCard() {
     const pick = pickRandomCardIndex();
     setCurrentCardIndex(pick);
@@ -161,6 +161,12 @@ export default function SpinAndSpeakPage() {
   const [scrambleBank, setScrambleBank] = useState<ScrambleTile[]>([]);
   const [scrambleSlots, setScrambleSlots] = useState<Array<ScrambleTile | null>>([]);
   const [scrambleAnswerRevealed, setScrambleAnswerRevealed] = useState(false);
+  const [spellEntry, setSpellEntry] = useState<string[]>([]);
+  const [locked, setLocked] = useState<number[]>([]);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [failureAnswer, setFailureAnswer] = useState<string | null>(null);
+  const resolvedRef = useRef(false);
+  const nextTeamRef = useRef(false);
   const draggedTileRef = useRef<string | null>(null);
   const [showCardWord, setShowCardWord] = useState(true);
   const [showPointsPrompt, setShowPointsPrompt] = useState(false);
@@ -180,6 +186,12 @@ export default function SpinAndSpeakPage() {
 
   function setupAction(segment: SpinSegment, card: GameCard | null) {
     const letters = Array.from(card?.word ?? "");
+    const separators = letters.map((c, i) => /[a-z]/i.test(c) ? -1 : i).filter(i => i >= 0);
+    setSpellEntry(letters.map(c => /[a-z]/i.test(c) ? "" : c));
+    setLocked(separators);
+    setHintUsed(false);
+    setFailureAnswer(null);
+    resolvedRef.current = false;
     if (segment.id === "spell") {
       setSpellRevealed(letters.map(() => false));
       if (!spellHintShownRef.current) {
@@ -211,7 +223,7 @@ export default function SpinAndSpeakPage() {
     const sourceIndex = scrambleSlots.findIndex((tile) => tile?.id === tileId);
     const bankIndex = scrambleBank.findIndex((tile) => tile.id === tileId);
     const movingTile = sourceIndex >= 0 ? scrambleSlots[sourceIndex] : scrambleBank[bankIndex];
-    if (!movingTile) return;
+    if (!movingTile || locked.includes(targetIndex) || (sourceIndex >= 0 && locked.includes(sourceIndex))) return;
     const replacedTile = scrambleSlots[targetIndex];
     setScrambleSlots((current) => {
       const next = [...current];
@@ -228,16 +240,72 @@ export default function SpinAndSpeakPage() {
 
   function returnScrambleTileToBank(tileId: string) {
     const sourceIndex = scrambleSlots.findIndex((tile) => tile?.id === tileId);
-    if (sourceIndex < 0) return;
+    if (sourceIndex < 0 || locked.includes(sourceIndex)) return;
     const tile = scrambleSlots[sourceIndex];
     if (!tile) return;
     setScrambleSlots((current) => current.map((item, index) => index === sourceIndex ? null : item));
     setScrambleBank((current) => [...current, tile]);
   }
 
+  function useHint() {
+    if (hintUsed || !currentCard || resolvedRef.current) return;
+    const letters = Array.from(currentCard.word.toUpperCase());
+    const vowel = (c: string) => /^[AEIOU]$/.test(c);
+    const vowels = letters.map((c, i) => vowel(c) ? i : -1).filter(i => i >= 0);
+    const consonants = letters.map((c, i) => !vowel(c) && /[A-Z]/.test(c) ? i : -1).filter(i => i >= 0);
+    const positions = vowels.length && consonants.length ? (Math.random() < 0.5 ? vowels : consonants) : vowels.length ? vowels : consonants;
+    setHintUsed(true);
+    setLocked(Array.from(new Set([...locked, ...positions])));
+    if (landedSegment?.id === "spell") {
+      setSpellEntry(previous => letters.map((c, i) => positions.includes(i) ? c : previous[i] ?? ""));
+    } else if (landedSegment?.id === "scramble") {
+      const all = [...scrambleBank, ...scrambleSlots.filter((t): t is ScrambleTile => t !== null)];
+      const next = [...scrambleSlots];
+      for (const i of positions) {
+        const tile = all.find(t => t.id === `scramble-${i}`);
+        if (!tile) continue;
+        const old = next.findIndex(t => t?.id === tile.id);
+        if (old >= 0) next[old] = null;
+        next[i] = tile;
+      }
+      setScrambleSlots(next);
+      setScrambleBank(all.filter(t => !next.some(slot => slot?.id === t.id)));
+    }
+    gameAudio.playEffect("reveal");
+  }
+
+  function enterLetter(letter: string) {
+    if (resolvedRef.current || !/^[a-z]$/i.test(letter)) return;
+    setSpellEntry(previous => {
+      const index = previous.findIndex((c, i) => !c && !locked.includes(i));
+      if (index < 0) return previous;
+      return previous.map((c, i) => i === index ? letter.toUpperCase() : c);
+    });
+  }
+  function backspaceLetter() {
+    setSpellEntry(previous => {
+      const index = previous.reduce((last, c, i) => c && !locked.includes(i) ? i : last, -1);
+      return previous.map((c, i) => i === index ? "" : c);
+    });
+  }
+  function clearLetters() {
+    if (landedSegment?.id === "spell") setSpellEntry(previous => previous.map((c, i) => locked.includes(i) ? c : ""));
+    else {
+      const all = [...scrambleBank, ...scrambleSlots.filter((t): t is ScrambleTile => t !== null)];
+      const next = scrambleSlots.map((t, i) => locked.includes(i) ? t : null);
+      setScrambleSlots(next);
+      setScrambleBank(all.filter(t => !next.some(slot => slot?.id === t.id)));
+    }
+  }
+  function checkLetters() {
+    if (!currentCard || resolvedRef.current) return;
+    const answer = landedSegment?.id === "spell" ? spellEntry.join("") : scrambleSlots.map(t => t?.letter ?? "").join("");
+    if (answer.toUpperCase() === currentCard.word.toUpperCase()) onCorrect();
+    else failRound();
+  }
   // Timer
   const TIMER_OPTIONS = [10, 15, 20, 30] as const;
-  const [turnLength, setTurnLength] = useState<number>(10);
+  const [turnLength, setTurnLength] = useState<number>(30);
   const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
   const [timerActive, setTimerActive] = useState(false);
   const timerIdRef = useRef<number | null>(null);
@@ -266,8 +334,42 @@ export default function SpinAndSpeakPage() {
     }
   }
   function handleTimerEnd() {
-    clearTimer();
+    failRound();
   }
+
+  function failRound() {
+    if (resolvedRef.current) return;
+    resolvedRef.current = true;
+    clearTimer();
+    nextTeamRef.current = false;
+    setFailureAnswer(currentCard?.word ?? "");
+  }
+
+  useEffect(() => {
+    if (!timerActive || (landedSegment?.id !== "spell" && landedSegment?.id !== "scramble")) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName))) return;
+      if (event.key === "Enter") { event.preventDefault(); checkLetters(); }
+      else if (event.key === "Backspace") {
+        event.preventDefault();
+        if (landedSegment?.id === "spell") backspaceLetter();
+        else {
+          const tile = [...scrambleSlots].reverse().find(t => t && !locked.includes(scrambleSlots.indexOf(t)));
+          if (tile) returnScrambleTileToBank(tile.id);
+        }
+      } else if (/^[a-z]$/i.test(event.key)) {
+        event.preventDefault();
+        if (landedSegment?.id === "spell") enterLetter(event.key);
+        else {
+          const tile = scrambleBank.find(t => t.letter.toUpperCase() === event.key.toUpperCase());
+          const index = scrambleSlots.findIndex(t => !t);
+          if (tile && index >= 0) placeScrambleTile(tile.id, index);
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   function clearPointsSpinnerTimers() {
     gameAudio.stopLoop("points-spin");
@@ -315,7 +417,8 @@ export default function SpinAndSpeakPage() {
 
   // Turn resolution
   function onCorrect() {
-    if (showPointsPrompt || showPointsSpinner) return;
+    if (resolvedRef.current || showPointsPrompt || showPointsSpinner) return;
+    resolvedRef.current = true;
     gameAudio.playEffect("correct");
     clearTimer();
     setTimerSeconds(null);
@@ -325,21 +428,27 @@ export default function SpinAndSpeakPage() {
     clearPointsSpinnerTimers();
   }
   function onPass() {
+    if (resolvedRef.current) return;
+    resolvedRef.current = true;
     resolveTurn();
   }
   function resolveTurn() {
-    if (currentCardIndex !== null && !usedIndices.includes(currentCardIndex)) {
-      setUsedIndices((u) => [...u, currentCardIndex]);
-    }
+    const nextUsed = currentCardIndex === null ? usedIndices : Array.from(new Set([...usedIndices, currentCardIndex]));
+    setUsedIndices(nextUsed);
     clearTimer();
+    setFailureAnswer(null);
     setActiveTeamIndex((i) => (i + 1) % teams.length);
-    setTimeout(() => {
-      drawNewCard();
-      setLandedSegment(null);
-    }, 350);
+    setLandedSegment(null);
+    setLocked([]);
+    setHintUsed(false);
+    setSpellEntry([]);
+    setScrambleSlots([]);
+    setScrambleBank([]);
+    const available = tray.map((_, i) => i).filter(i => !nextUsed.includes(i));
+    setCurrentCardIndex(available.length ? available[Math.floor(Math.random() * available.length)] : null);
   }
   function teacherEndTimerEarly() {
-    clearTimer();
+    failRound();
   }
 
   function startPointsSpinner() {
@@ -524,88 +633,43 @@ export default function SpinAndSpeakPage() {
               )}
 
               <div className="spin-speak-turnbar">
-                {landedSegment?.id === "spell" && currentCard ? (
+                {(landedSegment?.id === "spell" || landedSegment?.id === "scramble") && currentCard ? (
                   <div className="grid justify-items-center gap-3">
-                    <div className="text-sm font-semibold text-[var(--color-text-muted)]">Click a box to reveal each letter</div>
-                    <div className="flex flex-wrap justify-center gap-2" aria-label="Spelling boxes">
-                      {Array.from(currentCard.word).map((letter, index) => (
-                        <button
-                          key={`${currentCard.id}-spell-${index}`}
-                          type="button"
-                          onClick={() => revealSpellLetter(index)}
-                          className="flex h-14 w-12 items-center justify-center rounded-xl border-2 border-[var(--color-accent)] bg-white text-3xl font-black uppercase shadow-sm transition hover:-translate-y-0.5"
-                          aria-label={spellRevealed[index] ? `Letter ${index + 1}: ${letter}` : `Reveal letter ${index + 1}`}
-                        >
-                          {spellRevealed[index] ? letter : "_"}
+                    <div className="text-sm font-semibold text-[var(--color-text-muted)]">{landedSegment.id === "spell" ? "Spell the word" : "Arrange the letters"}</div>
+                    <div className="flex flex-wrap justify-center gap-2" aria-label="Answer positions">
+                      {(landedSegment.id === "spell" ? spellEntry : scrambleSlots).map((item, index) => (
+                        <button key={index} type="button" disabled={locked.includes(index)}
+                          onDragOver={e => e.preventDefault()}
+                          onDrop={() => { if (draggedTileRef.current) placeScrambleTile(draggedTileRef.current, index); draggedTileRef.current = null; }}
+                          onClick={() => { if (landedSegment.id === "scramble" && typeof item !== "string" && item) returnScrambleTileToBank(item.id); }}
+                          className={`h-14 w-12 rounded-xl border-2 text-2xl font-bold uppercase ${locked.includes(index) ? "border-green-600 bg-green-100" : "border-slate-300 bg-white"}`}
+                          aria-label={`Answer position ${index + 1}`}>
+                          {typeof item === "string" ? item || "_" : item?.letter ?? "_"}
                         </button>
                       ))}
                     </div>
-                    <button type="button" onClick={revealAllSpellLetters} className="btn btn-secondary px-4 py-2 font-bold">
-                      Reveal
-                    </button>
-                  </div>
-                ) : landedSegment?.id === "scramble" && currentCard ? (
-                  <div className="grid gap-3">
-                    <div className="text-center text-sm font-semibold text-[var(--color-text-muted)]">Drag the letters into the correct order</div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] md:items-start">
-                      <div
-                        className="flex min-h-16 flex-wrap content-start justify-center gap-2 rounded-2xl bg-[#f3f7ee] p-3 md:justify-start"
-                        aria-label="Scrambled letters"
-                        onDragOver={(event) => event.preventDefault()}
-                        onDrop={() => {
-                          if (draggedTileRef.current) returnScrambleTileToBank(draggedTileRef.current);
-                        }}
-                      >
-                        {scrambleBank.map((tile) => (
-                          <button
-                            key={tile.id}
-                            type="button"
-                            draggable
-                            onDragStart={() => { draggedTileRef.current = tile.id; }}
-                            onDragEnd={() => { draggedTileRef.current = null; }}
-                            className="h-12 w-11 cursor-grab rounded-xl border-2 border-violet-300 bg-violet-100 text-2xl font-black uppercase text-violet-900 shadow-sm active:cursor-grabbing"
-                            aria-label={`Drag letter ${tile.letter}`}
-                          >
-                            {tile.letter}
-                          </button>
-                        ))}
+                    {landedSegment.id === "spell" ? (
+                      <div className="flex flex-wrap justify-center gap-2" aria-label="Letter keyboard">
+                        {Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ").map(letter => <button key={letter} type="button" onClick={() => enterLetter(letter)} className="h-11 w-10 rounded-lg border border-green-200 bg-white text-lg font-bold shadow-sm">{letter}</button>)}
                       </div>
-                      <div className="grid gap-3">
-                        <div className="flex flex-wrap justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--color-accent)] bg-white p-3" aria-label="Answer slots">
-                          {scrambleSlots.map((tile, index) => (
-                            <div
-                              key={`${currentCard.id}-slot-${index}`}
-                              onDragOver={(event) => event.preventDefault()}
-                              onDrop={() => {
-                                if (draggedTileRef.current) placeScrambleTile(draggedTileRef.current, index);
-                                draggedTileRef.current = null;
-                              }}
-                              className="flex h-12 w-11 items-center justify-center rounded-xl border-2 border-slate-300 bg-slate-50 text-2xl font-black uppercase text-slate-800"
-                            >
-                              {tile ? (
-                                <button
-                                  type="button"
-                                  draggable
-                                  onDragStart={() => { draggedTileRef.current = tile.id; }}
-                                  onDragEnd={() => { draggedTileRef.current = null; }}
-                                  className="h-full w-full cursor-grab rounded-lg active:cursor-grabbing"
-                                  aria-label={`Move letter ${tile.letter}`}
-                                >
-                                  {tile.letter}
-                                </button>
-                              ) : ""}
-                            </div>
-                          ))}
-                        </div>
-                        <button type="button" onClick={() => { setScrambleSlots(Array.from(currentCard.word).map((letter, index) => ({ id: `answer-${index}`, letter }))); setScrambleBank([]); setScrambleAnswerRevealed(true); gameAudio.playEffect("reveal"); }} className="btn btn-secondary justify-self-center px-4 py-2 font-bold">
-                          Reveal answer
-                        </button>
+                    ) : (
+                      <div className="flex flex-wrap justify-center gap-2" aria-label="Available letters"
+                        onDragOver={e => e.preventDefault()} onDrop={() => { if (draggedTileRef.current) returnScrambleTileToBank(draggedTileRef.current); draggedTileRef.current = null; }}>
+                        {scrambleBank.map(tile => <button key={tile.id} type="button" draggable
+                          onDragStart={() => { draggedTileRef.current = tile.id; }} onDragEnd={() => { draggedTileRef.current = null; }}
+                          onClick={() => { const index = scrambleSlots.findIndex(t => !t); if (index >= 0) placeScrambleTile(tile.id, index); }}
+                          className="h-14 w-12 rounded-xl border-2 border-violet-300 bg-violet-100 text-2xl font-bold uppercase text-violet-900">{tile.letter}</button>)}
                       </div>
+                    )}
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <button type="button" disabled={hintUsed} onClick={useHint} className="btn btn-secondary">{hintUsed ? "Hint used" : "Hint"}</button>
+                      {landedSegment.id === "spell" && <button type="button" onClick={backspaceLetter} className="btn btn-secondary">Backspace</button>}
+                      <button type="button" onClick={clearLetters} className="btn btn-secondary">Clear</button>
+                      <button type="button" onClick={checkLetters} className="btn btn-primary">Check</button>
                     </div>
-                    {scrambleAnswerRevealed && <div className="text-center text-sm font-bold text-[var(--color-accent)]">Answer: {currentCard.word}</div>}
                   </div>
                 ) : (
-                  <div style={{ fontFamily: "var(--font-comic-neue), 'Comic Sans MS', 'Comic Sans', cursive" }} className="spin-speak-prompt font-bold text-[var(--color-text-main)]">
+                  <div style={{ fontFamily: "var(--font-comic-neue), 'Comic Sans MS', cursive" }} className="spin-speak-prompt font-bold text-[var(--color-text-main)]">
                     {showCardWord && currentCard ? currentCard.word : "Ready to spin"}
                   </div>
                 )}
@@ -615,7 +679,7 @@ export default function SpinAndSpeakPage() {
                   </div>
                   {timerActive && (
                     <>
-                      <button onClick={onCorrect} className="btn btn-primary px-4 py-2 font-bold shadow">Correct</button>
+                      {(landedSegment?.id === "read" || landedSegment?.id === "act") && <button onClick={onCorrect} className="btn btn-primary px-4 py-2 font-bold shadow">Correct</button>}
                       <button onClick={onPass} className="btn btn-secondary px-4 py-2 font-semibold shadow">Pass</button>
                       <button onClick={teacherEndTimerEarly} className="btn btn-secondary px-3 py-2 text-sm">End early</button>
                     </>
@@ -638,7 +702,7 @@ export default function SpinAndSpeakPage() {
         />
       )}
 
-      {showSpellHint && (
+      {false && showSpellHint && (
         <div className="fixed inset-0 z-[80] flex items-start justify-center p-6 pt-28 pointer-events-none">
           <div
             className="pointer-events-auto flex max-w-sm items-start gap-4 rounded-2xl border border-indigo-200 bg-white px-5 py-4 text-left shadow-2xl"
@@ -650,6 +714,18 @@ export default function SpinAndSpeakPage() {
               <div className="mt-1 text-sm text-slate-600">Click a box to reveal that letter. Click anywhere to dismiss.</div>
             </div>
             <button type="button" onClick={() => setShowSpellHint(false)} className="rounded-lg px-2 py-1 text-lg font-black text-slate-500 hover:bg-slate-100" aria-label="Close spelling hint">×</button>
+          </div>
+        </div>
+      )}
+
+      {failureAnswer !== null && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/35 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="round-feedback-title" className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-2xl">
+            <svg viewBox="0 0 64 64" className="mx-auto mb-3 h-16 w-16" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#f4e6cd" stroke="#9a7545" strokeWidth="2"/><circle cx="22" cy="25" r="3" fill="#745634"/><circle cx="42" cy="25" r="3" fill="#745634"/><path d="M20 44 Q32 32 44 44" fill="none" stroke="#745634" strokeWidth="3" strokeLinecap="round"/></svg>
+            <h2 id="round-feedback-title" className="text-3xl font-bold text-[var(--color-text-main)]">Good try!</h2>
+            <p className="mt-4 text-sm text-slate-600">Correct answer</p>
+            <p className="mb-6 text-2xl font-bold">{failureAnswer}</p>
+            <button autoFocus type="button" onClick={() => { if (failureAnswer !== null && !nextTeamRef.current) { nextTeamRef.current = true; setFailureAnswer(null); resolveTurn(); } }} className="btn btn-primary min-h-12 px-8">Next Team</button>
           </div>
         </div>
       )}
