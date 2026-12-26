@@ -1,5 +1,13 @@
 # Classendo production baseline and development workflow
 
+## Current production release — Final PDF diagnostic removal, 26 December 2026
+
+- Application source `60c475d1089289b69951eb5190e1e2b04cd6f2a1` is live as READY deployment `dpl_97EQtycZABhbV5Tihig93BZUCAqU` on both `classendo.com` and `www.classendo.com`. Protected staging deployment `dpl_7sJYaLidWG6nAEyhv53ifebyFQK4` used the same source.
+- The guarded release checks, release suite, TypeScript, lint and Google guard passed. Candidate public routes returned 200 and unauthenticated PDF export returned 401. Both live aliases and public smoke routes were verified after promotion.
+- Compatible rollback `dpl_392ker3B62viNnUptAjwgAJUdLce` is READY with source `048aff8f067783462da16a84e800430074674f72`. For a critical regression run `vercel rollback dpl_392ker3B62viNnUptAjwgAJUdLce --scope classendo` and verify both aliases. The immediately preceding deployment contained temporary diagnostics.
+- Application code matches the pre-diagnostic source, including removal of the temporary PDF resource instrumentation. Persistent vocabulary learning remains disabled. No environment, database, Storage or membership changes were made. The underlying PDF failure remains unresolved; no permanent fix was deployed.
+- See [diagnostic evidence](worksheet-pdf-production-diagnostics-2026-12-26.md) and the [engineering proposal](worksheet-pdf-engineering-proposal-2026-12-26.md). Documentation commits after the application source do not identify a new deployment.
+
 ## Current production release — PDF diagnostic removal, 26 December 2026
 
 Application source `048aff8f067783462da16a84e800430074674f72` is live as `dpl_392ker3B62viNnUptAjwgAJUdLce` on both production domains. Its application tree matches the prior release source `71f45d1299b8427607f81bd102243a9e36367536`; this release removes the owner-approved temporary PDF diagnostics, not the underlying PDF bug. The pre-diagnostic deployment `dpl_GUkcfuiR5PMNKz8hTh73XH7iuC9K` remains READY as a compatible application rollback candidate. The temporary diagnostic deployment was `dpl_B8U1JupvozYZa9mWxVVoChRkDC1i`. Staging `dpl_ANT1uD8rGdASLGakJkMWUKK4krnf` used the same removal commit and remains protected. The guarded preflight, release suite, TypeScript, lint and Google guard passed; both live aliases and public routes passed smoke checks. Persistent vocabulary learning remains disabled. No environment or database changes were made. See [diagnostic evidence](worksheet-pdf-production-diagnostics-2026-12-26.md); the PDF export failure remains unresolved.
