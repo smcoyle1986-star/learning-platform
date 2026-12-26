@@ -340,9 +340,9 @@ export default function ConnectFourPage({ demo = false }: { demo?: boolean }) {
   const [showSettings, setShowSettings] = useState<boolean>(!demo);
   const [showNoCardsModal, setShowNoCardsModal] = useState<boolean>(false);
   const [aiLevel, setAiLevel] = useState<AiLevel>("none");
-  const [firstToWins, setFirstToWins] = useState<number>(3);
-  const [boardCols, setBoardCols] = useState<number>(DEFAULT_COLS);
-  const [boardRows, setBoardRows] = useState<number>(DEFAULT_ROWS);
+  const [firstToWins] = useState<number>(3);
+  const [boardCols] = useState<number>(DEFAULT_COLS);
+  const [boardRows] = useState<number>(DEFAULT_ROWS);
 
   // runtime
   const [board, setBoard] = useState<Cell[][]>(() => createEmptyBoard(DEFAULT_ROWS, DEFAULT_COLS));
@@ -987,21 +987,7 @@ export default function ConnectFourPage({ demo = false }: { demo?: boolean }) {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <GameSettingsModal onClose={() => setShowSettings(false)} className="max-w-3xl">
                 <h2 className="text-xl font-bold mb-3">Connect Four — Settings</h2>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-sm font-medium mb-2">Board</div>
-                    <div className="flex items-center gap-2">
-                      <label className="text-sm">Cols</label>
-                      <input type="number" min={5} max={12} value={boardCols} onChange={(e) => setBoardCols(Number(e.target.value || DEFAULT_COLS))} className="w-20 border px-2 py-1 rounded" />
-                      <label className="text-sm">Rows</label>
-                      <input type="number" min={4} max={10} value={boardRows} onChange={(e) => setBoardRows(Number(e.target.value || DEFAULT_ROWS))} className="w-20 border px-2 py-1 rounded" />
-                    </div>
-                    <div className="mt-3">
-                      <div className="text-sm font-medium">First to (match wins)</div>
-                      <input type="number" min={1} max={10} value={firstToWins} onChange={(e) => setFirstToWins(Number(e.target.value || 3))} className="w-20 border px-2 py-1 rounded" />
-                    </div>
-                  </div>
-
+                <div className="space-y-4">
                   <div>
                     <div className="text-sm font-medium mb-2">Opponent</div>
                     <div className="flex gap-2 mb-3">
