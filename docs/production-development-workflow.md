@@ -1,6 +1,16 @@
 # Classendo production baseline and development workflow
 
-## Authoritative production baseline — Flashcards release, 26 December 2026
+## Authoritative production baseline — Lesson previews and navigation, 26 December 2026
+
+- Released application source: `77bdea6c2a91826d4f723f035002aa7b2e45abcc`.
+- Production deployment: `dpl_9rX4Ja3DoHskBR9JhJYnQpkAEfaJ`, READY and assigned to `classendo.com` and `www.classendo.com`.
+- Immediate rollback candidate: `dpl_8HnqtoYEem6v4bhBuWyCjPGj5Ebh`, READY with source `d16f2e44bd84103fae1a0840449fd43f5164926d`. If a critical regression occurs, run `vercel rollback dpl_8HnqtoYEem6v4bhBuWyCjPGj5Ebh --scope classendo` and verify both live aliases.
+- Approved staging deployment `dpl_FQ1ze3HDXewFuT1CH8J97GaF9RKB` used the same source. Production was rebuilt with production configuration and promoted after approval.
+- Persistent learning remains disabled. No database, authentication, Storage or membership configuration changes were made.
+- The authoritative development branch remains GitHub `codex/production-baseline`. Its documentation commits may follow the released application SHA. Start future work from the branch tip and verify the live source.
+- See [release verification](lesson-preview-navigation-release.md) for smoke checks and limitations.
+
+## Previous production baseline — Flashcards release, 26 December 2026
 
 - Released application source: `d16f2e44bd84103fae1a0840449fd43f5164926d`.
 - Production deployment: `dpl_8HnqtoYEem6v4bhBuWyCjPGj5Ebh`, READY in `learning-platform`, verified on `classendo.com` and `www.classendo.com`.
