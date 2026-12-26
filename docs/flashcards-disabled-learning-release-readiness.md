@@ -28,3 +28,12 @@ The existing production guard requires the branded staging deployment to match t
 Before final approval, use an already verified Premium staging account for a real Creator upload and custom-card handoff, and two separately authenticated staging accounts for private/public access and ownership denial. Verify final print/export through an approved safe environment that supports it. Do not disable the staging PDF egress guard or change authentication to force these checks. Record the results and remove only test artifacts.
 
 No payment, authentication configuration, learning migration, or production deployment was initiated.
+
+## Final staging verification — 26 December 2026
+
+- Corrected only the owner's existing staging Classendo verification timestamp after checking the matching email-provider identity. The existing trial and saved data were retained. A synthetic Creator PNG uploaded successfully, its custom card was saved and added to the tray, and Classroom displayed all eight cards including the custom image.
+- The owner created and signed into a separate Free staging account. The owner saved distinct private and public QA lessons. In the second authenticated session, Community search listed the public QA lesson and omitted the private one. The private Flashcards edit link did not restore the owner's cards. Community displayed the expected Free-plan restriction. This verifies the UI access boundary, with no cross-account mutation attempted.
+- Archived both QA lessons through My Page and restored the original seven-card tray. The synthetic Creator upload remains in the owner's staging library because image deletion is irreversible.
+- The owner confirmed a successful physical PDF print. Existing isolated PDF output evidence was reused. The affected PDF and export implementation is unchanged from the reviewed source. The staging PDF egress guard remains enabled and server-side staging PDF generation was not tested.
+- Existing authenticated Word download, entitlement, search and release-suite evidence remains valid. The application tree is unchanged from reviewed commit `1457d32fd5037cfa3f779ba739cf7608a4087b68`; subsequent changes are documentation and release controls only. The guarded staging script can reuse that evidence only when its application-tree comparison passes.
+- Persistent learning remains disabled. No learning migrations or secrets are needed for this release. Production deployment remains subject to explicit approval of the exact staged commit.
