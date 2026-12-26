@@ -757,7 +757,7 @@ function buildCrosswordHtml(cards: LessonCard[], draft: WorksheetDraft, options:
         <p class="worksheet-instructions">${escapeHtml(draft.instructions)}</p>
       </div>
       <div class="crossword-stage ${singleClueRow ? "crossword-stage-large" : ""}">
-        <div class="crossword-panel" style="--cw-cell-size:${cellSize}px;">${gridRows.join("")}</div>
+        <div class="crossword-panel" style="--cw-preferred-cell:${cellSize}px;--cw-width:${layout.width};--cw-height:${layout.height};">${gridRows.join("")}</div>
       </div>
       <div class="clue-section ${singleClueRow ? "clue-section-compact" : ""}">
         <div class="clue-grid" style="--clue-columns:${clueColumns}; --clue-rows:${clueRows};">${clueCards}</div>
@@ -1711,18 +1711,24 @@ export function buildWorksheetDocumentHtml(
             width: 100%;
           }
           .crossword-stage {
-            flex: 1 1 auto;
+            flex: 1 1 0;
             min-height: 0;
+            container-type: size;
             display: flex;
             align-items: center;
             justify-content: center;
             width: 100%;
+            box-sizing: border-box;
             padding: 4mm 0 2mm;
           }
           .crossword-panel {
+            /* Fit both axes inside the space left after the heading and clues.
+               Keep the clue images at their normal size. */
+            --cw-cell-size: min(var(--cw-preferred-cell), calc((100cqw - 22px) / var(--cw-width)), calc((100cqh - 22px) / var(--cw-height)));
             display: flex;
             flex-direction: column;
             gap: 0;
+            flex: none;
             width: fit-content;
             max-width: 100%;
             padding: 10px;
@@ -1732,8 +1738,11 @@ export function buildWorksheetDocumentHtml(
           }
           .cw-row {
             display: flex;
+            flex: none;
           }
           .cw-cell {
+            box-sizing: border-box;
+            flex: none;
             width: var(--cw-cell-size);
             height: var(--cw-cell-size);
             border: 1px solid #cbd5e1;
@@ -2074,8 +2083,12 @@ export function buildWorksheetDocumentHtml(
               min-height: auto;
               padding: 22px;
             }
-            .clue-grid {
-              grid-template-columns: repeat(4, minmax(0, 1fr));
+            .worksheet-page:has(.crossword-stage) {
+              width: ${pageWidth};
+              height: ${pageHeight};
+            }
+            .worksheet-shell:has(.crossword-stage) {
+              padding: 10px 12px 4px;
             }
             .matching-nav {
               width: 40px;
