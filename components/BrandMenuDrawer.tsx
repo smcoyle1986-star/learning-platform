@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ChevronDown, LayoutDashboard, X } from "lucide-react";
+import NavigationMoreIcon from "@/components/NavigationMoreIcon";
+import { useDismissibleDisclosure } from "@/lib/brand/useDismissibleDisclosure";
 import { useAuth } from "@/components/AuthProvider";
 import { AdministratorBadge } from "@/components/admin/AdministratorBadge";
 import { useBrandMenu } from "@/components/BrandMenuContext";
@@ -14,7 +16,7 @@ import { resolveBrandTheme } from "@/lib/brand/theme";
 import { isFreeResourcesRoute, moreLinks, navigationLinks } from "@/lib/brand/home-navigation";
 import styles from "./home-navigation.module.css";
 
-function DrawerLink({ href, label, close, hoverColour }: { href: string; label: string; close: () => void; hoverColour: string }) {
+function DrawerLink({ href, label, close, hoverColour, showIcon = false }: { href: string; label: string; close: () => void; hoverColour: string; showIcon?: boolean }) {
   const theme = resolveBrandTheme(href);
   return (
     <Link
@@ -22,14 +24,14 @@ function DrawerLink({ href, label, close, hoverColour }: { href: string; label: 
       onClick={close}
       className={`flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 transition ${hoverColour}`}
     >
-      <div
+      {showIcon ? <NavigationMoreIcon href={href} /> : <div
         aria-hidden="true"
         className="h-6 w-6 flex-shrink-0 rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
         style={{
           background: `linear-gradient(180deg, rgba(255,255,255,0.9), ${theme.circle})`,
           borderColor: theme.circleBorder,
         }}
-      />
+      />}
       <span className="text-sm font-medium text-gray-800">{label}</span>
     </Link>
   );
@@ -70,6 +72,7 @@ function FaceBadge({ mood }: { mood: "happy" | "sad" }) {
 
 export default function BrandMenuDrawer() {
   const pathname = usePathname();
+  const moreRef = useDismissibleDisclosure();
   const hoverColour = isFreeResourcesRoute(pathname) ? "hover:bg-blue-50" : "hover:bg-[#edf3e9]";
   const { isOpen, close } = useBrandMenu();
   const { user, profile, loading } = useAuth();
@@ -93,7 +96,7 @@ export default function BrandMenuDrawer() {
     document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape" && !event.defaultPrevented) close();
     };
     document.addEventListener("keydown", onKeyDown);
 
@@ -190,12 +193,12 @@ export default function BrandMenuDrawer() {
           <nav className="flex flex-col gap-4" aria-label="Main navigation">
             <div className="flex flex-col gap-2">
               {navigationLinks.map((item) => <DrawerLink key={item.href} {...item} close={close} hoverColour={hoverColour} />)}
-              <details key={pathname} className="group">
+              <details ref={moreRef} key={pathname} className="group">
                 <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-800 [&::-webkit-details-marker]:hidden ${hoverColour}`}>
                   More <ChevronDown aria-hidden="true" size={16} className="group-open:rotate-180" />
                 </summary>
-                <div className="ml-3 mt-2 grid gap-2">
-                  {moreLinks.map((item) => <DrawerLink key={item.href} {...item} close={close} hoverColour={hoverColour} />)}
+                <div className="mt-2 grid gap-1 rounded-2xl border border-[#d5e2d0] bg-[#fbfdf9] p-2">
+                  {moreLinks.map((item) => <DrawerLink key={item.href} {...item} close={close} hoverColour={hoverColour} showIcon />)}
                 </div>
               </details>
               <Link
