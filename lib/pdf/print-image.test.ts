@@ -17,3 +17,18 @@ test("signed and foreign sources remain unchanged", () => {
   const url = "https://example.com/storage/v1/object/sign/private/image.png?token=x";
   assert.deepEqual(publicV4PrintSource(url), { original: url, variants: [] });
 });
+
+test("public V4 policy retains originals when 480px is insufficient", () => {
+  const previous = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://synthetic.supabase.co";
+  try {
+    const url = "https://synthetic.supabase.co/storage/v1/object/public/vocab-images/test.png";
+    const source = publicV4PrintSource(url);
+    assert.deepEqual(source.variants.map(v => v.maxSide), [480]);
+    assert.equal(selectPrintImage(source, { width: 320, height: 320 }, original, "contain"), url);
+    assert.notEqual(selectPrintImage(source, { width: 110, height: 110 }, original, "contain"), url);
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = previous;
+  }
+});

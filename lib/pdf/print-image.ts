@@ -31,7 +31,9 @@ export function publicV4PrintSource(original: string): PrintImageSource {
     if (url.origin !== configured.origin || url.search || url.hash ||
         !url.pathname.startsWith("/storage/v1/object/public/vocab-images/") ||
         /\/(derived|fixtures|phonics)\//i.test(url.pathname)) return fallback;
-    const variants = [480, 1024].flatMap(maxSide => {
+    // The measured 1024px candidates provided no reliable PDF-size benefit.
+    // Keep the original when 480px cannot meet the print density.
+    const variants = [480].flatMap(maxSide => {
       const variant = getStaticVocabularyImageUrl(original, maxSide);
       return variant ? [{ url: variant, maxSide }] : [];
     });
@@ -59,8 +61,7 @@ export async function optimisePrintImages(page: Page) {
     { width: img.naturalWidth, height: img.naturalHeight },
     img.fit,
   ));
-  const changed = await page.locator("img").evaluateAll(async (elements, urls) => {
-    const changed: number[] = [];
+  await page.locator("img").evaluateAll(async (elements, urls) => {
     await Promise.all(elements.map(async (element, index) => {
       const img = element as HTMLImageElement;
       const url = urls[index];
@@ -74,27 +75,11 @@ export async function optimisePrintImages(page: Page) {
         ]);
         if (probe.naturalWidth && probe.naturalHeight) {
           img.src = url;
-          changed.push(index);
           await img.decode().catch(() => undefined);
         }
       } catch {
         // Keep the authorised original when the derivative is unavailable.
       }
     }));
-    return changed;
   }, candidates);
-  return {
-    hasLargeVariant: changed.some(index => sources[index].variants.some(variant => variant.url === candidates[index] && variant.maxSide > 480)),
-    originals: changed.map(index => ({ index, src: images[index].src })),
-  };
-}
-
-export async function restorePrintImages(page: Page, originals: { index: number; src: string }[]) {
-  await page.locator("img").evaluateAll(async (elements, sources) => {
-    await Promise.all(sources.map(async ({ index, src }) => {
-      const img = elements[index] as HTMLImageElement;
-      img.src = src;
-      await img.decode().catch(() => undefined);
-    }));
-  }, originals);
 }

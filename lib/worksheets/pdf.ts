@@ -1,4 +1,4 @@
-import { optimisePrintImages, restorePrintImages } from "@/lib/pdf/print-image";
+import { optimisePrintImages } from "@/lib/pdf/print-image";
 import { LessonCard } from "@/lib/lessons/types";
 import { withPdfWorkspace } from "@/lib/pdf/workspace";
 import { buildWorksheetPreviewHtml } from "@/lib/worksheets/export";
@@ -23,7 +23,7 @@ async function renderHtmlToPdfBuffer(html: string, landscape: boolean) {
     await page.setContent(html, { waitUntil: "load" });
     await page.emulateMedia({ media: "print" });
     await page.waitForLoadState("networkidle").catch(() => undefined);
-    const selection = await optimisePrintImages(page);
+    await optimisePrintImages(page);
     await page.waitForTimeout(200);
 
     const pdfOptions = {
@@ -33,13 +33,7 @@ async function renderHtmlToPdfBuffer(html: string, landscape: boolean) {
       preferCSSPageSize: true,
       margin: { top: "0", right: "0", bottom: "0", left: "0" },
     };
-    const optimized = await page.pdf(pdfOptions);
-    // Chromium can encode large transparent WebP images much less efficiently.
-    // Compare the actual PDFs for 1024px candidates before returning one.
-    if (!selection.hasLargeVariant) return optimized;
-    await restorePrintImages(page, selection.originals);
-    const original = await page.pdf(pdfOptions);
-    return optimized.length < original.length ? optimized : original;
+    return await page.pdf(pdfOptions);
   });
 }
 

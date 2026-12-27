@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { withPdfWorkspace } from "../lib/pdf/workspace";
-import { optimisePrintImages, restorePrintImages } from "../lib/pdf/print-image";
+import { optimisePrintImages } from "../lib/pdf/print-image";
 import { buildWorksheetPreviewHtml } from "../lib/worksheets/export";
 import { DEFAULT_WORKSHEET_DRAFT, WORKSHEET_TYPES } from "../lib/worksheets/types";
 import { buildPrintableHtml } from "../lib/printables/export";
@@ -52,17 +52,11 @@ async function measure(name: string, html: string, landscape: boolean, save: boo
       await page.setViewportSize(landscape ? { width: 1123, height: 794 } : { width: 794, height: 1123 });
       await page.emulateMedia({ media: "print" });
       await page.setContent(html, { waitUntil: "load" });
-      const selection = optimized ? await optimisePrintImages(page) : null;
+      if (optimized) await optimisePrintImages(page);
       const during = await free();
       const result = await page.pdf({ format: letter ? "letter" : "A4", landscape, printBackground: true, preferCSSPageSize: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
-      let chosen = result;
-      if (selection?.hasLargeVariant) {
-        await restorePrintImages(page, selection.originals);
-        const original = await page.pdf({ format: letter ? "letter" : "A4", landscape, printBackground: true, preferCSSPageSize: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
-        if (original.length < chosen.length) chosen = original;
-      }
-      results.push({ name, optimized, bytes: chosen.length, elapsedMs: Math.round(performance.now() - start), freeBefore: before, freeDuring: during });
-      return chosen;
+      results.push({ name, optimized, bytes: result.length, elapsedMs: Math.round(performance.now() - start), freeBefore: before, freeDuring: during });
+      return result;
     });
     if (save) await writeFile(join(output, `${name}-${optimized ? "after" : "before"}.pdf`), pdf);
   }
