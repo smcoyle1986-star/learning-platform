@@ -1,3 +1,4 @@
+import { PdfRenderUnavailable } from "@/lib/pdf/workspace";
 import { after, NextRequest, NextResponse } from "next/server";
 
 import { canAccessWorksheetType, getBillingAccessForUser } from "@/lib/billing/access";
@@ -87,6 +88,9 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error: unknown) {
+    if (error instanceof PdfRenderUnavailable) {
+      return NextResponse.json({ error: error.message }, { status: 503, headers: { "Retry-After": "5" } });
+    }
     console.error("Failed to export worksheet PDF:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to export worksheet PDF." },

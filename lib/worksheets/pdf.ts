@@ -1,5 +1,5 @@
 import { LessonCard } from "@/lib/lessons/types";
-import { launchPdfBrowser } from "@/lib/pdf/browser";
+import { withPdfWorkspace } from "@/lib/pdf/workspace";
 import { buildWorksheetPreviewHtml } from "@/lib/worksheets/export";
 import { WorksheetDraft } from "@/lib/worksheets/types";
 
@@ -15,14 +15,9 @@ function escapeFileName(value: string) {
 }
 
 async function renderHtmlToPdfBuffer(html: string, landscape: boolean) {
-  const browser = await launchPdfBrowser();
-
-  try {
-    const page = await browser.newPage({
-      viewport: landscape
-        ? { width: 1600, height: 1000 }
-        : { width: 1200, height: 1700 },
-    });
+  return withPdfWorkspace(async (context) => {
+    const page = await context.newPage();
+    await page.setViewportSize(landscape ? { width: 1123, height: 794 } : { width: 794, height: 1123 });
 
     await page.setContent(html, { waitUntil: "load" });
     await page.emulateMedia({ media: "print" });
@@ -36,9 +31,7 @@ async function renderHtmlToPdfBuffer(html: string, landscape: boolean) {
       preferCSSPageSize: true,
       margin: { top: "0", right: "0", bottom: "0", left: "0" },
     });
-  } finally {
-    await browser.close();
-  }
+  });
 }
 
 export async function createWorksheetPdfBuffer(
