@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAccountWithinVerificationGrace } from "@/lib/auth/server-verification";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 
@@ -11,9 +12,7 @@ async function handle(request: NextRequest, method: "GET" | "POST" | "PATCH" | "
     if (!user) return reply({ error: "Sign in to organise lessons." }, 401);
     const db = getSupabaseAdmin();
     if (method !== "GET") {
-      const { data: allowed, error } = await db.rpc("classendo_account_within_verification_grace", { target_user_id: user.id });
-      if (error) throw error;
-      if (!allowed) return reply({ error: "Verify your email to continue." }, 403);
+      if (!await isAccountWithinVerificationGrace(request, user.id)) return reply({ error: "Verify your email to continue." }, 403);
       const body = await request.json().catch(() => null) as { id?: string; name?: string } | null;
       if (!body || (method !== "POST" && !uuid.test(body.id ?? ""))) return reply({ error: "Invalid folder." }, 400);
       const name = typeof body.name === "string" ? body.name.trim() : "";

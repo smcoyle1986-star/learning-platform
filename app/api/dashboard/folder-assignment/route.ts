@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAccountWithinVerificationGrace } from "@/lib/auth/server-verification";
 import { getRequestUser } from "@/lib/server/request-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 
@@ -13,9 +14,7 @@ export async function PUT(request: NextRequest) {
     if (!body || typeof body.lessonId !== "string" || !uuid.test(body.lessonId) ||
       !(body.folderId === null || typeof body.folderId === "string" && uuid.test(body.folderId))) return reply({ error: "Invalid assignment." }, 400);
     const db = getSupabaseAdmin();
-    const grace = await db.rpc("classendo_account_within_verification_grace", { target_user_id: user.id });
-    if (grace.error) throw grace.error;
-    if (!grace.data) return reply({ error: "Verify your email to continue." }, 403);
+    if (!await isAccountWithinVerificationGrace(request, user.id)) return reply({ error: "Verify your email to continue." }, 403);
     const { error } = await db.rpc("set_lesson_folder", { p_user_id: user.id, p_lesson_id: body.lessonId, p_folder_id: body.folderId });
     if (error?.code === "P0002") return reply({ error: "Lesson or folder not found." }, 404);
     if (error) throw error;

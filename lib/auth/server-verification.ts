@@ -4,7 +4,8 @@ import { resolveVerificationGrace } from "@/lib/auth/verification-grace";
 import { isVerifiedGoogleAuthUser } from "@/lib/auth/google-auth-state";
 import { getOptionalEnv } from "@/lib/server/env";
 import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
-import type { User } from "@supabase/supabase-js";
+import { createClient, type User } from "@supabase/supabase-js";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -83,4 +84,20 @@ export async function requireVerifiedClassendoEmail(userId: string, authenticate
 export function makeVerificationToken() {
   const token = randomBytes(32).toString("base64url");
   return { token, hash: createHash("sha256").update(token).digest("hex") };
+}
+
+// The grace RPC checks auth.uid(). Run it with the caller's verified session
+// so the database can enforce the same ownership check for bearer and cookie requests.
+export async function isAccountWithinVerificationGrace(request: Request, userId: string) {
+  const authorization = request.headers.get("authorization");
+  const client = authorization?.startsWith("Bearer ")
+    ? createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } },
+      )
+    : await createServerSupabaseClient();
+  const { data, error } = await client.rpc("classendo_account_within_verification_grace", { target_user_id: userId });
+  if (error) throw error;
+  return data === true;
 }
