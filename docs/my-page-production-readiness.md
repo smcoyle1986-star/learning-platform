@@ -1,0 +1,27 @@
+# My Page production readiness
+
+## Status
+
+Design and functionality approved in staging. No production deployment or migration has been performed. Persistent vocabulary learning must remain disabled. No further performance work is planned for this release.
+
+## Verification
+
+- Guarded staging release suite, production safeguard tests, TypeScript, focused lint and Google critical-feature guard passed on application source `04bf52c79b475284f64de8158889abe28ffc6a8e`.
+- Synthetic Free, Premium and Classendo-unverified staging accounts exercised folder creation, moves, save/update, duplicate conflict, Community copy and folder location, cross-account denial, private image access and unauthorized image reuse. Concurrent Community copies returned copied/already_saved. Three concurrent sixth/seventh Free save attempts returned one success and one denial each. Synthetic artifacts were cleaned up.
+- Rollback-only staging SQL exercised a Premium-to-Free downgrade, six active assignments, stable repeat reconciliation and rejection of another save. A focused application test covers active/expired trials, downgrade, and already-assigned Free access. A direct trial-date mutation was rejected by the existing database protection, so expiry was verified at application-test level, not by altering protected trial dates.
+- The genuine Classendo-unverified staging account remained subject to the existing pending/grace behavior and publishing restriction. The 21-day policy is pending activation in application logic. No production verification policy was changed.
+- Shared tray browser coverage used local synthetic fixtures for Flashcards, Classroom, Games, Worksheets and Printables, including edit/return and responsive visibility. The older full tray fixture script's account-switch portion could not run because its expected 'Test as' control is absent. Authenticated staging API checks cover membership and ownership separately.
+- Local browser PDF downloads passed for Matching, Crossword and Print Cards. Complete PDF bytes were checked against the responses, with independent pdfinfo parsing when available.
+- Google OAuth recognition is covered by existing automated tests. A real Google browser sign-in was not verified because no authorized Google test identity/session was available. Complete that check with an authorized Google test user when available.
+
+## Production preflight and migration order
+
+1. Obtain explicit owner approval for the exact source SHA and separately for production database changes. Recheck live deployment, both aliases, source ancestry, staging project and exact staged source. The production deployment observed during this review was `dpl_7PbPA2nBsT1WFRNQPx2njC2sr4dQ`, source `7a06c5c81f3fc7fae4f32f3061dd1ef88c763909`. Refresh these values immediately before release.
+2. Verify production Supabase project `tsccyjrniiamnwgrtvpw` and take/verify a current recoverable database backup. Dashboard showed a daily backup dated 27 December 2026 21:44:54 UTC; PITR was not enabled. This is not a restore test. Database backups exclude Storage object contents. Confirm separate object recovery and retention before any destructive recovery. Record backup ID, timestamp and recovery owner securely.
+3. Recheck schema and function signatures. Existing production save/copy, dashboard metadata/count and locked-ID functions were present. Folder tables and RPCs were absent. Review the SQL against the live schema and check for conflicting objects. The three files contain non-idempotent CREATE statements; stop if partially applied.
+4. Apply in order with separate transaction success checks: `supabase/sql/personal-lesson-folders.sql`, `supabase/sql/personal-lesson-folder-queries.sql`, then `supabase/sql/personal-folder-community-copy.sql`. Verify RLS, grants, ownership foreign keys, function signatures and a synthetic smoke test. Do not apply unrelated SQL or activate verification policy.
+5. Follow [the release workflow](production-development-workflow.md). Push the approved exact source to the durable remote feature branch, use a clean candidate checkout, and run `node scripts/deploy-production.mjs --check <checkout>`. The guard requires the branded staging alias to match the exact candidate. After approval, use the exact SHA with `CLASSENDO_PRODUCTION_APPROVED_COMMIT` and `--deploy`. Build a production-configured unaliased candidate, smoke-test it, then promote under the approved release scope. Verify both live aliases, affected routes, security and disabled persistent learning.
+6. If a regression occurs, verify the former production deployment is READY and compatible, then roll back the application using the recorded deployment ID and verify both aliases. The new folder schema is additive; retain it and its data during application rollback. Confirm old application reads/writes against the expanded schema in staging first. Do not drop tables or restore a backup as routine rollback. Database restore requires separate approval and may lose subsequent writes.
+7. Record verification evidence and run `node scripts/finalize-production-release.mjs --verified <deployment-id> <evidence-reference>`. Release is incomplete until the owner explicitly approves finalisation and the guarded `--approve` command is run with `CLASSENDO_PRODUCTION_FINAL_APPROVED_DEPLOYMENT` set to that ID. Update the durable release baseline and workflow ledger only after successful verification and finalisation.
+
+No credentials or tokens belong in this record.

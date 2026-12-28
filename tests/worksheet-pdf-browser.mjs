@@ -109,6 +109,25 @@ try {
     } else if (parsed.error.code !== "ENOENT") throw parsed.error;
     console.log(`PASS ${type}: ${bytes.length} complete bytes, ${pages} pages`);
   }
+  await page.goto(appOrigin+"/printables", {waitUntil:"domcontentloaded",timeout:60000});
+  const [printResponse, printDownload] = await Promise.all([
+    page.waitForResponse(r => r.url().endsWith("/api/printables/export-pdf") && r.request().method()==="POST", {timeout:90000}),
+    page.waitForEvent("download",{timeout:90000}),
+    page.getByRole("button",{name:"Export PDF"}).click({timeout:30000}),
+  ]);
+  assert.equal(printResponse.status(),200);
+  assert.match(printResponse.headers()["content-type"],/application\/pdf/);
+  assert.equal(await printDownload.failure(),null);
+  const printBytes=await readFile(await printDownload.path());
+  assert.deepEqual(printBytes,await printResponse.body());
+  assert.equal(printBytes.subarray(0,5).toString(),"%PDF-");
+  assert.ok(printBytes.toString("latin1").trimEnd().endsWith("%%EOF"));
+  const printParsed=spawnSync("pdfinfo",[await printDownload.path()],{encoding:"utf8"});
+  if (!printParsed.error) {
+    assert.equal(printParsed.status,0,printParsed.stderr);
+    assert.match(printParsed.stdout,/Pages:\s+[1-9]\d*/);
+  } else if (printParsed.error.code !== "ENOENT") throw printParsed.error;
+  console.log(`PASS Print Cards: ${printBytes.length} complete bytes`);
   await context.close();
 } catch (error) {
   if (page) console.error((await page.locator("body").innerText().catch(()=>"")).slice(-5000));
