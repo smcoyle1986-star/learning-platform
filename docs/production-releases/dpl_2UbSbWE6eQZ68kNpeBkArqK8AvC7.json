@@ -6,5 +6,6 @@
   "tree": "be1c6e29546e6389c2f948f60aebda510fca5198",
   "baselineBefore": "91387f255be44c0d203cd39cabf55fc077791706",
   "rollback": "dpl_7PbPA2nBsT1WFRNQPx2njC2sr4dQ",
-  "state": "Production deployed — pending finalisation"
+  "state": "Production verified — awaiting owner approval",
+  "verification": "https://github.com/smcoyle1986-star/learning-platform/blob/88fea980796fa99e107f48a34ce4dffcdb3eea15/docs/my-page-production-verification-2026-12-28.md"
 }
