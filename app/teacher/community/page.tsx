@@ -2,15 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { FileSpreadsheet, Layers3 } from "lucide-react";
 
 import FolderSelector from "@/components/dashboard/workspace/FolderSelector";
-import CommunityControls from "@/components/community/CommunityControls";
+import CommunitySidebar from "@/components/community/CommunitySidebar";
+import CommunityToolbar from "@/components/community/CommunityToolbar";
 import type { PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import CommunityPreviewModal from "@/components/community/CommunityPreviewModal";
 import CommunitySetCard from "@/components/community/CommunitySetCard";
 import CommunityWorksheetCard from "@/components/community/CommunityWorksheetCard";
-import CommunityWorksheetControls from "@/components/community/CommunityWorksheetControls";
 import CommunityWorksheetPreviewModal from "@/components/community/CommunityWorksheetPreviewModal";
 import PageHeader from "@/components/navigation/PageHeader";
 import { hydrateCreatorLessonCards } from "@/lib/creator/client";
@@ -27,7 +26,7 @@ import { useAuth } from "@/components/AuthProvider";
 export default function CommunityPage() {
   const { user } = useAuth();
   const [libraryKind, setLibraryKind] = useState<CommunityLibraryKind>("lesson_sets");
-  const lessons = useCommunitySets();
+  const lessons = useCommunitySets(libraryKind === "lesson_sets");
   const worksheets = useCommunityWorksheets(libraryKind === "worksheets");
   const [copySet, setCopySet] = useState<typeof lessons.sets[number] | null>(null);
   const [copyFolder, setCopyFolder] = useState<string | null>(null);
@@ -118,38 +117,46 @@ export default function CommunityPage() {
         ]}
       />
 
-      <main className="mx-auto max-w-[1500px] px-4 pb-12 pt-4 md:px-6 md:pb-16 md:pt-6">
-        <div className="mb-5 flex justify-center">
-          <div className="inline-flex rounded-2xl border border-[#d7ddd1] bg-white p-1.5 shadow-sm" aria-label="Choose Community resource type">
-            <button type="button" onClick={() => setLibraryKind("lesson_sets")} aria-pressed={libraryKind === "lesson_sets"} className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${libraryKind === "lesson_sets" ? "bg-[var(--color-primary)] text-white shadow-sm" : "text-[var(--color-text-muted)] hover:bg-slate-50"}`}>
-              <Layers3 size={17} /> Card Sets
-            </button>
-            <button type="button" onClick={() => setLibraryKind("worksheets")} aria-pressed={libraryKind === "worksheets"} className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${libraryKind === "worksheets" ? "bg-[var(--color-primary)] text-white shadow-sm" : "text-[var(--color-text-muted)] hover:bg-slate-50"}`}>
-              <FileSpreadsheet size={17} /> Worksheets
-            </button>
-          </div>
-        </div>
-
+      <main className="mx-auto max-w-[1600px] px-4 pb-12 pt-3 md:px-6 md:pb-16 md:pt-4">
+        <div className="flex flex-col items-start gap-3 lg:flex-row lg:gap-5">
+          <CommunitySidebar kind={libraryKind} onKind={setLibraryKind}
+            contentType={libraryKind === "lesson_sets" ? lessons.contentType : worksheets.contentType}
+            onContentType={(value) => {
+              if (libraryKind === "lesson_sets") { lessons.setContentType(value); lessons.setPage(1); }
+              else { worksheets.setContentType(value); worksheets.setPage(1); }
+            }}
+            worksheetType={worksheets.worksheetType}
+            onWorksheetType={(value) => { worksheets.setWorksheetType(value); worksheets.setPage(1); }}
+          />
+          <div className="min-w-0 flex-1">
+            <h2 className="mb-2 text-xl font-semibold text-[#304034]">{libraryKind === "lesson_sets" ? "Shared Card Sets" : "Shared Worksheets"}</h2>
+            <CommunityToolbar kind={libraryKind}
+              query={libraryKind === "lesson_sets" ? lessons.query : worksheets.query}
+              sort={libraryKind === "lesson_sets" ? lessons.sort : worksheets.sort}
+              pageSize={libraryKind === "lesson_sets" ? lessons.pageSize : worksheets.pageSize}
+              totalCount={libraryKind === "lesson_sets" ? lessons.totalCount : worksheets.totalCount}
+              onQuery={(value) => {
+                if (libraryKind === "lesson_sets") { lessons.setQuery(value); lessons.setPage(1); }
+                else { worksheets.setQuery(value); worksheets.setPage(1); }
+              }}
+              onSort={(value) => {
+                if (libraryKind === "lesson_sets") { lessons.setSort(value); lessons.setPage(1); }
+                else { worksheets.setSort(value); worksheets.setPage(1); }
+              }}
+              onPageSize={(value) => {
+                if (libraryKind === "lesson_sets") { lessons.setPageSize(value); lessons.setPage(1); }
+                else { worksheets.setPageSize(value); worksheets.setPage(1); }
+              }}
+            />
         {libraryKind === "lesson_sets" ? (
           <>
-            <CommunityControls
-              query={lessons.query}
-              sort={lessons.sort}
-              totalCount={lessons.totalCount}
-              pageSize={lessons.pageSize}
-              contentType={lessons.contentType}
-              onQueryChange={lessons.setQuery}
-              onSortChange={(value) => { lessons.setSort(value); lessons.setPage(1); }}
-              onPageSizeChange={(value) => { lessons.setPageSize(value); lessons.setPage(1); }}
-              onContentTypeChange={(value) => { lessons.setContentType(value); lessons.setPage(1); }}
-            />
             <section>
               {lessons.loading ? (
                 <div className="py-24 text-center text-[var(--color-text-muted)]">Loading community sets…</div>
               ) : lessons.sets.length === 0 ? (
                 <EmptyState kind="lesson" />
               ) : (
-                <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4">
                   {lessons.sets.map((setItem) => (
                     <CommunitySetCard key={setItem.id} setItem={setItem} selected={selectedSetId === setItem.id} authorName={lessons.authors[setItem.user_id]} previewImage={lessons.previewImages[setItem.id]} isOwner={lessons.currentUserId === setItem.user_id} canAddToDashboard={lessons.canCopyToDashboard} onSelect={selectSetForTray} onPreview={lessons.openPreview} onAddToDashboard={requestCopy} onReport={lessons.reportSet} />
                   ))}
@@ -160,26 +167,13 @@ export default function CommunityPage() {
           </>
         ) : (
           <>
-            <CommunityWorksheetControls
-              query={worksheets.query}
-              sort={worksheets.sort}
-              totalCount={worksheets.totalCount}
-              pageSize={worksheets.pageSize}
-              worksheetType={worksheets.worksheetType}
-              contentType={worksheets.contentType}
-              onQueryChange={worksheets.setQuery}
-              onSortChange={(value) => { worksheets.setSort(value); worksheets.setPage(1); }}
-              onPageSizeChange={(value) => { worksheets.setPageSize(value); worksheets.setPage(1); }}
-              onWorksheetTypeChange={(value) => { worksheets.setWorksheetType(value); worksheets.setPage(1); }}
-              onContentTypeChange={(value) => { worksheets.setContentType(value); worksheets.setPage(1); }}
-            />
             <section>
               {worksheets.loading ? (
                 <div className="py-24 text-center text-[var(--color-text-muted)]">Loading community worksheets…</div>
               ) : worksheets.worksheets.length === 0 ? (
                 <EmptyState kind="worksheet" />
               ) : (
-                <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1500px]:grid-cols-4">
                   {worksheets.worksheets.map((worksheet) => (
                     <CommunityWorksheetCard key={worksheet.id} worksheet={worksheet} authorName={worksheets.authors[worksheet.userId]} isOwner={worksheets.currentUserId === worksheet.userId} canAddToDashboard={worksheets.canCopyToDashboard} onPreview={worksheets.setPreviewWorksheet} onOpenWorksheet={(worksheet) => openCommunityWorksheet(worksheet.id)} onAddToDashboard={worksheets.addToDashboard} />
                   ))}
@@ -189,6 +183,8 @@ export default function CommunityPage() {
             <Pagination page={worksheets.page} totalPages={worksheets.totalPages} onPageChange={worksheets.setPage} />
           </>
         )}
+          </div>
+        </div>
       </main>
 
       {libraryKind === "lesson_sets" ? (

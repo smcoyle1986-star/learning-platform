@@ -42,7 +42,7 @@ function normalizeCommunitySearchTerm(rawQuery: string) {
   return safeQuery;
 }
 
-export function useCommunitySets() {
+export function useCommunitySets(active = true) {
   const { access } = useBillingAccess();
   const [query, setQuery] = useState("");
   const [sets, setSets] = useState<CommunityLessonSet[]>([]);
@@ -67,6 +67,7 @@ export function useCommunitySets() {
   }, [totalCount, pageSize]);
 
   const fetchSets = useCallback(async () => {
+    if (!active) return;
     setLoading(true);
 
     try {
@@ -255,21 +256,13 @@ export function useCommunitySets() {
     } finally {
       setLoading(false);
     }
-  }, [contentType, page, pageSize, query, sort]);
+  }, [active, contentType, page, pageSize, query, sort]);
 
   useEffect(() => {
-    if (query.trim()) return;
-    void fetchSets();
-  }, [fetchSets, query]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setPage(1);
-      void fetchSets();
-    }, 250);
-
-    return () => clearTimeout(timeout);
-  }, [query, fetchSets]);
+    if (!active) return;
+    const timeout = window.setTimeout(() => void fetchSets(), query.trim() ? 250 : 0);
+    return () => window.clearTimeout(timeout);
+  }, [active, fetchSets, query]);
 
   useEffect(() => {
     if (!toast) return;

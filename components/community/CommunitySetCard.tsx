@@ -1,11 +1,11 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-
+import { Eye, Flag, Image as ImageIcon, Layers } from "lucide-react";
+import ActionMenu from "@/components/dashboard/workspace/ActionMenu";
 import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
-import { CommunityLessonSet } from "@/lib/community/types";
+import type { CommunityLessonSet } from "@/lib/community/types";
 
-type CommunitySetCardProps = {
+type Props = {
   setItem: CommunityLessonSet;
   selected?: boolean;
   authorName?: string;
@@ -18,133 +18,28 @@ type CommunitySetCardProps = {
   onReport: (setItem: CommunityLessonSet) => void;
 };
 
-export default function CommunitySetCard({
-  setItem,
-  selected = false,
-  authorName,
-  previewImage,
-  isOwner,
-  canAddToDashboard,
-  onSelect,
-  onPreview,
-  onAddToDashboard,
-  onReport,
-}: CommunitySetCardProps) {
-  const tagLabel = setItem.tags && setItem.tags.length > 0 ? setItem.tags.slice(0, 2) : [];
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={() => onSelect(setItem)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onSelect(setItem);
-        }
-      }}
-      className={`relative flex h-full flex-col rounded-xl border bg-white p-3 shadow-sm transition hover:shadow-md cursor-pointer ${
-        selected ? "border-blue-600 ring-2 ring-blue-100 shadow-md" : ""
-      }`}
-    >
-      <button
-        onClick={(event) => {
-          event.stopPropagation();
-          onPreview(setItem);
-        }}
-        className="group relative mb-2 flex h-20 w-full items-center justify-center overflow-hidden rounded-lg border bg-gradient-to-br from-[var(--color-bg-soft)] to-white text-gray-400"
-        title={`Preview ${setItem.name}`}
-      >
-        {previewImage ? (
-          <ResponsiveStorageImage
-            src={previewImage}
-            sizes="80px"
-            widths={[160, 480]}
-            loading="lazy"
-            alt={`${setItem.name} preview`}
-            className="h-full w-full bg-white object-contain p-1 transition-transform duration-200 group-hover:scale-[1.02]"
-          />
-        ) : (
-          <span className="text-xs font-medium">Lesson Preview</span>
-        )}
-
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center">
-          <span className="text-xs font-semibold tracking-wide text-white opacity-0 transition-opacity group-hover:opacity-100">
-            Click to preview
-          </span>
-        </div>
-      </button>
-
-      <div>
-        <div className="mb-1 flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-          <h3 className="line-clamp-1 text-sm font-semibold leading-tight">{setItem.name}</h3>
-            {isOwner && (
-              <span className="shrink-0 rounded-full border bg-[var(--color-bg-soft)] px-1.5 py-0.5 text-[9px] text-[var(--color-text-main)]">
-                Yours
-              </span>
-            )}
-          </div>
-
-          {!isOwner && (
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                onReport(setItem);
-              }}
-              title="Report set"
-              className="btn shrink-0 border border-red-200 bg-red-50 p-1 text-red-700 hover:bg-red-100"
-            >
-              <AlertTriangle size={14} />
-            </button>
-          )}
-        </div>
-
-        <p className="mb-1.5 truncate text-[10px] text-[var(--color-text-muted)]">
-          {authorName ? `By ${authorName}` : `By ${setItem.user_id?.slice(0, 8)}`}
-        </p>
-
-        {tagLabel.length > 0 && (
-          <div className="mb-1 flex flex-wrap gap-1">
-            {tagLabel.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border bg-[var(--color-bg-soft)] px-1.5 py-0.5 text-[9px] text-[var(--color-text-muted)]"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-auto flex items-center gap-2 pt-1.5">
-        <button
-          disabled={!canAddToDashboard}
-          onClick={(event) => {
-            event.stopPropagation();
-            onAddToDashboard(setItem);
-          }}
-          title={
-            canAddToDashboard
-              ? isOwner
-                ? "Open this set in My Page"
-                : "Add this set to My Page"
-              : "Upgrade to Premium to use Community sets in My Page"
-          }
-          className="btn btn-primary flex-1 px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-55"
-        >
-          {canAddToDashboard
-            ? isOwner
-              ? "Open in My Page"
-              : "Add to My Page"
-            : "Premium required"}
-        </button>
-
-        <div className="whitespace-nowrap text-[10px] text-[var(--color-text-muted)]">
-          {setItem.download_count ?? 0} copies
-        </div>
-      </div>
+export default function CommunitySetCard({ setItem, selected = false, authorName, previewImage, isOwner, canAddToDashboard, onSelect, onPreview, onAddToDashboard, onReport }: Props) {
+  return <article className={`flex min-w-0 flex-col rounded-xl border bg-white p-3.5 shadow-sm ${selected ? "border-[#8eaf83]" : "border-[#d7e2d2]"}`}>
+    <button type="button" onClick={() => onPreview(setItem)} aria-label={`Preview ${setItem.name}`}
+      className="mb-3 flex h-32 w-full items-center justify-center overflow-hidden rounded-lg border border-[#dce6d8] bg-[#f8faf6] focus-visible:outline-2 focus-visible:outline-[#628658]">
+      {previewImage ? <ResponsiveStorageImage src={previewImage} alt="" sizes="(min-width: 1500px) 290px, (min-width: 1024px) 32vw, (min-width: 640px) 48vw, 95vw" widths={[160, 320, 480]} loading="lazy" className="h-full w-full object-contain p-2"/> : <ImageIcon size={28} className="text-[#789173]" aria-hidden/>}
+    </button>
+    <div className="flex items-start gap-2">
+      <button type="button" onClick={() => onPreview(setItem)} className="min-w-0 flex-1 text-left text-base font-semibold text-[#304034] hover:underline">{setItem.name}</button>
+      <ActionMenu label={`More actions for ${setItem.name}`} actions={[
+        { label: "Preview set", icon: Eye, onSelect: () => onPreview(setItem) },
+        { label: "Use in Lesson Tray", icon: Layers, onSelect: () => onSelect(setItem) },
+        ...(!isOwner ? [{ label: "Report set", icon: Flag, onSelect: () => onReport(setItem) }] : []),
+      ]}/>
     </div>
-  );
+    <p className="mt-1 truncate text-xs text-[#5c6b5e]">By {authorName || setItem.user_id?.slice(0, 8)}{isOwner ? " · Yours" : ""}</p>
+    {Boolean(setItem.tags?.length) && <p className="mt-1 text-xs text-[#5c6b5e]">{(setItem.tags ?? []).slice(0, 2).join(" · ")}</p>}
+    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+      <button type="button" disabled={!canAddToDashboard} onClick={() => onAddToDashboard(setItem)}
+        className="btn btn-primary px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-55">
+        {!canAddToDashboard ? "Premium required" : isOwner ? "Open in My Page" : "Add to My Page"}
+      </button>
+      <span className="text-xs text-[#5c6b5e]">{(setItem.download_count ?? 0).toLocaleString()} copies</span>
+    </div>
+  </article>;
 }

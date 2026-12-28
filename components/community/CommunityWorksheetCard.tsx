@@ -1,7 +1,7 @@
 "use client";
 
-import { FileSpreadsheet } from "lucide-react";
-
+import { Eye, FileSpreadsheet, ExternalLink } from "lucide-react";
+import ActionMenu from "@/components/dashboard/workspace/ActionMenu";
 import type { SavedWorksheetRecord } from "@/lib/worksheets/types";
 
 type Props = {
@@ -16,28 +16,27 @@ type Props = {
 
 export default function CommunityWorksheetCard({ worksheet, authorName, isOwner, canAddToDashboard, onPreview, onOpenWorksheet, onAddToDashboard }: Props) {
   const typeLabel = worksheet.worksheetType.replaceAll("-", " ");
-  return (
-    <article className="relative flex h-full flex-col rounded-xl border bg-white p-3 shadow-sm transition hover:shadow-md">
-      <button type="button" onClick={() => onPreview(worksheet)} className="group relative mb-2 flex h-20 w-full items-center justify-center overflow-hidden rounded-lg border bg-gradient-to-br from-emerald-50 via-white to-blue-50" title={`Preview ${worksheet.name}`}>
-        <FileSpreadsheet size={30} className="text-emerald-700 transition-transform group-hover:scale-110" />
-        <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-800">{typeLabel}</span>
-        <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-xs font-semibold text-white opacity-0 transition group-hover:bg-black/35 group-hover:opacity-100">Click to preview</span>
+  return <article className="flex min-w-0 flex-col rounded-xl border border-[#d7e2d2] bg-white p-3.5 shadow-sm">
+    <button type="button" onClick={() => onPreview(worksheet)} aria-label={`Preview ${worksheet.name}`}
+      className="relative mb-3 flex h-32 w-full items-center justify-center rounded-lg border border-[#dce6d8] bg-[#f8faf6]">
+      <FileSpreadsheet size={32} className="text-[#50734e]" aria-hidden/>
+      <span className="absolute bottom-2 right-2 text-xs text-[#5c6b5e]">{typeLabel}</span>
+    </button>
+    <div className="flex items-start gap-2">
+      <button type="button" onClick={() => onPreview(worksheet)} className="min-w-0 flex-1 text-left text-base font-semibold text-[#304034] hover:underline">{worksheet.name}</button>
+      <ActionMenu label={`More actions for ${worksheet.name}`} actions={[
+        { label: "Preview worksheet", icon: Eye, onSelect: () => onPreview(worksheet) },
+        { label: "Open worksheet", icon: ExternalLink, onSelect: () => onOpenWorksheet(worksheet) },
+      ]}/>
+    </div>
+    <p className="mt-1 truncate text-xs text-[#5c6b5e]">By {authorName || worksheet.userId.slice(0, 8)}{isOwner ? " · Yours" : ""}</p>
+    <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#5c6b5e]">{worksheet.draft.instructions || `${worksheet.cards.length}-card ${typeLabel} worksheet`}</p>
+    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+      <button type="button" disabled={!canAddToDashboard} onClick={() => onAddToDashboard(worksheet)}
+        className="btn btn-primary px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-55">
+        {!canAddToDashboard ? "Premium required" : isOwner ? "Open in My Page" : "Add to My Page"}
       </button>
-      <div className="mb-1 flex min-w-0 items-center gap-2">
-        <h3 className="line-clamp-1 text-sm font-semibold leading-tight">{worksheet.name}</h3>
-        {isOwner ? <span className="shrink-0 rounded-full border bg-[var(--color-bg-soft)] px-1.5 py-0.5 text-[9px]">Yours</span> : null}
-      </div>
-      <p className="truncate text-[10px] text-[var(--color-text-muted)]">{authorName ? `By ${authorName}` : `By ${worksheet.userId.slice(0, 8)}`}</p>
-      <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-[var(--color-text-muted)]">{worksheet.draft.instructions || `${worksheet.cards.length}-card ${typeLabel} worksheet`}</p>
-      <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
-        <button type="button" onClick={() => onOpenWorksheet(worksheet)} className="btn btn-secondary justify-center px-2 py-1 text-xs">
-          Open Worksheet
-        </button>
-        <button type="button" disabled={!canAddToDashboard} onClick={() => onAddToDashboard(worksheet)} className="btn btn-primary flex-1 px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-55" title={canAddToDashboard ? (isOwner ? "Open this worksheet in My Page" : "Add this worksheet to My Page") : "Upgrade to Premium to use Community worksheets"}>
-          {canAddToDashboard ? (isOwner ? "Open in My Page" : "Add to My Page") : "Premium required"}
-        </button>
-        <span className="col-span-2 text-right text-[10px] text-[var(--color-text-muted)]">{worksheet.downloadCount ?? 0} copies</span>
-      </div>
-    </article>
-  );
+      <span className="text-xs text-[#5c6b5e]">{(worksheet.downloadCount ?? 0).toLocaleString()} copies</span>
+    </div>
+  </article>;
 }
