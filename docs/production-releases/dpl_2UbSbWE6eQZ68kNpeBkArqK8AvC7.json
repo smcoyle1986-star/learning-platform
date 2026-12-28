@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "deployment": "dpl_2UbSbWE6eQZ68kNpeBkArqK8AvC7",
+  "project": "prj_P9vv4niGHhXGzSBQFLJVVTMDXx1M",
+  "source": "b097ef4bc00706b11b75d2ab88ae447183bff9b4",
+  "tree": "be1c6e29546e6389c2f948f60aebda510fca5198",
+  "rollback": "dpl_7PbPA2nBsT1WFRNQPx2njC2sr4dQ",
+  "verification": "https://github.com/smcoyle1986-star/learning-platform/blob/88fea980796fa99e107f48a34ce4dffcdb3eea15/docs/my-page-production-verification-2026-12-28.md",
+  "ownerApproval": "Owner approved manual live review on 2026-12-28. Lesson loading is acceptable; further performance optimisation is deferred to a separate task. Verification limitations are recorded in the linked live verification report."
+}
