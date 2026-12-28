@@ -798,8 +798,9 @@ export default function FlashcardsPage() {
             setLessonName("");
             setShowSaveModal(false);
           }}
-          onSaveLesson={() => void handleSaveLesson()}
-          onSaveCopy={editMode && editingLessonSetId ? () => void handleSaveLesson(true) : undefined}
+          editingLessonId={editMode ? editingLessonSetId : null}
+          onSaveLesson={folderId => void handleSaveLesson(false, folderId)}
+          onSaveCopy={editMode && editingLessonSetId ? folderId => void handleSaveLesson(true, folderId) : undefined}
           showReplaceConfirm={showReplaceConfirm}
           onCancelReplace={() => setShowReplaceConfirm(false)}
           onReplaceLesson={replaceLesson}

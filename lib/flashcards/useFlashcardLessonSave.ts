@@ -91,7 +91,7 @@ export function useFlashcardLessonSave(params: {
     return error instanceof Error ? error.message : "Save failed. Please try again.";
   }
 
-  async function handleSaveLesson(saveAsCopy = false) {
+  async function handleSaveLesson(saveAsCopy = false, folderId?: string | null) {
     if (isSaving) return;
     if (!lessonName.trim()) {
       setNameError("Lesson name is required");
@@ -126,6 +126,7 @@ export function useFlashcardLessonSave(params: {
       }
 
       const saved = await saveLessonFromClient(supabase, {
+        folderId,
         lessonId: updateId,
         userId: user.id,
         name: trimmedName,
@@ -159,7 +160,7 @@ export function useFlashcardLessonSave(params: {
     }
   }
 
-  async function replaceLesson() {
+  async function replaceLesson(folderId?: string | null) {
     if (isSaving) return;
     setIsSaving(true);
     try {
@@ -174,6 +175,7 @@ export function useFlashcardLessonSave(params: {
       }
 
       const saved = await saveLessonFromClient(supabase, {
+        folderId,
         lessonId: existingLessonId,
         userId: user.id,
         name: lessonName.trim(),

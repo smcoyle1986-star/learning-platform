@@ -142,12 +142,13 @@ export async function saveLesson(
   const name = input.name.trim();
   if (!name) throw new Error("Lesson name is required");
   const normalizedCards = input.cards.map(normalizeLessonCard);
-  const { data, error } = await supabase.rpc("save_lesson_atomic", {
+  const { data, error } = await supabase.rpc(input.folderId === undefined ? "save_lesson_atomic" : "save_lesson_with_folder", {
     p_user_id: input.userId,
     p_lesson_id: input.lessonId ?? null,
     p_name: name,
     p_is_public: input.isPublic,
     p_cards: serializeLessonCards(normalizedCards),
+    ...(input.folderId === undefined ? {} : { p_change_folder: true, p_folder_id: input.folderId }),
   });
   if (error) {
     if (isLessonNameUniqueViolation(error)) {
@@ -214,6 +215,7 @@ export async function saveLessonFromClient(
 
   if (typeof window !== "undefined") window.dispatchEvent(new Event("classendo-activation-updated"));
   if (typeof window !== "undefined") window.dispatchEvent(new Event("classendo-lessons-changed"));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("classendo-folders-changed"));
   return normalizeLesson(payload);
 }
 

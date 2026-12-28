@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from "@/lib/server/supabase-admin";
 
 type AiSaveRequest = {
   title?: string;
+  folderId?: string | null;
   cards?: unknown[];
   prompt?: string;
   source?: string;
@@ -99,6 +100,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "title or prompt required" }, { status: 400 });
     }
 
+    if (body.folderId !== undefined && body.folderId !== null &&
+      (typeof body.folderId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.folderId))) {
+      return NextResponse.json({ error: "Invalid folder." }, { status: 400 });
+    }
     const user = await getRequestUser(req);
     if (!user?.id) return NextResponse.json({ error: "You must be signed in." }, { status: 401 });
     const supabase = getSupabaseAdmin();
@@ -123,6 +128,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Sets can contain up to 100 cards." }, { status: 400 });
     }
     const normalized = normalizeCards(cards || []);
+
+    if (body.folderId !== undefined) {
+      const { data: id, error } = await supabase.rpc("save_lesson_with_folder", {
+        p_user_id: teacherId, p_lesson_id: null, p_name: body.title ?? "AI Generated Set",
+        p_is_public: false, p_cards: normalized.map(c => ({ front: c.word, back: c.image })),
+        p_change_folder: true, p_folder_id: body.folderId,
+      });
+      if (error) {
+        if (error.code === "P0002") return NextResponse.json({ error: "Folder not found." }, { status: 404 });
+        throw error;
+      }
+      return NextResponse.json({ ok: true, id, cards: normalized });
+    }
 
     // Create lesson_set
     const lessonPayload = {

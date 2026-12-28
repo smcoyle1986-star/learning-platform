@@ -22,6 +22,8 @@ export type LessonRecord = {
   useCount?: number;
   isPublic?: boolean;
   isFavorite?: boolean;
+  folderId?: string | null;
+  folderName?: string | null;
   archivedAt?: number | null;
   basicActive?: boolean;
   containsPremiumImages?: boolean;
@@ -32,6 +34,7 @@ export type LessonRecord = {
 };
 
 export type SaveLessonInput = {
+  folderId?: string | null;
   lessonId?: string | null;
   userId: string;
   name: string;

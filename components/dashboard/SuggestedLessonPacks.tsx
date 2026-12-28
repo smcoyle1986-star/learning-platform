@@ -61,13 +61,13 @@ export default function SuggestedLessonPacks({ userId, empty, onSaved, onTeach }
     setSaveError("");
     setSaveTopic(topic);
   }
-  async function save(topic: GameTopic, options?: { name: string; isPublic: boolean }) {
+  async function save(topic: GameTopic, options?: { name: string; isPublic: boolean; folderId?: string | null }) {
     if (!owned || saving.current) return;
     const name = options?.name.trim() ?? packName(topic);
     if (!name) { setSaveError("Lesson name is required."); return; }
     saving.current = true; setPending(topic.id); setError(""); setSaveError(""); selection(topic, "save_selected");
     try {
-      const lesson = await saveLessonFromClient(supabase, { userId, name, isPublic: options?.isPublic ?? false, cards: topic.cards });
+      const lesson = await saveLessonFromClient(supabase, { userId, name, folderId: options?.folderId, isPublic: options?.isPublic ?? false, cards: topic.cards });
       remember(userId, topic.id, lesson.id); setMapping((current) => ({ ...current, [topic.id]: lesson.id }));
       setOwned((current) => [...(current ?? []), lesson]);
       void trackAnalyticsEvent({ eventType: "lesson_pack_downloaded", itemKey: topic.id, itemLabel: topic.title.replace(/[^\p{L}\p{N}\s'&_-]/gu, ""), category: owned.length === 0 ? "first_direct_save" : "direct_save" });
@@ -118,7 +118,7 @@ export default function SuggestedLessonPacks({ userId, empty, onSaved, onTeach }
           <span role="tooltip" className="pointer-events-none absolute bottom-full right-0 z-10 mb-2 hidden whitespace-nowrap rounded-lg bg-[#2f3a2f] px-3 py-2 text-xs font-normal text-white shadow-md group-hover/saved:block group-focus/saved:block">{savedLabel}</span>
         </span> : null}</div>
         <p className="mb-4 text-sm text-[var(--color-text-muted)]">{topic.cards.length} vocabulary cards</p>
-        <div className="mt-auto flex flex-wrap gap-2">{existing ? <button type="button" className="btn btn-primary" onClick={() => void onTeach(existing)} disabled={existing.isLocked}>{existing.isLocked ? "Lesson locked" : "Open saved lesson"}</button> : <button type="button" className="btn btn-primary" disabled={!owned || Boolean(pending)} onClick={() => void save(topic)}>{pending === topic.id ? "Saving…" : "Save to My Page"}</button>}
+        <div className="mt-auto flex flex-wrap gap-2">{existing ? <button type="button" className="btn btn-primary" onClick={() => void onTeach(existing)} disabled={existing.isLocked}>{existing.isLocked ? "Lesson locked" : "Open saved lesson"}</button> : <button type="button" className="btn btn-primary" disabled={!owned || Boolean(pending)} onClick={() => openSave(topic)}>{pending === topic.id ? "Saving…" : "Save to My Page"}</button>}
           <button type="button" className="btn btn-secondary" onClick={() => { selection(topic, "preview_selected"); setPreview(topic); }}>Preview</button>
           <button type="button" className="btn btn-secondary" onClick={() => customise(topic)}>Customise</button></div>
         {existing && <p className="mt-2 text-xs text-[var(--color-text-muted)]">Your lesson: {existing.name}</p>}
@@ -151,7 +151,7 @@ export default function SuggestedLessonPacks({ userId, empty, onSaved, onTeach }
       isPublic={isPublic} isSaving={Boolean(pending)} nameError={saveError}
       onLessonNameChange={(value) => { setLessonName(value); setSaveError(""); }} onTogglePublic={() => setIsPublic((value) => !value)}
       onCancelSave={() => { if (!pending) setSaveTopic(null); }}
-      onSaveLesson={() => { if (saveTopic) void save(saveTopic, { name: lessonName, isPublic }); }}
+      onSaveLesson={folderId => { if (saveTopic) void save(saveTopic, { name: lessonName, isPublic, folderId }); }}
       showReplaceConfirm={false} onCancelReplace={() => {}} onReplaceLesson={() => {}}
       showSaveLimitModal={false} onCloseSaveLimitModal={() => {}} onGoDashboardToDelete={() => {}}
       onUpgradeFromLimit={() => router.push("/upgrade")} onReturnToFlashcards={() => {}}

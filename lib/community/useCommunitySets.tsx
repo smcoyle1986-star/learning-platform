@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase/client";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { CommunityCardPreview, CommunityContentType, CommunityLessonSet, CommunityToast } from "@/lib/community/types";
 import { hydrateCreatorLessonCards } from "@/lib/creator/client";
+import { notifyFoldersChanged } from "@/lib/lessons/folders-client";
 import type { LessonCard } from "@/lib/lessons/types";
 
 const STORAGE_KEY = "classendo-saved-lessons";
@@ -322,7 +323,7 @@ export function useCommunitySets() {
     }
   }
 
-  async function addToDashboard(setItem: CommunityLessonSet) {
+  async function addToDashboard(setItem: CommunityLessonSet, folderId: string | null = null) {
     if (!canCopyToDashboard) {
       setToast({
         message: "Upgrade to Premium to add Community sets to My Page.",
@@ -365,9 +366,9 @@ export function useCommunitySets() {
         return;
       }
 
-      const { data: rpcData, error: rpcErr } = await supabase.rpc("copy_lesson_set_once", {
-        original_set: setItem.id,
-      });
+      const { data: rpcData, error: rpcErr } = folderId
+        ? await supabase.rpc("copy_community_lesson_to_folder", { p_original_set: setItem.id, p_folder_id: folderId })
+        : await supabase.rpc("copy_lesson_set_once", { original_set: setItem.id });
 
       if (rpcErr) {
         const rpcDetails = {
@@ -409,6 +410,7 @@ export function useCommunitySets() {
         );
         return;
       }
+      notifyFoldersChanged();
       let newSetName = setItem.name;
       let newCreatedAt = new Date().toISOString();
       let newCards: CommunityCardPreview[] = [];

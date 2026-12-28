@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { LessonCard } from "@/lib/lessons/types";
+import FolderSelector from "@/components/dashboard/workspace/FolderSelector";
+import { folderRequest } from "@/lib/lessons/folders-client";
+import { useEffect, useState } from "react";
 import LessonCardPreview from "@/components/flashcards/LessonCardPreview";
 
 type SaveLessonDialogsProps = {
@@ -23,11 +26,12 @@ type SaveLessonDialogsProps = {
   onLessonNameChange: (value: string) => void;
   onTogglePublic: () => void;
   onCancelSave: () => void;
-  onSaveLesson: () => void;
-  onSaveCopy?: () => void;
+  editingLessonId?: string | null;
+  onSaveLesson: (folderId?: string | null) => void;
+  onSaveCopy?: (folderId?: string | null) => void;
   showReplaceConfirm: boolean;
   onCancelReplace: () => void;
-  onReplaceLesson: () => void;
+  onReplaceLesson: (folderId?: string | null) => void;
   showSaveLimitModal: boolean;
   onCloseSaveLimitModal: () => void;
   onGoDashboardToDelete: () => void;
@@ -101,6 +105,7 @@ export default function SaveLessonDialogs({
   onCancelSave,
   onSaveLesson,
   onSaveCopy,
+  editingLessonId,
   showReplaceConfirm,
   onCancelReplace,
   onReplaceLesson,
@@ -115,6 +120,25 @@ export default function SaveLessonDialogs({
   onGoClassroomAfterSave,
   onReturnToFlashcardsAfterSave,
 }: SaveLessonDialogsProps) {
+  const [folderId, setFolderId] = useState<string | null>(null);
+  const [folderChanged, setFolderChanged] = useState(false);
+  const [folderReady, setFolderReady] = useState(false);
+  const [folderError, setFolderError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!showSaveModal) return;
+    let live = true;
+    queueMicrotask(() => {
+      if (!live) return;
+      setFolderChanged(false); setFolderId(null); setFolderError(""); setFolderReady(!editingLessonId);
+      if (editingLessonId) {
+        void folderRequest("/api/dashboard/folder-assignment?lessonId=" + encodeURIComponent(editingLessonId))
+        .then(data => { if (live) { setFolderId(data.folderId ?? null); setFolderReady(true); } })
+          .catch(() => { if (live) setFolderError("Could not load the current folder."); });
+      }
+    });
+    return () => { live = false; };
+  }, [showSaveModal, editingLessonId, retry]);
   return (
     <>
       {showSaveModal && !showReplaceConfirm ? (
@@ -131,7 +155,7 @@ export default function SaveLessonDialogs({
             className="mt-6"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!isSaving) onSaveLesson();
+              if (!isSaving && folderReady) onSaveLesson(folderChanged ? folderId : undefined);
             }}
           >
             <div data-quick-start-slot="save" />
@@ -182,12 +206,14 @@ export default function SaveLessonDialogs({
               </label>
             </div>
 
+            {folderReady && <FolderSelector value={folderId} disabled={isSaving} onChange={id => { setFolderId(id); setFolderChanged(true); }} />}
+            {folderError && <p role="alert" className="text-sm text-red-700">{folderError} <button type="button" className="underline" onClick={() => setRetry(n => n+1)}>Retry</button></p>}
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" onClick={onCancelSave} disabled={isSaving} className="btn btn-secondary px-5 py-2.5 disabled:opacity-50">
                 Cancel
               </button>
-              {onSaveCopy ? <button type="button" onClick={onSaveCopy} disabled={isSaving || !lessonName.trim()} className="btn btn-secondary px-5 py-2.5 disabled:opacity-50">Save a copy</button> : null}
-              <button data-quick-start="save-confirm" type="submit" disabled={isSaving || !lessonName.trim()} className="btn btn-primary px-5 py-2.5 disabled:cursor-not-allowed disabled:opacity-55">
+              {onSaveCopy ? <button type="button" onClick={() => onSaveCopy(folderChanged ? folderId : null)} disabled={isSaving || !folderReady || !lessonName.trim()} className="btn btn-secondary px-5 py-2.5 disabled:opacity-50">Save a copy</button> : null}
+              <button data-quick-start="save-confirm" type="submit" disabled={isSaving || !folderReady || !lessonName.trim()} className="btn btn-primary px-5 py-2.5 disabled:cursor-not-allowed disabled:opacity-55">
                 <Save size={16} />
                 {isSaving ? "Saving…" : "Save to My Page"}
               </button>
@@ -216,7 +242,7 @@ export default function SaveLessonDialogs({
             <button type="button" onClick={onCancelReplace} disabled={isSaving} className="btn btn-secondary px-5 py-2.5 disabled:opacity-50">
               Change name
             </button>
-            <button type="button" onClick={onReplaceLesson} disabled={isSaving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:opacity-55">
+            <button type="button" onClick={() => onReplaceLesson(folderChanged ? folderId : undefined)} disabled={isSaving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:opacity-55">
               {isSaving ? "Replacing…" : "Replace existing set"}
             </button>
           </div>

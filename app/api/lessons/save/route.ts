@@ -21,6 +21,7 @@ export const runtime = "nodejs";
 
 type SaveLessonRequest = {
   lessonId?: string | null;
+  folderId?: string | null;
   name?: string;
   isPublic?: boolean;
   cards?: unknown[];
@@ -43,6 +44,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = (await request.json()) as SaveLessonRequest;
+    if (body.folderId !== undefined && body.folderId !== null &&
+      (typeof body.folderId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.folderId))) {
+      return NextResponse.json({ error: "Invalid folder." }, { status: 400 });
+    }
     const supabase = getSupabaseAdmin();
 
     if (body.isPublic) {
@@ -94,8 +99,10 @@ export async function POST(request: NextRequest) {
       name: String(body.name ?? ""),
       isPublic: Boolean(body.isPublic ?? false),
       cards: cards as LessonCard[],
+      folderId: body.folderId,
     });
 
+    if (body.folderId !== undefined) { /* Assignment committed atomically with the lesson. */ }
     const { error: activationError } = await supabase.rpc("classendo_sync_activation", { p_user_id: user.id });
     if (activationError) console.error("Activation progress update failed:", activationError);
 
@@ -121,6 +128,7 @@ export async function POST(request: NextRequest) {
       );
     }
     console.error("Failed to save lesson via API:", error);
+    if ((error as { code?: string })?.code === "P0002") return NextResponse.json({ error: "Lesson or folder not found." }, { status: 404 });
     const message = getErrorMessage(error);
     return NextResponse.json(
       { error: message },

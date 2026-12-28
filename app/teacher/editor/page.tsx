@@ -193,7 +193,7 @@ export default function TeacherLessonTrayEditor() {
      Save logic (copied/adapted from Flashcards)
      ------------------------------- */
 
-  async function handleSaveLesson(saveAsCopy = false) {
+  async function handleSaveLesson(saveAsCopy = false, folderId?: string | null) {
     if (isSaving) return;
     setNameError("");
     if (!lessonName.trim()) {
@@ -224,6 +224,7 @@ export default function TeacherLessonTrayEditor() {
       }
 
       const savedLesson = await saveLessonFromClient(supabase, {
+        folderId,
         lessonId: saveAsCopy ? null : editingLessonSetId,
         userId: user.id,
         name: trimmedName,
@@ -261,7 +262,7 @@ export default function TeacherLessonTrayEditor() {
   }
 
   // Replace existing lesson flow (same as Flashcards) but includes is_public update
-  async function replaceLesson() {
+  async function replaceLesson(folderId?: string | null) {
     if (isSaving) return;
     setIsSaving(true);
     try {
@@ -278,6 +279,7 @@ export default function TeacherLessonTrayEditor() {
       }
 
       const savedLesson = await saveLessonFromClient(supabase, {
+        folderId,
         lessonId: existingLessonId,
         userId: user.id,
         name: lessonName.trim(),
@@ -454,8 +456,9 @@ export default function TeacherLessonTrayEditor() {
           setNameError("");
           setShowSaveModal(false);
         }}
-        onSaveLesson={() => void handleSaveLesson()}
-        onSaveCopy={editingLessonSetId ? () => void handleSaveLesson(true) : undefined}
+        editingLessonId={editingLessonSetId}
+        onSaveLesson={folderId => void handleSaveLesson(false, folderId)}
+        onSaveCopy={editingLessonSetId ? folderId => void handleSaveLesson(true, folderId) : undefined}
         showReplaceConfirm={showReplaceConfirm}
         onCancelReplace={() => setShowReplaceConfirm(false)}
         onReplaceLesson={replaceLesson}

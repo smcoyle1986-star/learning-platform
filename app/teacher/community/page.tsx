@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FileSpreadsheet, Layers3 } from "lucide-react";
 
+import FolderSelector from "@/components/dashboard/workspace/FolderSelector";
 import CommunityControls from "@/components/community/CommunityControls";
 import type { PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import CommunityPreviewModal from "@/components/community/CommunityPreviewModal";
@@ -28,6 +29,24 @@ export default function CommunityPage() {
   const [libraryKind, setLibraryKind] = useState<CommunityLibraryKind>("lesson_sets");
   const lessons = useCommunitySets();
   const worksheets = useCommunityWorksheets(libraryKind === "worksheets");
+  const [copySet, setCopySet] = useState<typeof lessons.sets[number] | null>(null);
+  const [copyFolder, setCopyFolder] = useState<string | null>(null);
+  const [copyBusy, setCopyBusy] = useState(false);
+  const copyDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (copySet && !copyDialog.current?.open) copyDialog.current?.showModal();
+    if (!copySet && copyDialog.current?.open) copyDialog.current.close();
+  }, [copySet]);
+  function requestCopy(setItem: typeof lessons.sets[number]) {
+    if (setItem.user_id === lessons.currentUserId) { void lessons.addToDashboard(setItem); return; }
+    setCopyFolder(null); setCopySet(setItem);
+  }
+  async function confirmCopy() {
+    if (!copySet || copyBusy) return;
+    setCopyBusy(true);
+    try { await lessons.addToDashboard(copySet, copyFolder); setCopySet(null); }
+    finally { setCopyBusy(false); }
+  }
   const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
 
   async function selectSetForTray(setItem: typeof lessons.sets[number], destination?: PreviewTeachingPath, quiet = false) {
@@ -72,6 +91,16 @@ export default function CommunityPage() {
   if (!user) return <SignedInFeatureGate featureName="Community" nextPath="/teacher/community" description="Discover and save teacher-created lesson sets and worksheets.">{null}</SignedInFeatureGate>;
 
   return (
+    <>
+    <dialog ref={copyDialog} onCancel={() => { if (!copyBusy) setCopySet(null); }} className="m-auto w-[min(92vw,420px)] rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40">
+      <h2 className="text-xl font-semibold">Save Community lesson</h2>
+      <p className="mt-2 text-sm">{copySet?.name}</p>
+      <FolderSelector value={copyFolder} onChange={setCopyFolder} disabled={copyBusy}/>
+      <div className="mt-5 flex justify-end gap-2">
+        <button type="button" disabled={copyBusy} onClick={() => setCopySet(null)} className="btn btn-secondary">Cancel</button>
+        <button type="button" disabled={copyBusy} onClick={() => void confirmCopy()} className="btn btn-primary">Save to My Page</button>
+      </div>
+    </dialog>
     <div className="min-h-screen bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
       <PageHeader
         title="Community"
@@ -122,7 +151,7 @@ export default function CommunityPage() {
               ) : (
                 <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {lessons.sets.map((setItem) => (
-                    <CommunitySetCard key={setItem.id} setItem={setItem} selected={selectedSetId === setItem.id} authorName={lessons.authors[setItem.user_id]} previewImage={lessons.previewImages[setItem.id]} isOwner={lessons.currentUserId === setItem.user_id} canAddToDashboard={lessons.canCopyToDashboard} onSelect={selectSetForTray} onPreview={lessons.openPreview} onAddToDashboard={lessons.addToDashboard} onReport={lessons.reportSet} />
+                    <CommunitySetCard key={setItem.id} setItem={setItem} selected={selectedSetId === setItem.id} authorName={lessons.authors[setItem.user_id]} previewImage={lessons.previewImages[setItem.id]} isOwner={lessons.currentUserId === setItem.user_id} canAddToDashboard={lessons.canCopyToDashboard} onSelect={selectSetForTray} onPreview={lessons.openPreview} onAddToDashboard={requestCopy} onReport={lessons.reportSet} />
                   ))}
                 </div>
               )}
@@ -163,7 +192,7 @@ export default function CommunityPage() {
       </main>
 
       {libraryKind === "lesson_sets" ? (
-        <CommunityPreviewModal onPrepare={() => { if (lessons.previewSet) void selectSetForTray(lessons.previewSet, undefined, true); }} onTeach={(path) => { if (lessons.previewSet) void selectSetForTray(lessons.previewSet, path); }} setItem={lessons.previewSet} authorName={lessons.previewSet ? lessons.authors[lessons.previewSet.user_id] : undefined} cards={lessons.previewCards} loading={lessons.previewLoading} canAddToDashboard={lessons.canCopyToDashboard} isOwner={Boolean(lessons.previewSet && lessons.currentUserId === lessons.previewSet.user_id)} onClose={() => lessons.setPreviewSet(null)} onAddToDashboard={async (setItem) => { await lessons.addToDashboard(setItem); lessons.setPreviewSet(null); }} />
+        <CommunityPreviewModal onPrepare={() => { if (lessons.previewSet) void selectSetForTray(lessons.previewSet, undefined, true); }} onTeach={(path) => { if (lessons.previewSet) void selectSetForTray(lessons.previewSet, path); }} setItem={lessons.previewSet} authorName={lessons.previewSet ? lessons.authors[lessons.previewSet.user_id] : undefined} cards={lessons.previewCards} loading={lessons.previewLoading} canAddToDashboard={lessons.canCopyToDashboard} isOwner={Boolean(lessons.previewSet && lessons.currentUserId === lessons.previewSet.user_id)} onClose={() => lessons.setPreviewSet(null)} onAddToDashboard={async (setItem) => { requestCopy(setItem); lessons.setPreviewSet(null); }} />
       ) : (
         <CommunityWorksheetPreviewModal worksheet={worksheets.previewWorksheet} authorName={worksheets.previewWorksheet ? worksheets.authors[worksheets.previewWorksheet.userId] : undefined} canAddToDashboard={worksheets.canCopyToDashboard} isOwner={Boolean(worksheets.previewWorksheet && worksheets.currentUserId === worksheets.previewWorksheet.userId)} onClose={() => worksheets.setPreviewWorksheet(null)} onOpenWorksheet={(worksheet) => openCommunityWorksheet(worksheet.id)} onAddToDashboard={async (worksheet) => { await worksheets.addToDashboard(worksheet); worksheets.setPreviewWorksheet(null); }} />
       )}
@@ -179,6 +208,7 @@ export default function CommunityPage() {
         </div>
       ) : null}
     </div>
+    </>
   );
 }
 
