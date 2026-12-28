@@ -256,41 +256,28 @@ export default function DashboardPage() {
   useEffect(() => setWorksheetPage((page) => Math.min(page, worksheetTotalPages)), [worksheetTotalPages]);
 
   useEffect(() => {
-    if (openedLessonFromQueryRef.current || lessons.length === 0) return;
+    if (!user?.id || openedLessonFromQueryRef.current) return;
     const params = new URLSearchParams(window.location.search);
     const lessonId = params.get("lesson_set_id");
     if (!lessonId) return;
-
-    const lesson = lessons.find((item) => item.id === lessonId);
     openedLessonFromQueryRef.current = true;
-    if (!lesson) {
-      void getLessonDetails({ id: lessonId, name: "", cards: [] }).then((target) => {
-        if (target.archivedAt && view !== "archive") {
-          openedLessonFromQueryRef.current = false;
-          router.replace("/dashboard?view=archive&lesson_set_id=" + encodeURIComponent(target.id));
-          return;
-        }
-        setSearchQuery(target.name);
-        const notice = params.get("notice");
-        if (notice === "already_saved") setLibraryNotice(`“${target.name}” is already saved. We opened the existing set instead.`);
-        else if (notice === "owned") setLibraryNotice(`“${target.name}” is already yours. We opened it without making a copy.`);
-      }).catch(() => { openedLessonFromQueryRef.current = false; });
-      return;
-    }
-
-    setSearchQuery(lesson.name);
-
-    const notice = params.get("notice");
-    if (notice === "already_saved") {
-      setLibraryNotice(`“${lesson.name}” is already saved. We opened the existing set instead.`);
-    } else if (notice === "owned") {
-      setLibraryNotice(`“${lesson.name}” is already yours. We opened it without making a copy.`);
-    }
-
-    window.requestAnimationFrame(() => {
-      document.getElementById("saved-lessons")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    void getLessonDetails({ id: lessonId, name: "", cards: [] }).then((target) => {
+      const targetView = target.archivedAt ? "archive" : target.folderId ? "folder:" + target.folderId : "lessons";
+      if (view !== targetView) {
+        openedLessonFromQueryRef.current = false;
+        params.set("view", targetView);
+        router.replace("/dashboard?" + params.toString());
+        return;
+      }
+      const notice = params.get("notice");
+      if (notice === "already_saved") setLibraryNotice(`“${target.name}” is already saved.`);
+      else if (notice === "owned") setLibraryNotice(`“${target.name}” is already yours.`);
+      setPreviewLesson(target);
+    }).catch((error) => {
+      console.error("Could not open saved lesson:", error);
+      setLibraryMessage("This saved lesson could not be opened.");
     });
-  }, [lessons, getLessonDetails, view, router]);
+  }, [user?.id, view, getLessonDetails, router]);
 
   useEffect(() => {
     if (openedWorksheetFromQueryRef.current || worksheets.length === 0) return;

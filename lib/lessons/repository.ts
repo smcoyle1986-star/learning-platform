@@ -75,6 +75,8 @@ export function normalizeLesson(raw: unknown): LessonRecord {
         : source.is_public !== undefined
           ? Boolean(source.is_public)
           : undefined,
+    folderId: typeof source.folderId === "string" ? source.folderId : null,
+    folderName: typeof source.folderName === "string" ? source.folderName : null,
     isFavorite:
       source.isFavorite !== undefined
         ? Boolean(source.isFavorite)
