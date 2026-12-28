@@ -45,8 +45,9 @@ export default function ActionMenu({ label, actions, trigger }: {
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
   }, [open]);
 
+  const positioned = position !== null;
   useEffect(() => {
-    if (!open) return;
+    if (!open || !positioned) return;
     const items = panel.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
     if (items?.length) items[focusLast.current ? items.length - 1 : 0].focus();
     const outside = (e: PointerEvent) => {
@@ -56,7 +57,7 @@ export default function ActionMenu({ label, actions, trigger }: {
     };
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
+  }, [open, positioned]);
 
   function close(restore = true) {
     setOpen(false); setPosition(null);

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Clock, BookOpen, Library, GraduationCap, FileText, Star, Folder, ChevronDown, Plus, Menu, X, Archive, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { assignFolder, changeFolder, FOLDERS_CHANGED, getFolders, type FolderSummary, type LessonFolder } from "@/lib/lessons/folders-client";
@@ -15,6 +15,9 @@ const nav = [
   { label: "My Classes", href: "/dashboard/classes", icon: GraduationCap },
   { label: "Worksheets", href: "/dashboard?view=worksheets", icon: FileText },
 ];
+const FolderContext = createContext<FolderSummary>({ folders: [], favorites: 0, unfiled: 0 });
+export const useDashboardFolders = () => useContext(FolderContext);
+
 type Dialog = { kind: "create" } | { kind: "rename" | "delete"; folder: LessonFolder } | { kind: "move"; lessonId: string; folderId: string | null };
 export default function DashboardWorkspace({ children, resourcesEnabled }: { children: React.ReactNode; resourcesEnabled: boolean }) {
   const { user } = useAuth();
@@ -91,7 +94,7 @@ export default function DashboardWorkspace({ children, resourcesEnabled }: { chi
       <aside className="sticky top-[calc(var(--workspace-header-height,120px)+12px)] hidden max-h-[calc(100dvh-var(--workspace-header-height,120px)-24px)] w-56 shrink-0 overflow-y-auto rounded-xl border border-[#d4e1ce] bg-[#f0f6eb] p-3 lg:block">{sidebar}</aside>
       <div className="min-w-0 flex-1">
         <button type="button" onClick={() => setDrawer(true)} className="btn btn-secondary mb-4 lg:hidden"><Menu size={18}/>My Page menu</button>
-        {children}
+        <FolderContext.Provider value={summary}>{children}</FolderContext.Provider>
       </div>
     </div>
     <dialog ref={drawerModal} onCancel={() => setDrawer(false)} aria-label="My Page navigation" className="fixed inset-y-0 left-0 m-0 h-full max-h-none w-72 max-w-[90vw] overflow-y-auto bg-[#f0f6eb] p-4 backdrop:bg-black/40 lg:hidden">

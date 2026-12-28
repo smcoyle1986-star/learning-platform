@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Grid2X2, List, Search } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase/client";
 import { findTopicForCards } from "@/lib/games/topics";
+import { useDashboardFolders } from "@/components/dashboard/workspace/DashboardWorkspace";
 import DashboardLessonCard from "@/components/dashboard/DashboardLessonCard";
 import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import SuggestedLessonPacks from "@/components/dashboard/SuggestedLessonPacks";
@@ -62,7 +63,8 @@ export default function DashboardPage() {
   const folderId = view.startsWith("folder:") ? view.slice(7) : null;
 
   const showWorksheets = view === "worksheets";
-  const heading = folderId ? "Folder lessons" : ({recent:"Recently Used",lessons:"My Lessons",favorites:"Favorites",worksheets:"Worksheets",all:"All Lessons",archive:"Archived Lessons"} as Record<string,string>)[view] ?? "My Lessons";
+  const { folders } = useDashboardFolders();
+  const heading = folderId ? (folders.find(folder => folder.id === folderId)?.name ?? "Personal folder") : ({recent:"Recently Used",lessons:"My Lessons",favorites:"Favorites",worksheets:"Worksheets",all:"All Lessons",archive:"Archived Lessons"} as Record<string,string>)[view] ?? "My Lessons";
   const { access } = useBillingAccess();
 
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
