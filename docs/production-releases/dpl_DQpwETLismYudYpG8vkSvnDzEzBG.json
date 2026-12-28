@@ -7,5 +7,6 @@
   "baselineBefore": "8a8247ca14e8a51089880d86f8c6f17799278fd4",
   "rollback": "dpl_2UbSbWE6eQZ68kNpeBkArqK8AvC7",
   "state": "Production verified — awaiting owner approval",
-  "verification": "2026-12-28 live smoke: both aliases READY on approved SHA; homepage banner and Community, My Page, Worksheets, Print Cards and resource routes 200; guest premium download 401, advanced print 403, worksheet export 401; synthetic simple print PDF 200; browser-local tray edit and return passed. Isolated synthetic Matching, Crossword and Print Cards PDF browser test passed. Authenticated Community and membership workflows verified in staging, not exercised against customer accounts in production."
+  "verification": "2026-12-28 live smoke: both aliases READY on approved SHA; homepage banner and Community, My Page, Worksheets, Print Cards and resource routes 200; guest premium download 401, advanced print 403, worksheet export 401; synthetic simple print PDF 200; browser-local tray edit and return passed. Isolated synthetic Matching, Crossword and Print Cards PDF browser test passed. Authenticated Community and membership workflows verified in staging, not exercised against customer accounts in production.",
+  "ownerApproval": "Owner manual live review and explicit finalisation approval, 2026-12-28"
 }
