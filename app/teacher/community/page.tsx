@@ -92,8 +92,8 @@ export default function CommunityPage() {
 
   return (
     <>
-    <dialog ref={copyDialog} onCancel={() => { if (!copyBusy) setCopySet(null); }} className="m-auto w-[min(92vw,420px)] rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40">
-      <h2 className="text-xl font-semibold">Save Community lesson</h2>
+    <dialog ref={copyDialog} aria-labelledby="community-copy-title" onCancel={() => { if (!copyBusy) setCopySet(null); }} className="m-auto w-[min(92vw,420px)] rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40">
+      <h2 id="community-copy-title" className="text-xl font-semibold">Save Community lesson</h2>
       <p className="mt-2 text-sm">{copySet?.name}</p>
       <FolderSelector value={copyFolder} onChange={setCopyFolder} disabled={copyBusy}/>
       <div className="mt-5 flex justify-end gap-2">

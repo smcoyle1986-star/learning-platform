@@ -88,9 +88,9 @@ export default function DashboardWorkspace({ children, resourcesEnabled }: { chi
       <button type="button" className="mb-3" aria-label="Close navigation" onClick={() => setDrawer(false)}><X/></button>
       {sidebar}
     </dialog>
-    <dialog ref={modal} onCancel={() => { if (!busy) setDialog(null); }} className="m-auto w-[min(92vw,420px)] rounded-2xl border border-[#d4e1ce] bg-white p-6 text-[#344335] shadow-xl backdrop:bg-black/40">
+    <dialog ref={modal} aria-labelledby="workspace-dialog-title" onCancel={() => { if (!busy) setDialog(null); }} className="m-auto w-[min(92vw,420px)] rounded-2xl border border-[#d4e1ce] bg-white p-6 text-[#344335] shadow-xl backdrop:bg-black/40">
       {dialog && <form onSubmit={e => { e.preventDefault(); void submit(); }}>
-        <h2 className="text-xl font-semibold">{dialog.kind === "create" ? "Add Folder" : dialog.kind === "rename" ? "Rename folder" : dialog.kind === "delete" ? "Delete folder" : "Move to folder"}</h2>
+        <h2 id="workspace-dialog-title" className="text-xl font-semibold">{dialog.kind === "create" ? "Add Folder" : dialog.kind === "rename" ? "Rename folder" : dialog.kind === "delete" ? "Delete folder" : "Move to folder"}</h2>
         {(dialog.kind === "create" || dialog.kind === "rename") && <label className="mt-4 block text-sm">Folder name<input required maxLength={80} value={name} onChange={e => setName(e.target.value)} className="mt-2 w-full rounded-lg border p-2"/></label>}
         {dialog.kind === "delete" && <p className="mt-4 text-sm">Lessons will return to My Lessons. They will not be deleted.</p>}
         {dialog.kind === "move" && <FolderSelector value={folderId} onChange={setFolderId}/>}
