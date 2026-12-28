@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Edit, FileSpreadsheet, Folder, Layers, MoreHorizontal, Play, Printer, Star, Trash2 } from "lucide-react";
+import { Folder, Layers, MoreHorizontal, Play, Star } from "lucide-react";
 
+import { requestMoveLesson } from "@/lib/lessons/folders-client";
 import { LessonRecord } from "@/lib/lessons/types";
 
 type DashboardLessonCardProps = {
@@ -30,7 +31,7 @@ type DashboardLessonCardProps = {
 export default function DashboardLessonCard({
   lesson,
   enterLabel = "Enter Classroom",
-  enterButtonClassName = "btn btn-primary flex-1 px-3 py-2 text-sm",
+  enterButtonClassName = "btn btn-primary px-3 py-1.5 text-xs",
   onPreview,
   onOpenFlashcards,
   onEdit,
@@ -55,172 +56,39 @@ export default function DashboardLessonCard({
   const editLocked = !isPremium && Boolean(lesson.containsPremiumImages);
   const archived = Boolean(lesson.archivedAt);
 
-  const libraryControls = showLibraryControls ? (
-    <div className="flex items-center gap-1" aria-label="Lesson library controls">
-      <button
-        type="button"
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggleFavorite?.(lesson);
-        }}
-        disabled={libraryStatePending}
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 disabled:cursor-wait disabled:opacity-50 ${
-          lesson.isFavorite
-            ? "scale-110 text-yellow-400 drop-shadow-[0_0_5px_rgba(250,204,21,0.65)]"
-            : "text-slate-400 hover:scale-105 hover:bg-yellow-50 hover:text-yellow-500"
-        }`}
-        title={lesson.isFavorite ? "Remove from favourites" : "Add to favourites"}
-        aria-label={lesson.isFavorite ? "Remove from favourites" : "Add to favourites"}
-        aria-pressed={Boolean(lesson.isFavorite)}
-      >
-        <Star size={18} fill={lesson.isFavorite ? "currentColor" : "none"} />
-      </button>
-      <button
-        type="button"
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggleArchived?.(lesson);
-        }}
-        disabled={libraryStatePending}
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 disabled:cursor-wait disabled:opacity-50 ${
-          archived
-            ? "scale-110 text-blue-900 drop-shadow-[0_0_4px_rgba(30,58,138,0.32)]"
-            : "text-slate-400 hover:scale-105 hover:bg-blue-50 hover:text-blue-800"
-        }`}
-        title={archived ? "Unarchive lesson" : "Archive lesson"}
-        aria-label={archived ? "Unarchive lesson" : "Archive lesson"}
-        aria-pressed={archived}
-      >
-        <Folder size={18} fill={archived ? "currentColor" : "none"} />
-      </button>
+  const action = "rounded-lg px-2.5 py-2 text-left text-xs text-[#405342] hover:bg-[#edf4e9] disabled:opacity-40";
+  return <article className={`relative min-w-0 rounded-xl border bg-white p-3.5 shadow-sm ${locked ? "border-amber-300" : "border-[#d7e2d2]"} ${viewMode === "list" ? "md:flex md:items-center md:gap-4" : ""}`}>
+    <div className="min-w-0 flex-1">
+      <div className="flex items-start gap-2">
+        <button type="button" onClick={() => onPreview(lesson)} title={lesson.name} className="min-w-0 flex-1 truncate text-left text-base font-semibold text-[#304034] hover:underline">{lesson.name}</button>
+        {showLibraryControls && <>
+          <button type="button" title={lesson.isFavorite ? "Remove from Favorites" : "Add to Favorites"} aria-label={lesson.isFavorite ? "Remove from Favorites" : "Add to Favorites"} aria-pressed={Boolean(lesson.isFavorite)} disabled={libraryStatePending} onClick={() => onToggleFavorite?.(lesson)} className={`rounded-md p-1 ${lesson.isFavorite ? "text-amber-500" : "text-slate-500 hover:text-amber-500"}`}><Star size={17} fill={lesson.isFavorite ? "currentColor" : "none"}/></button>
+          <button type="button" title="Move to folder" aria-label="Move to folder" onClick={() => requestMoveLesson(lesson.id, lesson.folderId ?? null)} className="rounded-md p-1 text-[#50734e] hover:bg-[#edf4e9]"><Folder size={18}/></button>
+        </>}
+      </div>
+      <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-[#5c6b5e]">
+        <span>{lesson.cardCount ?? lesson.cards?.length ?? 0} cards</span><span>{lesson.useCount ?? 0} uses</span><span>{lesson.isPublic ? "Public" : "Private"}</span>
+        {lesson.folderName && <span className="font-medium">{lesson.folderName}</span>}
+        {archived && <span>Archived</span>}
+      </div>
+      {(setLimitLocked || premiumImagesLocked || lesson.containsPremiumImages) && <p className="mt-1 text-xs font-medium text-purple-700">{setLimitLocked ? "Locked · Basic set limit" : premiumImagesLocked ? "Locked · Premium images" : "Premium images · Basic version active"}</p>}
     </div>
-  ) : null;
-
-  if (viewMode === "list") {
-    return (
-      <div className={`relative flex flex-col gap-3 rounded-2xl border bg-white px-4 py-3 shadow-sm transition md:flex-row md:items-center ${locked ? "border-amber-300 bg-amber-50/30" : "hover:shadow-md"}`}>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-2">
-            {libraryControls}
-            <button
-              type="button"
-              onClick={(event) => { event.stopPropagation(); onPreview(lesson); }}
-              className="min-w-0 truncate text-left font-semibold text-[var(--color-text-main)] hover:text-blue-700 hover:underline"
-              title={lesson.name}
-            >
-              {lesson.name}
-            </button>
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-muted)]">
-            <span>{lesson.cardCount ?? lesson.cards?.length ?? 0} cards</span>
-            <span>{lesson.useCount ?? 0} uses</span>
-            <span>{lesson.isPublic ? "Public" : "Private"}</span>
-            {setLimitLocked ? <span className="font-semibold text-amber-800">Locked · Basic set limit</span> : null}
-            {premiumImagesLocked ? <span className="font-semibold text-purple-800">Locked · Premium images</span> : null}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onEnterClassroom(lesson)} disabled={locked} className="btn btn-primary px-3 py-1.5 text-xs disabled:opacity-40"><Play size={14} />Classroom</button>
-          <button type="button" onClick={() => onOpenFlashcards(lesson)} disabled={locked} className="btn btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"><Layers size={14} />Edit in Flashcards</button>
-          <button type="button" onClick={() => onPrint(lesson)} disabled={locked} className="btn btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"><Printer size={14} />Print</button>
-          <button type="button" onClick={() => setToolsOpen((open) => !open)} className="btn btn-secondary px-3 py-1.5 text-xs" aria-expanded={toolsOpen}><MoreHorizontal size={14} />More tools <ChevronDown size={13} className={toolsOpen ? "rotate-180" : ""} /></button>
-        </div>
-        {toolsOpen ? <div className="flex flex-wrap items-center gap-2 border-t border-[#e4e9e1] pt-3 md:ml-auto md:border-t-0 md:pt-0">
-          <button type="button" onClick={() => onOpenWorksheets(lesson)} disabled={locked} className="btn btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"><FileSpreadsheet size={14} />Worksheets</button>
-          <button type="button" onClick={() => onOpenGames(lesson)} disabled={locked} className="btn btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"><Play size={14} />Games</button>
-          <button type="button" onClick={() => onEdit(lesson)} disabled={locked || editLocked} className="btn btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"><Edit size={14} />Edit</button>
-          {!isPremium && lesson.containsPremiumImages ? (
-            <button type="button" onClick={onUpgrade} className="btn btn-primary px-3 py-1.5 text-xs">Upgrade</button>
-          ) : null}
-          {!isPremium && premiumImagesLocked && lesson.basicConversionAvailable ? (
-            <button type="button" onClick={() => onConvertToBasic(lesson)} className="btn btn-secondary px-3 py-1.5 text-xs">Convert to Basic</button>
-          ) : null}
-          <button type="button" onClick={() => onDelete(lesson.id)} className="btn btn-secondary border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700 hover:bg-red-100"><Trash2 size={14} />Delete</button>
-        </div> : null}
+    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <button type="button" onClick={() => onEnterClassroom(lesson)} disabled={locked} className={enterButtonClassName + " inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg disabled:opacity-40"}><Play size={13}/>{enterLabel}</button>
+      <button type="button" onClick={() => onOpenFlashcards(lesson)} disabled={locked} className="rounded-lg border border-[#d7e2d2] px-2 py-1.5 text-xs font-medium text-[#405342] disabled:opacity-40"><Layers size={14} className="mr-1 inline"/>Flashcards</button>
+      <div className="relative">
+        <button type="button" aria-label="More tools" aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)} className="rounded-lg border border-[#d7e2d2] p-1.5 text-[#405342]"><MoreHorizontal size={17}/></button>
+        {toolsOpen && <div className="absolute right-0 z-30 mt-1 flex w-44 flex-col rounded-xl border border-[#d7e2d2] bg-white p-1 shadow-lg">
+          <button className={action} onClick={() => { setToolsOpen(false); onPrint(lesson); }} disabled={locked}>Print</button>
+          <button className={action} onClick={() => { setToolsOpen(false); onOpenWorksheets(lesson); }} disabled={locked}>Worksheets</button>
+          <button className={action} onClick={() => { setToolsOpen(false); onOpenGames(lesson); }} disabled={locked}>Games</button>
+          <button className={action} onClick={() => { setToolsOpen(false); onEdit(lesson); }} disabled={locked || editLocked}>Edit card text</button>
+          {showLibraryControls && <button className={action} disabled={libraryStatePending} onClick={() => { setToolsOpen(false); onToggleArchived?.(lesson); }}>{archived ? "Unarchive lesson" : "Archive lesson"}</button>}
+          {!isPremium && lesson.containsPremiumImages && <button className={action} onClick={onUpgrade}>Upgrade to Premium</button>}
+          {!isPremium && premiumImagesLocked && lesson.basicConversionAvailable && <button className={action} onClick={() => { setToolsOpen(false); onConvertToBasic(lesson); }}>Convert to Basic</button>}
+          <button className={action + " text-red-700"} onClick={() => { setToolsOpen(false); onDelete(lesson.id); }}>Delete lesson</button>
+        </div>}
       </div>
-    );
-  }
-
-  return (
-    <div className={`bg-white rounded-2xl p-5 transition relative border shadow-sm ${locked ? "border-amber-300 bg-amber-50/30" : "hover:shadow-md"}`}>
-      {showLibraryControls ? <div className="absolute right-3 top-3 z-20">{libraryControls}</div> : null}
-      <div className={`mb-3 flex flex-wrap gap-2 ${showLibraryControls ? "pr-20" : ""}`}>
-        {setLimitLocked ? <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-800">Locked · over 6-set Basic limit</span> : null}
-        {premiumImagesLocked ? <span className="rounded-full bg-purple-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-purple-800">Locked · contains Premium images</span> : null}
-        {lesson.containsPremiumImages && !premiumImagesLocked ? <span className="rounded-full bg-purple-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-purple-700">Contains Premium images · Basic version active</span> : null}
-      </div>
-      <div className={`mb-2 flex items-center gap-2 ${showLibraryControls ? "pr-20" : ""}`}>
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onPreview(lesson);
-          }}
-          className="group inline-flex items-center gap-2 font-semibold text-[var(--color-text-main)] truncate text-left cursor-pointer hover:text-blue-700"
-          title={lesson.name}
-          aria-label={lesson.name}
-        >
-          <span className="truncate group-hover:underline underline-offset-4">{lesson.name}</span>
-          <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-blue-600 opacity-0 transition group-hover:opacity-100">
-            Preview
-          </span>
-        </button>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-muted)]">
-        <span>{lesson.cardCount ?? lesson.cards?.length ?? 0} cards</span>
-        <span>{lesson.useCount ?? 0} uses</span>
-        <span>{lesson.isPublic ? "Public" : "Private"}</span>
-      </div>
-
-      <div className="mt-5">
-        <button
-          onClick={() => onEnterClassroom(lesson)}
-          disabled={locked}
-          className={`${enterButtonClassName} w-full disabled:cursor-not-allowed disabled:opacity-40`}
-        >
-          <Play size={14} />
-          {enterLabel}
-        </button>
-      </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => onOpenFlashcards(lesson)} disabled={locked} className="btn btn-secondary px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40">
-          <Layers size={15} /> Edit in Flashcards
-        </button>
-        <button
-          onClick={() => onPrint(lesson)}
-          disabled={locked}
-          className="btn btn-secondary px-3 py-2 flex items-center gap-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Printer size={14} />
-          Print
-        </button>
-      </div>
-      <div className="mt-2 border-t border-[#e4e9e1] pt-2">
-        <button type="button" onClick={() => setToolsOpen((open) => !open)} className="btn btn-ghost w-full justify-between px-2 py-2 text-xs text-[var(--color-text-muted)]" aria-expanded={toolsOpen}>
-          <span className="inline-flex items-center gap-2"><MoreHorizontal size={15} /> More tools</span>
-          <ChevronDown size={15} className={toolsOpen ? "rotate-180" : ""} />
-        </button>
-        {toolsOpen ? <div className="mt-2 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => onOpenWorksheets(lesson)} disabled={locked} className="btn btn-secondary px-3 py-2 text-xs disabled:opacity-40"><FileSpreadsheet size={14} /> Worksheets</button>
-          <button type="button" onClick={() => onOpenGames(lesson)} disabled={locked} className="btn btn-secondary px-3 py-2 text-xs disabled:opacity-40"><Play size={14} /> Games</button>
-          <button type="button" onClick={() => onEdit(lesson)} disabled={locked || editLocked} className="btn btn-secondary px-3 py-2 text-xs disabled:opacity-40"><Edit size={14} /> Edit card text</button>
-          <button type="button" onClick={() => onDelete(lesson.id)} className="btn btn-secondary border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 hover:bg-red-100"><Trash2 size={14} /> Delete</button>
-        </div> : null}
-      </div>
-      {!isPremium && lesson.containsPremiumImages ? (
-        <div className="mt-3 flex flex-wrap gap-2 border-t border-purple-100 pt-3">
-          <button type="button" onClick={(event) => { event.stopPropagation(); onUpgrade(); }} className="btn btn-primary px-3 py-2 text-xs">
-            Upgrade to Premium
-          </button>
-          {premiumImagesLocked && lesson.basicConversionAvailable ? (
-            <button type="button" onClick={(event) => { event.stopPropagation(); onConvertToBasic(lesson); }} className="btn btn-secondary px-3 py-2 text-xs">
-              Convert to Basic
-            </button>
-          ) : null}
-        </div>
-      ) : null}
     </div>
-  );
+  </article>;
 }

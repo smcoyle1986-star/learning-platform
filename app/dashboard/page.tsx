@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FOLDERS_CHANGED, notifyFoldersChanged } from "@/lib/lessons/folders-client";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Grid2X2, List, Search } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
-import PageHeader from "@/components/navigation/PageHeader";
-import { PAGE_CONTENT } from "@/lib/seo/page-content";
 import { supabase } from "@/lib/supabase/client";
 import { findTopicForCards } from "@/lib/games/topics";
 import DashboardLessonCard from "@/components/dashboard/DashboardLessonCard";
@@ -17,7 +16,6 @@ import DashboardWorksheetPreviewModal from "@/components/dashboard/DashboardWork
 import type { PreviewTeachingPath } from "@/components/shared/PreviewTeachingActions";
 import DashboardPreviewModal from "@/components/dashboard/DashboardPreviewModal";
 import DeleteLessonModal from "@/components/dashboard/DeleteLessonModal";
-import LessonTrayScroller from "@/components/shared/LessonTrayScroller";
 import {
   deleteLesson,
   normalizeLesson,
@@ -48,7 +46,6 @@ import WelcomeTrialNotice from "@/components/billing/WelcomeTrialNotice";
 import { clearPendingEmailConfirmation } from "@/lib/auth/pending-confirmation";
 import SignedInFeatureGate from "@/components/auth/SignedInFeatureGate";
 
-const RECENT_LIMIT = 8;
 const PAGE_SIZE_OPTIONS = [12, 24, 36] as const;
 
 type LessonFilter = "all" | "favorites" | "public" | "private" | "locked" | "archive";
@@ -60,11 +57,16 @@ type WorksheetView = "grid" | "list";
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const query = useSearchParams();
+  const view = query.get("view") ?? "recent";
+  const folderId = view.startsWith("folder:") ? view.slice(7) : null;
+  const scope = folderId ? "folder" : view === "lessons" ? "unfiled" : view === "favorites" ? "favorites" : view === "recent" ? "recent" : "all";
+  const showWorksheets = view === "worksheets";
+  const heading = folderId ? "Folder lessons" : ({recent:"Recently Used",lessons:"My Lessons",favorites:"Favorites",worksheets:"Worksheets",all:"All Lessons",archive:"Archived Lessons"} as Record<string,string>)[view] ?? "My Lessons";
   const { access } = useBillingAccess();
 
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
   const [packSavedLesson, setPackSavedLesson] = useState<LessonRecord | null>(null);
-  const [recentLessons, setRecentLessons] = useState<LessonRecord[]>([]);
   const [lessonTotal, setLessonTotal] = useState(0);
   const [lessonLibraryLoaded, setLessonLibraryLoaded] = useState(false);
   const [lessonLoadState, setLessonLoadState] = useState<"loading" | "success" | "error">("loading");
@@ -137,6 +139,8 @@ export default function DashboardPage() {
     if (!user?.id) { setLessons([]); setLessonTotal(0); return; }
     const requestVersion = ++lessonRequestVersion.current;
     const params = new URLSearchParams({ page: String(currentPage), pageSize: String(pageSize), search: searchQuery, filter: lessonFilter, sort: lessonSort });
+    params.set("scope", lessonFilter === "archive" ? "all" : scope);
+    if (folderId) params.set("folderId", folderId);
     setLessonLoadState("loading");
     let payload;
     try { payload = await dashboardFetch(`/api/dashboard/lessons?${params}`); }
@@ -147,13 +151,10 @@ export default function DashboardPage() {
     if (requestVersion !== lessonRequestVersion.current) return;
     setLessonLoadState("success");
     setLessons(payload.items ?? []);
-    if (currentPage === 1 && pageSize === 12 && lessonFilter === "all" && !searchQuery && lessonSort === "recent") {
-      setRecentLessons(payload.items ?? []);
-    }
     setLessonTotal(Number(payload.total ?? 0));
     setFilterCounts(payload.counts ?? { all: 0, favorites: 0, public: 0, private: 0, locked: 0, archive: 0 });
     setLessonLibraryLoaded(true);
-  }, [user?.id, currentPage, pageSize, searchQuery, lessonFilter, lessonSort, dashboardFetch]);
+  }, [user?.id, currentPage, pageSize, searchQuery, lessonFilter, lessonSort, dashboardFetch, scope, folderId]);
 
   const refreshWorksheets = useCallback(async () => {
     if (!user?.id) { setWorksheets([]); setWorksheetTotal(0); return; }
@@ -211,28 +212,35 @@ export default function DashboardPage() {
     setWorksheetLoadState("loading");
     setWorksheetLibraryLoaded(false);
     setPackSavedLesson(null);
-    setRecentLessons([]);
     setWorksheets([]);
     setLessonTotal(0);
     setWorksheetTotal(0);
   }, [user?.id]);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || showWorksheets) return;
     const timer = window.setTimeout(() => {
       void refreshLessons().catch((error) => console.error("Could not load saved lessons:", error));
     }, searchQuery ? 250 : 0);
     return () => window.clearTimeout(timer);
-  }, [refreshLessons, user?.id, searchQuery]);
+  }, [refreshLessons, user?.id, searchQuery, showWorksheets]);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || !showWorksheets) return;
     const timer = window.setTimeout(() => {
       void refreshWorksheets().catch((error) => console.error("Could not load saved worksheets:", error));
     }, worksheetSearchQuery ? 250 : 0);
     return () => window.clearTimeout(timer);
-  }, [refreshWorksheets, user?.id, worksheetSearchQuery]);
-  const recentlyUsed = useMemo(() => recentLessons.filter((lesson) => !lesson.archivedAt).slice(0, RECENT_LIMIT), [recentLessons]);
+  }, [refreshWorksheets, user?.id, worksheetSearchQuery, showWorksheets]);
+  useEffect(() => {
+    setCurrentPage(1); setSearchQuery(""); setLessonFilter(view === "archive" ? "archive" : "all");
+  }, [view]);
+  useEffect(() => {
+    if (!user?.id || showWorksheets) return;
+    const refresh = () => { void refreshLessons().catch(console.error); };
+    window.addEventListener(FOLDERS_CHANGED, refresh);
+    return () => window.removeEventListener(FOLDERS_CHANGED, refresh);
+  }, [refreshLessons, user?.id, showWorksheets]);
   const totalPages = Math.max(1, Math.ceil(lessonTotal / pageSize));
   const pagedLessons = lessons;
   const worksheetTotalPages = Math.max(1, Math.ceil(worksheetTotal / worksheetPageSize));
@@ -413,6 +421,7 @@ export default function DashboardPage() {
     setIsDeleting(true);
     try {
       await deleteLesson(supabase, lessonSetPendingDelete);
+      notifyFoldersChanged();
       if (getEditingLessonSetId() === lessonSetPendingDelete) {
         persistEditingLessonSetId(null);
         setFlashcardEditIntent(null);
@@ -456,6 +465,7 @@ export default function DashboardPage() {
               : null,
         });
       }));
+      notifyFoldersChanged();
       await refreshLessons();
     } catch (error) {
       setLibraryMessage(
@@ -676,24 +686,8 @@ export default function DashboardPage() {
         .cb-badge-icon { width: 28px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
       `}</style>
 
-      <PageHeader
-        title="My Page"
-        afterHeader={user && <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6"><ActivationChecklist key={user.id} userId={user.id} dashboard /></div>}
-        description={PAGE_CONTENT.dashboard.description}
-        secondaryItems={[
-          { label: "Flashcards", href: "/flashcards" },
-          { label: "Community", href: "/teacher/community" },
-          { label: "Creator", href: "/creator" },
-          { label: "Editor", href: "/teacher/editor" },
-          { label: "Printables", href: "/printables" },
-          { label: "Worksheets", href: "/worksheets" },
-          { label: "Lesson Plans", href: "/lessons" },
-          { label: "Games", href: "/games" },
-        ]}
-      />
-
-      {/* MAIN */}
-      <main className="mx-auto max-w-7xl space-y-12 px-4 pb-24 pt-8 md:space-y-16 md:px-6 md:pb-32 md:pt-12">
+      <main className="min-w-0 space-y-5 pb-12">
+        {user && <ActivationChecklist key={user.id} userId={user.id} dashboard />}
         {toolNavigation ? <p role="status" className="fixed bottom-5 left-1/2 z-[120] -translate-x-1/2 rounded-full border border-[#d2dfcc] bg-[#f2f8ee] px-5 py-2 text-sm font-medium text-[#36533b] shadow-md">{toolNavigation}</p> : null}
         {onboardingMessage ? (
           <div className="rounded-2xl border border-[#cfe0c7] bg-[#f2f8ee] px-5 py-4 text-sm font-medium text-[#496143]" role="status">
@@ -710,50 +704,12 @@ export default function DashboardPage() {
         {conversionMessage ? (
           <div className="rounded-2xl border border-[#d5e2cf] bg-[#f4f8f1] px-5 py-4 text-sm text-[#496143]">{conversionMessage}</div>
         ) : null}
-        {user && lessonLibraryLoaded && filterCounts.all + filterCounts.archive === 0 ? <SuggestedLessonPacks key={user.id} userId={user.id} empty onSaved={async (lesson) => { setPackSavedLesson(lesson); await refreshLessons(); }} onTeach={enterClassroom} /> : null}
+        {view === "lessons" && user && lessonLibraryLoaded && filterCounts.all + filterCounts.archive === 0 ? <SuggestedLessonPacks key={user.id} userId={user.id} empty onSaved={async (lesson) => { setPackSavedLesson(lesson); await refreshLessons(); }} onTeach={enterClassroom} /> : null}
         {packSavedLesson ? <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#e7f3e3] p-4 text-sm text-[#355c32]"><span>“{packSavedLesson.name}” is saved to My Page.</span><button type="button" className="btn btn-primary" onClick={() => void enterClassroom(packSavedLesson)}>Teach this lesson</button></div> : null}
-        {/* RECENTLY USED */}
-        <section id="saved-lessons">
-          <h2 className="text-xl font-semibold mb-4">Recently Used</h2>
-
-          {lessonLoadState === "loading" && !lessonLibraryLoaded ? (
-            <p role="status" className="text-sm text-[var(--color-text-muted)]">Loading recent lessons…</p>
-          ) : lessonLoadState === "error" && !lessonLibraryLoaded ? (
-            <p className="text-sm text-[var(--color-text-muted)]">Recent lessons could not be loaded.</p>
-          ) : recentlyUsed.length === 0 ? (
-            <p className="text-sm text-[var(--color-text-muted)]">
-              No recent lessons yet.
-            </p>
-          ) : (
-            <LessonTrayScroller contentClassName="!gap-4 items-stretch pb-1">
-              {recentlyUsed.map((lesson) => (
-                <div key={lesson.id} className="min-w-[360px] w-[360px]">
-                  <DashboardLessonCard
-                    lesson={lesson}
-                    enterButtonClassName="btn btn-primary flex-1 px-2.5 py-1.5 text-xs"
-                    onPreview={(item) => { void getLessonDetails(item).then(setPreviewLesson); }}
-                    onOpenFlashcards={openInFlashcards}
-                    onEdit={editLesson}
-                    onOpenGames={openGames}
-                  onDelete={openDeleteModal}
-                  onEnterClassroom={enterClassroom}
-                  onOpenWorksheets={openWorksheets}
-                  onPrint={printLesson}
-                  onConvertToBasic={convertLessonToBasic}
-                  onUpgrade={() => { window.location.href = "/upgrade"; }}
-                  isPremium={Boolean(access?.isPremium)}
-                />
-              </div>
-              ))}
-            </LessonTrayScroller>
-          )}
-        </section>
-
-        {/* SAVED LESSONS */}
-        <section>
+        {!showWorksheets && <section id="saved-lessons">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-xl font-semibold">Saved Lessons</h2>
+              <h2 className="text-xl font-semibold">{heading}</h2>
               <p className="mt-1 text-sm text-[var(--color-text-muted)]">
                 Search, filter, favourite, and archive your lesson library.
               </p>
@@ -778,22 +734,12 @@ export default function DashboardPage() {
 
           {lessonLoadState === "loading" && lessonLibraryLoaded ? <p role="status" className="mb-4 text-sm text-[var(--color-text-muted)]">Updating saved lessons…</p> : null}
           {lessonLoadState === "loading" && !lessonLibraryLoaded ? (
-            <div role="status" aria-label="Loading saved lessons" className="grid grid-cols-1 gap-6 p-1 sm:grid-cols-2 lg:grid-cols-3">
+            <div role="status" aria-label="Loading saved lessons" className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {[0, 1, 2].map((item) => <div key={item} aria-hidden="true" className="rounded-2xl border border-[#e4e9e1] bg-white p-5 shadow-sm motion-safe:animate-pulse"><div className="h-5 w-3/5 rounded bg-[#e8ece5]" /><div className="mt-3 h-3 w-2/5 rounded bg-[#eff1ec]" /><div className="mt-6 flex gap-2"><div className="h-9 w-28 rounded-full bg-[#e8ece5]" /><div className="h-9 w-20 rounded-full bg-[#eff1ec]" /></div></div>)}
               <span className="sr-only">Loading saved lessons…</span>
             </div>
           ) : lessonLoadState === "error" ? (
             <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700">Could not load your saved lessons. <button type="button" className="font-semibold underline" onClick={() => void refreshLessons().catch(() => {})}>Try again</button></div>
-          ) : filterCounts.all + filterCounts.archive === 0 ? (
-            <div className="text-center py-20 text-[var(--color-text-muted)]">
-              <p className="text-lg mb-3">You haven’t saved any lessons yet.</p>
-              <Link
-                href="/flashcards"
-                className="text-[var(--color-text-main)] font-medium underline underline-offset-4"
-              >
-                Create your first lesson
-              </Link>
-            </div>
           ) : (
             <>
               <div className="mb-5 rounded-2xl border border-[#dfe5d9] bg-white/75 p-4 shadow-sm">
@@ -836,9 +782,10 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2" aria-label="Lesson filters">
+                  <Link href="/dashboard?view=all" className="rounded-lg border px-3 py-1.5 text-xs">All Lessons</Link>
                   {([
                     ["all", "All"],
-                    ["favorites", "Favourites"],
+                    ["favorites", "Favorites"],
                     ["public", "Public"],
                     ["private", "Private"],
                     ["locked", "Locked"],
@@ -851,7 +798,7 @@ export default function DashboardPage() {
                       aria-pressed={lessonFilter === value}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${lessonFilter === value ? "border-blue-700 bg-blue-700 text-white shadow-sm" : "border-[#d7ddd1] bg-white text-[#596459] hover:border-blue-300 hover:text-blue-700"}`}
                     >
-                      {label} <span className="ml-1 opacity-75">{filterCounts[value]}</span>
+                      {label}
                     </button>
                   ))}
                 </div>
@@ -862,7 +809,7 @@ export default function DashboardPage() {
                   No lesson sets match this search and filter.
                 </div>
               ) : (
-                <div className={lessonView === "grid" ? "grid grid-cols-1 gap-6 p-1 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-3"}>
+                <div className={lessonView === "grid" ? "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" : "flex flex-col gap-3"}>
                 {pagedLessons.map((lesson) => (
                   <DashboardLessonCard
                     key={lesson.id}
@@ -898,10 +845,10 @@ export default function DashboardPage() {
               ) : null}
             </>
           )}
-        </section>
+        </section>}
 
-        {user && lessonLibraryLoaded && filterCounts.all + filterCounts.archive > 0 ? <SuggestedLessonPacks key={user.id} userId={user.id} empty={false} onSaved={async (lesson) => { setPackSavedLesson(lesson); await refreshLessons(); }} onTeach={enterClassroom} /> : null}
-        <section id="saved-worksheets">
+        {view === "lessons" && user && lessonLibraryLoaded && filterCounts.all + filterCounts.archive > 0 ? <SuggestedLessonPacks key={user.id} userId={user.id} empty={false} onSaved={async (lesson) => { setPackSavedLesson(lesson); await refreshLessons(); }} onTeach={enterClassroom} /> : null}
+        {showWorksheets && <section id="saved-worksheets">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-xl font-semibold">Saved Worksheets</h2>
@@ -1006,7 +953,7 @@ export default function DashboardPage() {
               ) : null}
             </>
           )}
-        </section>
+        </section>}
 
         <DashboardPreviewModal
           lesson={previewLesson}
