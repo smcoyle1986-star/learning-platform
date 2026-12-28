@@ -13,10 +13,11 @@ export type MenuAction = {
   destructive?: boolean;
 };
 
-export default function ActionMenu({ label, actions, trigger }: {
+export default function ActionMenu({ label, actions, trigger, onOpen }: {
   label: string;
   actions: MenuAction[];
   trigger?: ReactNode;
+  onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -65,7 +66,7 @@ export default function ActionMenu({ label, actions, trigger }: {
   }
   function show(last = false) {
     setHost(button.current?.closest<HTMLElement>("dialog[open]") ?? document.body);
-    focusLast.current = last; setOpen(true);
+    focusLast.current = last; onOpen?.(); setOpen(true);
   }
   return <>
     <button ref={button} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open}

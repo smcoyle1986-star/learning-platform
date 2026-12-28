@@ -7,7 +7,7 @@ import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 
 export default function TeacherLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { access, loading } = useBillingAccess();
+  const { access } = useBillingAccess();
 
   const isPremiumTeacherRoute =
     pathname === "/teacher/community" || pathname === "/teacher/editor";
@@ -16,7 +16,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
     return <>{children}</>;
   }
 
-  if (loading || !access) {
+  if (!access) {
     return <div className="min-h-[40vh] bg-[var(--color-bg-main)]" />;
   }
 

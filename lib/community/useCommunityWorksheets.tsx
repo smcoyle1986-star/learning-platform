@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import type { CommunityToast } from "@/lib/community/types";
@@ -12,7 +12,7 @@ import type { SavedWorksheetRecord, WorksheetType } from "@/lib/worksheets/types
 
 type SortOrder = "popular" | "newest";
 
-export function useCommunityWorksheets(active: boolean) {
+export function useCommunityWorksheets(active: boolean, userId: string) {
   const { access } = useBillingAccess();
   const [query, setQuery] = useState("");
   const [worksheets, setWorksheets] = useState<SavedWorksheetRecord[]>([]);
@@ -26,7 +26,8 @@ export function useCommunityWorksheets(active: boolean) {
   const [previewWorksheet, setPreviewWorksheet] = useState<SavedWorksheetRecord | null>(null);
   const [authors, setAuthors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<CommunityToast>(null);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const currentUserId = userId;
+  const requestVersion = useRef(0);
   const canCopyToDashboard = Boolean(access?.isPremium);
 
   const totalPages = useMemo(
@@ -36,11 +37,9 @@ export function useCommunityWorksheets(active: boolean) {
 
   const fetchWorksheets = useCallback(async () => {
     if (!active) return;
+    const version = ++requestVersion.current;
     setLoading(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      const userId = user?.id ?? null;
-      setCurrentUserId(userId);
       const from = (page - 1) * pageSize;
       const safeQuery = query.trim().replace(/[,%()]/g, " ");
 
@@ -72,6 +71,7 @@ export function useCommunityWorksheets(active: boolean) {
         const worksheet = normalizeWorksheet(row);
         return { ...worksheet, cards: await hydrateCreatorLessonCards(worksheet.cards) };
       }));
+      if (version !== requestVersion.current) return;
       setWorksheets(fetched);
       setTotalCount(count ?? fetched.length);
 
@@ -86,23 +86,22 @@ export function useCommunityWorksheets(active: boolean) {
           profiles.forEach((profile) => {
             next[String(profile.id)] = String(profile.username || profile.display_name || profile.id);
           });
-          setAuthors((current) => ({ ...current, ...next }));
+          if (version === requestVersion.current) setAuthors((current) => ({ ...current, ...next }));
         }
       }
     } catch (error) {
       console.error("Failed to load community worksheets:", error);
-      setWorksheets([]);
-      setTotalCount(null);
-      setToast({ message: "Failed to load community worksheets." });
+      if (version === requestVersion.current) setToast({ message: "Failed to load community worksheets." });
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, [active, contentType, page, pageSize, query, sort, worksheetType]);
+  }, [active, contentType, page, pageSize, query, sort, worksheetType, userId]);
 
   useEffect(() => {
     if (!active) return;
     const timeout = window.setTimeout(() => void fetchWorksheets(), query.trim() ? 250 : 0);
-    return () => window.clearTimeout(timeout);
+    const versions = requestVersion;
+    return () => { window.clearTimeout(timeout); ++versions.current; };
   }, [active, fetchWorksheets, query]);
 
   useEffect(() => {

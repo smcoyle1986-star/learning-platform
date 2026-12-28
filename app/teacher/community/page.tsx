@@ -24,9 +24,14 @@ import { useAuth } from "@/components/AuthProvider";
 
 export default function CommunityPage() {
   const { user } = useAuth();
+  if (!user) return <SignedInFeatureGate featureName="Community" nextPath="/teacher/community" description="Discover and save teacher-created lesson sets and worksheets.">{null}</SignedInFeatureGate>;
+  return <CommunityLibrary key={user.id} userId={user.id}/>;
+}
+
+function CommunityLibrary({ userId }: { userId: string }) {
   const [libraryKind, setLibraryKind] = useState<CommunityLibraryKind>("lesson_sets");
-  const lessons = useCommunitySets(libraryKind === "lesson_sets");
-  const worksheets = useCommunityWorksheets(libraryKind === "worksheets");
+  const lessons = useCommunitySets(libraryKind === "lesson_sets", userId);
+  const worksheets = useCommunityWorksheets(libraryKind === "worksheets", userId);
   const [copySet, setCopySet] = useState<typeof lessons.sets[number] | null>(null);
   const [copyFolder, setCopyFolder] = useState<string | null>(null);
   const [copyBusy, setCopyBusy] = useState(false);
@@ -86,8 +91,6 @@ export default function CommunityPage() {
     window.location.assign(`/worksheets?community_worksheet_id=${encodeURIComponent(worksheetId)}`);
   };
 
-  if (!user) return <SignedInFeatureGate featureName="Community" nextPath="/teacher/community" description="Discover and save teacher-created lesson sets and worksheets.">{null}</SignedInFeatureGate>;
-
   return (
     <>
     <dialog ref={copyDialog} aria-labelledby="community-copy-title" onCancel={() => { if (!copyBusy) setCopySet(null); }} className="m-auto w-[min(92vw,420px)] rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40">
@@ -139,7 +142,7 @@ export default function CommunityPage() {
         {libraryKind === "lesson_sets" ? (
           <>
             <section>
-              {lessons.loading ? (
+              {lessons.loading && !lessons.sets.length ? (
                 <div className="py-24 text-center text-[var(--color-text-muted)]">Loading community sets…</div>
               ) : lessons.sets.length === 0 ? (
                 <EmptyState kind="lesson" />
@@ -156,7 +159,7 @@ export default function CommunityPage() {
         ) : (
           <>
             <section>
-              {worksheets.loading ? (
+              {worksheets.loading && !worksheets.worksheets.length ? (
                 <div className="py-24 text-center text-[var(--color-text-muted)]">Loading community worksheets…</div>
               ) : worksheets.worksheets.length === 0 ? (
                 <EmptyState kind="worksheet" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 import { supabase } from "@/lib/supabase/client";
@@ -42,7 +42,7 @@ function normalizeCommunitySearchTerm(rawQuery: string) {
   return safeQuery;
 }
 
-export function useCommunitySets(active = true) {
+export function useCommunitySets(active: boolean, userId: string) {
   const { access } = useBillingAccess();
   const [query, setQuery] = useState("");
   const [sets, setSets] = useState<CommunityLessonSet[]>([]);
@@ -58,7 +58,8 @@ export function useCommunitySets(active = true) {
   const [authors, setAuthors] = useState<Record<string, string>>({});
   const [previewImages, setPreviewImages] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<CommunityToast>(null);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const currentUserId = userId;
+  const requestVersion = useRef(0);
   const canCopyToDashboard = Boolean(access?.isPremium);
 
   const totalPages = useMemo(() => {
@@ -68,17 +69,12 @@ export function useCommunitySets(active = true) {
 
   const fetchSets = useCallback(async () => {
     if (!active) return;
+    const version = ++requestVersion.current;
     setLoading(true);
 
     try {
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
-
-      const {
-        data: { user: currentUser },
-      } = await supabase.auth.getUser();
-      const userId = currentUser?.id ?? null;
-      setCurrentUserId(userId);
 
       const columns = "id, name, user_id, created_at, download_count, tags, content_types, copied_from";
       const buildVisibleSetsQuery = (head = false) => {
@@ -166,11 +162,11 @@ export function useCommunitySets(active = true) {
         }
       }
 
+      if (version !== requestVersion.current) return;
       if (error) {
         console.error("Failed to fetch community sets:", { error, data, count });
         setToast({ message: "Failed to load community sets" });
-        setSets([]);
-        setTotalCount(null);
+
         return;
       }
 
@@ -222,7 +218,7 @@ export function useCommunitySets(active = true) {
               nextPreviewImages[lessonId] = resolvedImage;
             });
 
-            setPreviewImages(nextPreviewImages);
+            if (version === requestVersion.current) setPreviewImages(nextPreviewImages);
           }
         } catch (error) {
           console.warn("Preview image lookup skipped:", error);
@@ -244,7 +240,7 @@ export function useCommunitySets(active = true) {
             (profiles as CommunityProfileRow[]).forEach((profile) => {
               nextAuthors[profile.id] = profile.username || profile.display_name || profile.id;
             });
-            setAuthors((prev) => ({ ...prev, ...nextAuthors }));
+            if (version === requestVersion.current) setAuthors((prev) => ({ ...prev, ...nextAuthors }));
           }
         } catch (error) {
           console.warn("Profiles lookup skipped:", error);
@@ -252,16 +248,17 @@ export function useCommunitySets(active = true) {
       }
     } catch (error) {
       console.error("Unexpected error loading community sets:", error);
-      setToast({ message: "Unexpected error loading community sets" });
+      if (version === requestVersion.current) setToast({ message: "Unexpected error loading community sets" });
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
-  }, [active, contentType, page, pageSize, query, sort]);
+  }, [active, contentType, page, pageSize, query, sort, userId]);
 
   useEffect(() => {
     if (!active) return;
     const timeout = window.setTimeout(() => void fetchSets(), query.trim() ? 250 : 0);
-    return () => window.clearTimeout(timeout);
+    const versions = requestVersion;
+    return () => { window.clearTimeout(timeout); ++versions.current; };
   }, [active, fetchSets, query]);
 
   useEffect(() => {
