@@ -52,19 +52,22 @@ export async function GET(request: NextRequest) {
       locked: Number(counts.locked ?? 0), archive: Number(counts.archive ?? 0),
     };
     const ids = rows.map((row) => String(row.id));
-    const metadataResult = ids.length
-      ? await db.rpc("dashboard_lesson_page_metadata", {
-          p_user_id: user.id,
-          p_lesson_ids: ids,
-          p_include_card_count: true,
-        })
-      : { data: [] as LessonPageMetadata[], error: null };
+    // Both lookups depend only on the page IDs and can run concurrently.
+    const [metadataResult, assignments] = await Promise.all([
+      ids.length
+        ? db.rpc("dashboard_lesson_page_metadata", {
+            p_user_id: user.id, p_lesson_ids: ids, p_include_card_count: true,
+          })
+        : Promise.resolve({ data: [] as LessonPageMetadata[], error: null }),
+      ids.length
+        ? db.from("lesson_folder_assignments").select("lesson_id,folder_id,lesson_folders(name)")
+            .eq("user_id", user.id).in("lesson_id", ids)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
     if (metadataResult.error) throw metadataResult.error;
-    const metadataById = new Map<string, LessonPageMetadata>(
+    const metadataById = new Map(
       ((metadataResult.data ?? []) as LessonPageMetadata[]).map((metadata) => [String(metadata.lesson_id), metadata]),
     );
-    const assignments = ids.length ? await db.from("lesson_folder_assignments")
-      .select("lesson_id,folder_id,lesson_folders(name)").eq("user_id", user.id).in("lesson_id", ids) : { data: [], error: null };
     if (assignments.error) throw assignments.error;
     const foldersByLesson = new Map((assignments.data ?? []).map((a) => [a.lesson_id, a]));
     const items = rows.map((row) => {

@@ -24,15 +24,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const previousUserId = useRef<string | null>(null);
+  const profileRequest = useRef<{ userId: string; promise: ReturnType<typeof fetchProfileByUserId> } | null>(null);
+  const loadedProfileId = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
-    const syncProfile = async (nextUser: User | null) => {
+    const syncProfile = async (nextUser: User | null, forceProfile = false) => {
       const nextUserId = nextUser?.id ?? null;
       if (previousUserId.current !== nextUserId) {
         clearLessonOwnershipCacheForAccount(previousUserId.current);
         previousUserId.current = nextUserId;
+        loadedProfileId.current = null;
+        profileRequest.current = null;
+        setProfile(null);
       }
       try {
         switchLessonTrayOwner(nextUser?.id ?? null);
@@ -50,16 +55,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      if (!forceProfile && loadedProfileId.current === nextUser.id) { setLoading(false); return; }
+      if (forceProfile || !profileRequest.current || profileRequest.current.userId !== nextUser.id) {
+        profileRequest.current = { userId: nextUser.id, promise: fetchProfileByUserId(nextUser.id) };
+      }
+      const request = profileRequest.current;
       try {
-        const nextProfile = await fetchProfileByUserId(nextUser.id);
-        if (!mounted) return;
+        const nextProfile = await request.promise;
+        if (!mounted || previousUserId.current !== nextUser.id || profileRequest.current !== request) return;
+        loadedProfileId.current = nextUser.id;
         setProfile(nextProfile);
       } catch (error) {
         console.warn("AuthProvider: failed to load profile:", error);
-        if (!mounted) return;
+        if (!mounted || previousUserId.current !== nextUser.id || profileRequest.current !== request) return;
         setProfile(null);
       } finally {
-        if (mounted) setLoading(false);
+        if (profileRequest.current === request) profileRequest.current = null;
+        if (mounted && previousUserId.current === nextUser.id) setLoading(false);
       }
     };
 
@@ -83,8 +95,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     void loadInitialSession();
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      void syncProfile(session?.user ?? null);
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      void syncProfile(session?.user ?? null, event === "USER_UPDATED");
     });
 
     return () => {

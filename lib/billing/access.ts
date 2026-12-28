@@ -224,7 +224,9 @@ export async function getBillingAccessForUser(
     complimentaryPremiumAccess,
     administratorRole,
   });
-  if (!access.isPremium) {
+  // The reconciliation RPC immediately returns for an already-assigned
+  // subscription. Avoid that extra network round trip on ordinary reads.
+  if (!access.isPremium && !subscription?.basicLessonAccessAssignedAt) {
     const { error } = await supabase.rpc("reconcile_basic_lesson_set_access", {
       target_user_id: userId,
     });

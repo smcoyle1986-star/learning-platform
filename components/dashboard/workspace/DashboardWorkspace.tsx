@@ -1,12 +1,25 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps } from "react";
 import { Clock, BookOpen, Library, GraduationCap, FileText, Star, Folder, ChevronDown, Plus, Menu, X, Archive, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { assignFolder, changeFolder, FOLDERS_CHANGED, getFolders, type FolderSummary, type LessonFolder } from "@/lib/lessons/folders-client";
 import ActionMenu from "./ActionMenu";
 import FolderSelector from "./FolderSelector";
+
+// Query-only collection changes are local UI state. Next integrates the native
+// history API with useSearchParams, avoiding an unnecessary RSC navigation.
+function CollectionLink({ href, onClick, ...props }: ComponentProps<typeof Link> & { href: string }) {
+  return <Link {...props} href={href} prefetch={false} onClick={event => {
+    onClick?.(event);
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (window.location.pathname === "/dashboard" && href.startsWith("/dashboard?")) {
+      event.preventDefault();
+      if (window.location.pathname + window.location.search !== href) window.history.pushState(null, "", href);
+    }
+  }}/>;
+}
 
 const nav = [
   { label: "Recently Used", href: "/dashboard?view=recent", icon: Clock },
@@ -70,14 +83,14 @@ export default function DashboardWorkspace({ children, resourcesEnabled }: { chi
   const linkClass = (selected: boolean) => "flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium " + (selected ? "bg-[#d6e8ce] text-[#285334]" : "text-[#405342] hover:bg-[#e3eedc]");
   const sidebar = <div className="flex h-full flex-col gap-1">
     <nav aria-label="My Page navigation" className="space-y-1">
-      {nav.filter(item => resourcesEnabled || item.href !== "/dashboard/resources").map(({label,href,icon: Icon}) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={linkClass(active(href))}><Icon size={18}/>{label}</Link>)}
-      <Link href="/dashboard?view=favorites" aria-current={active("/dashboard?view=favorites") ? "page" : undefined} className={linkClass(active("/dashboard?view=favorites"))}><Star size={18}/>Favorites <span className="ml-auto text-xs">{summary.favorites}</span></Link>
+      {nav.filter(item => resourcesEnabled || item.href !== "/dashboard/resources").map(({label,href,icon: Icon}) => <CollectionLink key={href} href={href} aria-current={active(href) ? "page" : undefined} className={linkClass(active(href))}><Icon size={18}/>{label}</CollectionLink>)}
+      <CollectionLink href="/dashboard?view=favorites" aria-current={active("/dashboard?view=favorites") ? "page" : undefined} className={linkClass(active("/dashboard?view=favorites"))}><Star size={18}/>Favorites <span className="ml-auto text-xs">{summary.favorites}</span></CollectionLink>
     </nav>
     <div className="my-3 border-t border-[#d1dfc9]"/>
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-[#405342]"><ChevronDown size={16} className={expanded ? "" : "-rotate-90"}/>My Folders</button>
     {expanded && <div className="space-y-1">
       {summary.folders.map(f => <div key={f.id} className="flex items-center">
-        <Link href={"/dashboard?view=folder:" + f.id} className={linkClass(active("/dashboard?view=folder:" + f.id)) + " flex-1"} aria-current={active("/dashboard?view=folder:" + f.id) ? "page" : undefined}><Folder size={17} className="shrink-0"/><span className="min-w-0 truncate">{f.name}</span><span className="ml-auto text-xs">{f.count}</span></Link>
+        <CollectionLink href={"/dashboard?view=folder:" + f.id} className={linkClass(active("/dashboard?view=folder:" + f.id)) + " flex-1"} aria-current={active("/dashboard?view=folder:" + f.id) ? "page" : undefined}><Folder size={17} className="shrink-0"/><span className="min-w-0 truncate">{f.name}</span><span className="ml-auto text-xs">{f.count}</span></CollectionLink>
         <ActionMenu label={"Manage " + f.name} actions={[
           { label: "Rename folder", icon: Pencil, onSelect: () => open({kind:"rename",folder:f}) },
           { label: "Delete folder", icon: Trash2, destructive: true, onSelect: () => open({kind:"delete",folder:f}) },
@@ -86,7 +99,7 @@ export default function DashboardWorkspace({ children, resourcesEnabled }: { chi
       <button type="button" className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-[#365f3c]" onClick={() => open({kind:"create"})}><Plus size={17}/>Add Folder</button>
     </div>}
     <div className="my-3 border-t border-[#d1dfc9]"/>
-    <Link href="/dashboard?view=archive" aria-current={active("/dashboard?view=archive") ? "page" : undefined} className={linkClass(active("/dashboard?view=archive"))}><Archive size={18}/>Archive</Link>
+    <CollectionLink href="/dashboard?view=archive" aria-current={active("/dashboard?view=archive") ? "page" : undefined} className={linkClass(active("/dashboard?view=archive"))}><Archive size={18}/>Archive</CollectionLink>
   </div>;
   return <div ref={workspace} className="min-h-[70vh] bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
     <div className="mx-auto max-w-[1600px] px-4 pb-3 pt-5 md:px-6"><h1 className="text-2xl font-bold tracking-tight">My Page</h1></div>
