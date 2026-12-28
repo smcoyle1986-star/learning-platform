@@ -44,7 +44,7 @@ export default function CommunitySidebar({ kind, onKind, contentType, onContentT
     </>}
   </nav>;
   return <>
-    <button ref={trigger} type="button" className="btn btn-secondary mb-3 inline-flex items-center gap-2 lg:hidden" onClick={() => dialog.current?.showModal()}><Menu size={17}/> Browse resources</button>
+    <div className="lg:hidden"><button ref={trigger} type="button" className="btn btn-secondary mb-3 inline-flex items-center gap-2" onClick={() => dialog.current?.showModal()}><Menu size={17}/> Browse resources</button></div>
     <aside className="hidden w-60 shrink-0 self-start rounded-xl border border-[#cfdfc8] bg-[#f2f7ed] p-3 lg:block">{content}</aside>
     <dialog ref={dialog} aria-label="Browse resources" onClose={() => trigger.current?.focus()} className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(88vw,360px)] max-w-none overflow-y-auto border-0 bg-[#f2f7ed] p-4 shadow-xl backdrop:bg-black/40 lg:hidden">
       <div className="mb-3 flex justify-end"><button type="button" aria-label="Close filters" onClick={() => dialog.current?.close()} className="rounded-full p-2 hover:bg-[#e6f1df]"><X size={20}/></button></div>

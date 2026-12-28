@@ -11,7 +11,6 @@ import CommunityPreviewModal from "@/components/community/CommunityPreviewModal"
 import CommunitySetCard from "@/components/community/CommunitySetCard";
 import CommunityWorksheetCard from "@/components/community/CommunityWorksheetCard";
 import CommunityWorksheetPreviewModal from "@/components/community/CommunityWorksheetPreviewModal";
-import PageHeader from "@/components/navigation/PageHeader";
 import { hydrateCreatorLessonCards } from "@/lib/creator/client";
 import type { CommunityLibraryKind } from "@/lib/community/types";
 import { useCommunitySets } from "@/lib/community/useCommunitySets";
@@ -101,21 +100,10 @@ export default function CommunityPage() {
       </div>
     </dialog>
     <div className="min-h-screen bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
-      <PageHeader
-        title="Community"
-        description={PAGE_CONTENT.community.description}
-        primaryItems={[{ label: "Classroom", href: "/flashcards/classroom", tone: "classroom" }]}
-        secondaryItems={[
-          { label: "Flashcards", href: "/flashcards" },
-          { label: "My Page", href: "/dashboard" },
-          { label: "Creator", href: "/creator" },
-          { label: "Editor", href: "/teacher/editor" },
-          { label: "Printables", href: "/printables" },
-          { label: "Worksheets", href: "/worksheets" },
-          { label: "Lesson Plans", href: "/lessons" },
-          { label: "Games", href: "/games" },
-        ]}
-      />
+      <div className="mx-auto max-w-[1600px] px-4 pt-4 md:px-6">
+        <h1 className="text-2xl font-semibold text-[#304034] md:text-3xl">Community</h1>
+        <p className="mt-1 text-sm text-[#5c6b5e]">{PAGE_CONTENT.community.description}</p>
+      </div>
 
       <main className="mx-auto max-w-[1600px] px-4 pb-12 pt-3 md:px-6 md:pb-16 md:pt-4">
         <div className="flex flex-col items-start gap-3 lg:flex-row lg:gap-5">
