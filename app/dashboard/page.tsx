@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { FOLDERS_CHANGED, notifyFoldersChanged } from "@/lib/lessons/folders-client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -33,6 +32,7 @@ import {
   lessonCardsEqual,
 } from "@/lib/lessons/tray";
 import { LessonRecord } from "@/lib/lessons/types";
+import { dashboardLessonSearchScope } from "@/lib/lessons/dashboard-search";
 import {
   deleteWorksheet,
   normalizeWorksheet,
@@ -60,7 +60,7 @@ export default function DashboardPage() {
   const query = useSearchParams();
   const view = query.get("view") ?? "recent";
   const folderId = view.startsWith("folder:") ? view.slice(7) : null;
-  const scope = folderId ? "folder" : view === "lessons" ? "unfiled" : view === "favorites" ? "favorites" : view === "recent" ? "recent" : "all";
+
   const showWorksheets = view === "worksheets";
   const heading = folderId ? "Folder lessons" : ({recent:"Recently Used",lessons:"My Lessons",favorites:"Favorites",worksheets:"Worksheets",all:"All Lessons",archive:"Archived Lessons"} as Record<string,string>)[view] ?? "My Lessons";
   const { access } = useBillingAccess();
@@ -86,7 +86,8 @@ export default function DashboardPage() {
   const toolNavigationPending = useRef(false);
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
-  const [lessonFilter, setLessonFilter] = useState<LessonFilter>("all");
+  const lessonFilter: LessonFilter = view === "archive" ? "archive" : "all";
+  const searchingLessons = searchQuery.trim().length > 0;
   const [lessonSort, setLessonSort] = useState<LessonSort>("recent");
   const [lessonView, setLessonView] = useState<LessonView>("grid");
   const [pageSize, setPageSize] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(12);
@@ -139,8 +140,9 @@ export default function DashboardPage() {
     if (!user?.id) { setLessons([]); setLessonTotal(0); return; }
     const requestVersion = ++lessonRequestVersion.current;
     const params = new URLSearchParams({ page: String(currentPage), pageSize: String(pageSize), search: searchQuery, filter: lessonFilter, sort: lessonSort });
-    params.set("scope", lessonFilter === "archive" ? "all" : scope);
-    if (folderId) params.set("folderId", folderId);
+    const requestScope = dashboardLessonSearchScope(view, searchQuery);
+    params.set("scope", requestScope);
+    if (requestScope === "folder" && folderId) params.set("folderId", folderId);
     setLessonLoadState("loading");
     let payload;
     try { payload = await dashboardFetch(`/api/dashboard/lessons?${params}`); }
@@ -154,7 +156,7 @@ export default function DashboardPage() {
     setLessonTotal(Number(payload.total ?? 0));
     setFilterCounts(payload.counts ?? { all: 0, favorites: 0, public: 0, private: 0, locked: 0, archive: 0 });
     setLessonLibraryLoaded(true);
-  }, [user?.id, currentPage, pageSize, searchQuery, lessonFilter, lessonSort, dashboardFetch, scope, folderId]);
+  }, [user?.id, currentPage, pageSize, searchQuery, lessonFilter, lessonSort, dashboardFetch, view, folderId]);
 
   const refreshWorksheets = useCallback(async () => {
     if (!user?.id) { setWorksheets([]); setWorksheetTotal(0); return; }
@@ -233,7 +235,7 @@ export default function DashboardPage() {
     return () => window.clearTimeout(timer);
   }, [refreshWorksheets, user?.id, worksheetSearchQuery, showWorksheets]);
   useEffect(() => {
-    setCurrentPage(1); setSearchQuery(""); setLessonFilter(view === "archive" ? "archive" : "all");
+    setCurrentPage(1); setSearchQuery("");
   }, [view]);
   useEffect(() => {
     if (!user?.id || showWorksheets) return;
@@ -261,7 +263,11 @@ export default function DashboardPage() {
     openedLessonFromQueryRef.current = true;
     if (!lesson) {
       void getLessonDetails({ id: lessonId, name: "", cards: [] }).then((target) => {
-        setLessonFilter(target.archivedAt ? "archive" : "all");
+        if (target.archivedAt && view !== "archive") {
+          openedLessonFromQueryRef.current = false;
+          router.replace("/dashboard?view=archive&lesson_set_id=" + encodeURIComponent(target.id));
+          return;
+        }
         setSearchQuery(target.name);
         const notice = params.get("notice");
         if (notice === "already_saved") setLibraryNotice(`“${target.name}” is already saved. We opened the existing set instead.`);
@@ -269,7 +275,7 @@ export default function DashboardPage() {
       }).catch(() => { openedLessonFromQueryRef.current = false; });
       return;
     }
-    setLessonFilter(lesson.archivedAt ? "archive" : "all");
+
     setSearchQuery(lesson.name);
 
     const notice = params.get("notice");
@@ -282,7 +288,7 @@ export default function DashboardPage() {
     window.requestAnimationFrame(() => {
       document.getElementById("saved-lessons")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-  }, [lessons, getLessonDetails]);
+  }, [lessons, getLessonDetails, view, router]);
 
   useEffect(() => {
     if (openedWorksheetFromQueryRef.current || worksheets.length === 0) return;
@@ -711,7 +717,7 @@ export default function DashboardPage() {
             <div>
               <h2 className="text-xl font-semibold">{heading}</h2>
               <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                Search, filter, favourite, and archive your lesson library.
+                {searchingLessons ? (view === "archive" ? "Searching archived lessons." : "Searching all active lessons, including every folder and Favorites.") : "Browse and organise your saved lessons."}
               </p>
             </div>
             {lessonTotal > 0 ? (
@@ -750,7 +756,7 @@ export default function DashboardPage() {
                     <input
                       type="search"
                       value={searchQuery}
-                      onChange={(event) => setSearchQuery(event.target.value)}
+                      onChange={(event) => { setCurrentPage(1); setSearchQuery(event.target.value); }}
                       placeholder="Search set names or card words"
                       className="w-full rounded-xl border border-[#d7ddd1] bg-white py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
@@ -781,32 +787,12 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2" aria-label="Lesson filters">
-                  <Link href="/dashboard?view=all" className="rounded-lg border px-3 py-1.5 text-xs">All Lessons</Link>
-                  {([
-                    ["all", "All"],
-                    ["favorites", "Favorites"],
-                    ["public", "Public"],
-                    ["private", "Private"],
-                    ["locked", "Locked"],
-                    ["archive", "Archive"],
-                  ] as const).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setLessonFilter(value)}
-                      aria-pressed={lessonFilter === value}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${lessonFilter === value ? "border-blue-700 bg-blue-700 text-white shadow-sm" : "border-[#d7ddd1] bg-white text-[#596459] hover:border-blue-300 hover:text-blue-700"}`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+
               </div>
 
               {lessonTotal === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[#d7ddd1] py-14 text-center text-sm text-[var(--color-text-muted)]">
-                  No lesson sets match this search and filter.
+                  {searchingLessons ? "No lessons match your search." : "No lessons in this collection yet."}
                 </div>
               ) : (
                 <div className={lessonView === "grid" ? "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" : "flex flex-col gap-3"}>

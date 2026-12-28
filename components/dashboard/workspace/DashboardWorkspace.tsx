@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Clock, BookOpen, Library, GraduationCap, FileText, Star, Folder, ChevronDown, Plus, Menu, X, MoreHorizontal } from "lucide-react";
+import { Clock, BookOpen, Library, GraduationCap, FileText, Star, Folder, ChevronDown, Plus, Menu, X, Archive, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { assignFolder, changeFolder, FOLDERS_CHANGED, getFolders, type FolderSummary, type LessonFolder } from "@/lib/lessons/folders-client";
+import ActionMenu from "./ActionMenu";
 import FolderSelector from "./FolderSelector";
 
 const nav = [
@@ -23,6 +24,15 @@ export default function DashboardWorkspace({ children, resourcesEnabled }: { chi
   const [expanded, setExpanded] = useState(true), [drawer, setDrawer] = useState(false);
   const [dialog, setDialog] = useState<Dialog | null>(null), [name, setName] = useState(""), [folderId, setFolderId] = useState<string | null>(null);
   const [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  const workspace = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const header = document.querySelector("[data-site-header]");
+    if (!header) return;
+    const measure = () => workspace.current?.style.setProperty("--workspace-header-height", header.getBoundingClientRect().height + "px");
+    measure();
+    const observer = new ResizeObserver(measure); observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   const modal = useRef<HTMLDialogElement>(null);
   const drawerModal = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -65,20 +75,20 @@ export default function DashboardWorkspace({ children, resourcesEnabled }: { chi
     {expanded && <div className="space-y-1">
       {summary.folders.map(f => <div key={f.id} className="flex items-center">
         <Link href={"/dashboard?view=folder:" + f.id} className={linkClass(active("/dashboard?view=folder:" + f.id)) + " flex-1"} aria-current={active("/dashboard?view=folder:" + f.id) ? "page" : undefined}><Folder size={17} className="shrink-0"/><span className="min-w-0 truncate">{f.name}</span><span className="ml-auto text-xs">{f.count}</span></Link>
-        <details className="relative"><summary aria-label={"Manage " + f.name} className="cursor-pointer list-none rounded p-1 text-[#405342]"><MoreHorizontal size={16}/></summary>
-          <div className="absolute right-0 z-30 w-28 rounded-lg border bg-white p-1 shadow-lg">
-            <button className="block w-full px-2 py-1 text-left text-sm" onClick={() => open({kind:"rename",folder:f})}>Rename</button>
-            <button className="block w-full px-2 py-1 text-left text-sm text-red-700" onClick={() => open({kind:"delete",folder:f})}>Delete</button>
-          </div>
-        </details>
+        <ActionMenu label={"Manage " + f.name} actions={[
+          { label: "Rename folder", icon: Pencil, onSelect: () => open({kind:"rename",folder:f}) },
+          { label: "Delete folder", icon: Trash2, destructive: true, onSelect: () => open({kind:"delete",folder:f}) },
+        ]}/>
       </div>)}
       <button type="button" className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-[#365f3c]" onClick={() => open({kind:"create"})}><Plus size={17}/>Add Folder</button>
     </div>}
+    <div className="my-3 border-t border-[#d1dfc9]"/>
+    <Link href="/dashboard?view=archive" aria-current={active("/dashboard?view=archive") ? "page" : undefined} className={linkClass(active("/dashboard?view=archive"))}><Archive size={18}/>Archive</Link>
   </div>;
-  return <div className="min-h-[70vh] bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
+  return <div ref={workspace} className="min-h-[70vh] bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
     <div className="mx-auto max-w-[1600px] px-4 pb-3 pt-5 md:px-6"><h1 className="text-2xl font-bold tracking-tight">My Page</h1></div>
     <div className="mx-auto flex max-w-[1600px] items-start gap-6 px-4 pb-16 md:px-6">
-      <aside className="sticky top-20 hidden max-h-[80vh] w-56 shrink-0 overflow-y-auto rounded-xl border border-[#d4e1ce] bg-[#f0f6eb] p-3 lg:block">{sidebar}</aside>
+      <aside className="sticky top-[calc(var(--workspace-header-height,120px)+12px)] hidden max-h-[calc(100dvh-var(--workspace-header-height,120px)-24px)] w-56 shrink-0 overflow-y-auto rounded-xl border border-[#d4e1ce] bg-[#f0f6eb] p-3 lg:block">{sidebar}</aside>
       <div className="min-w-0 flex-1">
         <button type="button" onClick={() => setDrawer(true)} className="btn btn-secondary mb-4 lg:hidden"><Menu size={18}/>My Page menu</button>
         {children}

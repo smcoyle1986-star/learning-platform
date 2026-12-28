@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Folder, Layers, MoreHorizontal, Play, Star } from "lucide-react";
+
+import { Folder, Layers, Play, Star, Printer, ClipboardList, Gamepad2, Pencil, Archive, ArchiveRestore, Trash2, Crown, RotateCcw } from "lucide-react";
+import ActionMenu from "./workspace/ActionMenu";
 
 import { requestMoveLesson } from "@/lib/lessons/folders-client";
 import { LessonRecord } from "@/lib/lessons/types";
@@ -49,14 +50,13 @@ export default function DashboardLessonCard({
   onToggleFavorite,
   onToggleArchived,
 }: DashboardLessonCardProps) {
-  const [toolsOpen, setToolsOpen] = useState(false);
+
   const setLimitLocked = lesson.lockReasons?.includes("set_limit") ?? false;
   const premiumImagesLocked = lesson.lockReasons?.includes("premium_images") ?? false;
   const locked = Boolean(lesson.isLocked);
   const editLocked = !isPremium && Boolean(lesson.containsPremiumImages);
   const archived = Boolean(lesson.archivedAt);
 
-  const action = "rounded-lg px-2.5 py-2 text-left text-xs text-[#405342] hover:bg-[#edf4e9] disabled:opacity-40";
   return <article className={`relative min-w-0 rounded-xl border bg-white p-3.5 shadow-sm ${locked ? "border-amber-300" : "border-[#d7e2d2]"} ${viewMode === "list" ? "md:flex md:items-center md:gap-4" : ""}`}>
     <div className="min-w-0 flex-1">
       <div className="flex items-start gap-2">
@@ -76,19 +76,16 @@ export default function DashboardLessonCard({
     <div className="mt-3 flex flex-wrap items-center gap-1.5">
       <button type="button" onClick={() => onEnterClassroom(lesson)} disabled={locked} className={enterButtonClassName + " inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg disabled:opacity-40"}><Play size={13}/>{enterLabel}</button>
       <button type="button" onClick={() => onOpenFlashcards(lesson)} disabled={locked} className="rounded-lg border border-[#d7e2d2] px-2 py-1.5 text-xs font-medium text-[#405342] disabled:opacity-40"><Layers size={14} className="mr-1 inline"/>Flashcards</button>
-      <div className="relative">
-        <button type="button" aria-label="More tools" aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)} className="rounded-lg border border-[#d7e2d2] p-1.5 text-[#405342]"><MoreHorizontal size={17}/></button>
-        {toolsOpen && <div className="absolute right-0 z-30 mt-1 flex w-44 flex-col rounded-xl border border-[#d7e2d2] bg-white p-1 shadow-lg">
-          <button className={action} onClick={() => { setToolsOpen(false); onPrint(lesson); }} disabled={locked}>Print</button>
-          <button className={action} onClick={() => { setToolsOpen(false); onOpenWorksheets(lesson); }} disabled={locked}>Worksheets</button>
-          <button className={action} onClick={() => { setToolsOpen(false); onOpenGames(lesson); }} disabled={locked}>Games</button>
-          <button className={action} onClick={() => { setToolsOpen(false); onEdit(lesson); }} disabled={locked || editLocked}>Edit card text</button>
-          {showLibraryControls && <button className={action} disabled={libraryStatePending} onClick={() => { setToolsOpen(false); onToggleArchived?.(lesson); }}>{archived ? "Unarchive lesson" : "Archive lesson"}</button>}
-          {!isPremium && lesson.containsPremiumImages && <button className={action} onClick={onUpgrade}>Upgrade to Premium</button>}
-          {!isPremium && premiumImagesLocked && lesson.basicConversionAvailable && <button className={action} onClick={() => { setToolsOpen(false); onConvertToBasic(lesson); }}>Convert to Basic</button>}
-          <button className={action + " text-red-700"} onClick={() => { setToolsOpen(false); onDelete(lesson.id); }}>Delete lesson</button>
-        </div>}
-      </div>
+      <ActionMenu label="More tools" actions={[
+        { label: "Print", icon: Printer, disabled: locked, onSelect: () => onPrint(lesson) },
+        { label: "Worksheets", icon: ClipboardList, disabled: locked, onSelect: () => onOpenWorksheets(lesson) },
+        { label: "Games", icon: Gamepad2, disabled: locked, onSelect: () => onOpenGames(lesson) },
+        { label: "Edit card text", icon: Pencil, disabled: locked || editLocked, onSelect: () => onEdit(lesson) },
+        ...(showLibraryControls ? [{ label: archived ? "Unarchive lesson" : "Archive lesson", icon: archived ? ArchiveRestore : Archive, disabled: libraryStatePending, onSelect: () => onToggleArchived?.(lesson) }] : []),
+        ...(!isPremium && lesson.containsPremiumImages ? [{ label: "Upgrade to Premium", icon: Crown, onSelect: onUpgrade }] : []),
+        ...(!isPremium && premiumImagesLocked && lesson.basicConversionAvailable ? [{ label: "Convert to Basic", icon: RotateCcw, onSelect: () => onConvertToBasic(lesson) }] : []),
+        { label: "Delete lesson", icon: Trash2, destructive: true, onSelect: () => onDelete(lesson.id) },
+      ]}/>
     </div>
   </article>;
 }
