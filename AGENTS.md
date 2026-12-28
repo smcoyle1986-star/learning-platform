@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Classendo release workflow
 
-Before making changes or deploying, read and follow `docs/production-development-workflow.md`.
+Before making changes or deploying, read and follow `docs/production-development-workflow.md`. Use the guarded production deployment, promotion and finalisation commands documented there. Push the exact candidate to GitHub before production preflight. Never report a release complete until the remote baseline, release record and fresh checkout checks pass after owner approval. Keep pending releases in the remote journal. Do not use direct Vercel promotion for routine releases.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

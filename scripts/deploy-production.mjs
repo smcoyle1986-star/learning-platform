@@ -1,7 +1,10 @@
 // Prepare with --check; --deploy creates an unaliased production-configured candidate.
 // Only run --deploy after the owner approves the exact staged source commit.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { resolve, join } from 'node:path';
+import { mkdtempSync, rmSync, readFileSync, copyFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { verifySource, repository, projectId, requireThat } from './production-release-lib.mjs';
 
 const [mode, candidateArg] = process.argv.slice(2);
 if (!['--check', '--deploy'].includes(mode) || !candidateArg || process.argv.length !== 4) {
@@ -11,8 +14,8 @@ const cwd = resolve(candidateArg);
 const vercel = process.env.VERCEL_BIN || 'vercel';
 const git = (...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' }).trim();
 const api = path => JSON.parse(execFileSync(vercel, ['api', path, '--scope', 'classendo'], { encoding: 'utf8' }));
-const run = (command, args) => {
-  const result = spawnSync(command, args, { cwd, stdio: 'inherit' });
+const run = (command, args, workingDirectory = cwd) => {
+  const result = spawnSync(command, args, { cwd:workingDirectory, stdio: 'inherit' });
   if (result.error) throw result.error;
   if (result.status !== 0) throw Error(`${command} failed (${result.status})`);
 };
@@ -31,6 +34,9 @@ const clean = () => {
 };
 clean();
 const head = git('rev-parse', 'HEAD');
+// Require independent remote retrieval before any production candidate upload.
+const sourceProof = verifySource(repository, head);
+requireThat(sourceProof.tree === git('rev-parse', head + '^{tree}'), 'Remote source tree differs.');
 if (mode === '--deploy' && process.env.CLASSENDO_PRODUCTION_APPROVED_COMMIT !== head) {
   throw Error('Owner deployment approval must name the exact commit in CLASSENDO_PRODUCTION_APPROVED_COMMIT.');
 }
@@ -38,6 +44,7 @@ const live = api('/v13/deployments/classendo.com');
 if (live.projectId !== 'prj_P9vv4niGHhXGzSBQFLJVVTMDXx1M' || live.readyState !== 'READY') throw Error('Cannot verify the live production deployment.');
 const base = live.meta?.sourceCommit || live.meta?.gitCommitSha;
 if (!/^[0-9a-f]{40}$/.test(base || '')) throw Error('Live production source metadata is unavailable.');
+requireThat(verifySource(repository, head, base).baseline === sourceProof.baseline, 'Remote baseline changed during preflight.');
 try { git('merge-base', '--is-ancestor', base, head); } catch { throw Error('Candidate does not descend from current production.'); }
 const staging = api('/v13/deployments/staging.classendo.com');
 const stagingSource = staging.meta?.sourceCommit || staging.meta?.gitCommitSha;
@@ -73,6 +80,22 @@ if (mode === '--check') {
     const matches = currentVariables.filter(item => item.key === key && item.target?.includes('production') && !item.gitBranch);
     if (matches.length !== 1 || matches[0].value !== value) throw Error(`Production configuration changed during preflight: ${key}`);
   }
-  run(vercel, ['deploy', '--prod', '--skip-domain', '--yes', '--scope', 'classendo', '--project', 'learning-platform', '--meta', `sourceCommit=${head}`, '--archive=tgz']);
+  // Upload only committed files. Local ignored files and credentials never enter the archive.
+  const temp = mkdtempSync(join(tmpdir(), 'classendo-production-build-'));
+  try {
+    const linked = join(cwd, '.vercel', 'project.json');
+    requireThat(JSON.parse(readFileSync(linked, 'utf8')).projectId === projectId, 'Incorrect local Vercel project link.');
+    const archive = join(temp, 'source.tar');
+    const upload = join(temp, 'upload');
+    mkdirSync(upload);
+    execFileSync('git', ['-C', cwd, 'archive', '--format=tar', '--output=' + archive, head]);
+    execFileSync('tar', ['-xf', archive, '-C', upload]);
+    mkdirSync(join(upload, '.vercel'));
+    copyFileSync(linked, join(upload, '.vercel', 'project.json'));
+    requireThat(verifySource(repository, head).baseline === sourceProof.baseline, 'Remote baseline changed before upload.');
+    run(vercel, ['deploy', '--prod', '--skip-domain', '--yes', '--scope', 'classendo', '--project', 'learning-platform',
+      '--meta', `sourceCommit=${head}`, '--meta', `sourceTree=${sourceProof.tree}`,
+      '--meta', 'buildProvenance=git-archive-v1', '--archive=tgz'], upload);
+  } finally { rmSync(temp, {recursive:true, force:true}); }
   console.log('Production candidate created without domain assignment. Verify it before promotion.');
 }

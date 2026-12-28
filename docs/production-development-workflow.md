@@ -1,5 +1,22 @@
 # Classendo production baseline and development workflow
 
+## Mandatory guarded release completion
+
+Use the GitHub `codex/production-baseline` branch as the development baseline. Push the exact reviewed candidate to a GitHub feature branch before production preflight. Its source must descend from the current remote baseline, which must contain the live production source. Do not force-push or replace an unexpectedly advanced branch.
+
+1. Use the existing protected staging workflow and obtain approval for the exact staging SHA. Record **Staging approved**.
+2. Run `node scripts/deploy-production.mjs --check <clean-candidate-checkout>`. After explicit deployment approval, set `CLASSENDO_PRODUCTION_APPROVED_COMMIT` to the full SHA and run the same command with `--deploy`. The script uploads a Git archive and tags its source tree and provenance. Verify the unaliased production candidate and rollback readiness.
+3. With the same approval variable set, run `node scripts/promote-production-release.mjs <deployment-id> <source-sha>`. It checks GitHub retrieval, baseline ancestry, staging, deployment identity and archive metadata before promotion. A GitHub release journal is created under `codex/releases/<deployment-id>` before promotion. The resulting state is **Production deployed — pending finalisation**.
+4. Perform the existing production smoke and regression checks on both domains. Run `node scripts/finalize-production-release.mjs --verified <deployment-id> <verification-reference>` to record **Production verified — awaiting owner approval**. References must identify real verification evidence and contain no secrets.
+5. Only after the owner approves finalisation, set `CLASSENDO_PRODUCTION_FINAL_APPROVED_DEPLOYMENT` to the deployment ID and run `node scripts/finalize-production-release.mjs --approve <deployment-id> <owner-approval-reference>`. The command records approval, pushes the documentation record and exact deployed source to the authoritative baseline without force, and verifies a fresh checkout and both live aliases before reporting **Release complete**.
+
+If a command is interrupted, rerun the same command with the same references. The remote journal preserves progress. A lost promotion response can be reconciled by rerunning the guarded promotion. A lost baseline-push response can be reconciled from the matching release record. If the baseline or live deployment changed unexpectedly, stop and reconcile manually. Never overwrite remote history. The deployed application SHA remains distinct from the documentation-only baseline commit.
+
+The journal and metadata provide repository-level enforcement and recovery. A privileged operator can bypass them with direct Vercel CLI/API commands or forge metadata. Do not use direct promotion for routine releases. Platform permission changes would require separate approval. Keep existing rollback procedures and verify both aliases after a rollback. Persistent vocabulary learning remains disabled.
+
+Run `node --test tests/production-release-safeguard.test.mjs` for the isolated safeguard tests. They use temporary Git repositories and a mock deployment driver.
+
+
 ## Current production release — Final PDF diagnostic removal, 26 December 2026
 
 - Application source `60c475d1089289b69951eb5190e1e2b04cd6f2a1` is live as READY deployment `dpl_97EQtycZABhbV5Tihig93BZUCAqU` on both `classendo.com` and `www.classendo.com`. Protected staging deployment `dpl_7sJYaLidWG6nAEyhv53ifebyFQK4` used the same source.
