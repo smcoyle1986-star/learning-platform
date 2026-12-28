@@ -106,7 +106,7 @@ function verifyPublished(remote, l, record, expectedTip) {
     requireThat(ancestor(dir, l.source, tip), 'Published baseline does not contain the deployed source.');
     requireThat(same(readRecordAt(dir, tip, l.id), record), 'Published release record differs.');
     requireThat(fetchCommit(dir, l.source) === l.source, 'Fresh repository cannot retrieve the deployed source.');
-    checkout(dir, tip);
+    checkout(dir, tip, true);
     requireThat(same(readRecordAt(dir, tip, l.id), record), 'Fresh checkout has the wrong release record.');
     return tip;
   });

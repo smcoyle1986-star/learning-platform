@@ -17,6 +17,8 @@ function fixture(t) {
   t.after(() => rmSync(root, {recursive:true, force:true}));
   const remote = join(root, 'remote.git'), work = join(root, 'work');
   execFileSync('git', ['init','--quiet','--bare',remote]);
+  git(remote, 'config', 'uploadpack.allowFilter', 'true');
+  git(remote, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
   execFileSync('git', ['init','--quiet',work]);
   git(work, 'remote','add','origin',remote);
   writeFileSync(join(work, 'app.txt'), 'baseline');

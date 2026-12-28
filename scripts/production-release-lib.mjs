@@ -33,11 +33,14 @@ export function withFreshRepo(remote, fn) {
   try {
     git(dir, 'init', '-q');
     git(dir, 'remote', 'add', 'origin', remote);
+    // Keep ancestry checks independent without repeatedly downloading every artwork blob.
+    git(dir, 'config', 'remote.origin.promisor', 'true');
+    git(dir, 'config', 'remote.origin.partialclonefilter', 'blob:none');
     return fn(dir);
   } finally { rmSync(dir, {recursive:true, force:true}); }
 }
 export function fetchCommit(dir, ref) {
-  git(dir, 'fetch', '--quiet', '--no-tags', 'origin', ref);
+  git(dir, 'fetch', '--quiet', '--no-tags', '--filter=blob:none', 'origin', ref);
   return sha(git(dir, 'rev-parse', 'FETCH_HEAD^{commit}'));
 }
 // Fetch by SHA from a fresh repository, independently of the caller's object store.
@@ -80,5 +83,9 @@ export function pushRef(dir, ref, expected) {
   // Ordinary fast-forward push only. Never force or delete a remote ref.
   git(dir, 'push', '--quiet', 'origin', 'HEAD:' + ref);
 }
-export function checkout(dir, commit) { git(dir, 'checkout', '--quiet', '--detach', sha(commit)); }
+export function checkout(dir, commit, full = false) {
+  // Journal updates need only the release records. Final verification requests a full checkout.
+  if (!full) git(dir, 'sparse-checkout', 'set', '--no-cone', '/docs/production-releases/');
+  git(dir, 'checkout', '--quiet', '--detach', sha(commit));
+}
 export function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
