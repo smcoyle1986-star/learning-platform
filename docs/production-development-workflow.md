@@ -132,6 +132,10 @@ The Phase 4 release was deployed on 30 November 2026 as Vercel deployment `dpl_C
 
 This branch starts from production source `db0a1ddb96c80ddecb9fd9ecfb7a9a4dbc135b49` for deployment `dpl_6YKBm7SZXNyY1BeLCEWVF5ciSDtT`. Its Free Resources source was reconciled from the retained assembly associated with staging deployment `dpl_CrsKJPenMBiArsV3Q87XJtUSrv4w`. Vercel exposed only part of that deployment's file inventory; exact source equivalence has not been established. Later production game, admin and classroom changes were retained. Preview testing must validate the resulting merge before release approval. Production library gate, schema, private storage, Stripe staging configuration and 25 corrected storage PDFs remain separate release prerequisites.
 
+## Current production baseline — worksheet PDF reliability
+
+The approved deployed application source is `7a06c5c81f3fc7fae4f32f3061dd1ef88c763909`, served by `dpl_7PbPA2nBsT1WFRNQPx2njC2sr4dQ` on both production domains. The owner approved the live PDF review. The rollback deployment `dpl_97EQtycZABhbV5Tihig93BZUCAqU` is recorded in the release record; confirm its availability before any rollback. See [the release record](worksheet-pdf-production-release-2026-12-27.md). Start new development from `codex/production-baseline`, which includes the deployed source and subsequent release documentation. Production Git integration remains disconnected.
+
 ## Future development and release
 
 Every staging deployment must be built from an identifiable Git commit in a durable development worktree, with its commit and deployment ID recorded. Incorporate production fixes made after the development baseline before deploying a new staging candidate. Temporary directories may be used for builds, but must never be the authoritative source. Protect existing production functionality with focused regression checks. Production releases must use reviewed, reproducible commits, require explicit owner approval, and have a documented rollback procedure.
