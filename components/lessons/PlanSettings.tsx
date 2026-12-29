@@ -7,7 +7,7 @@ import type { LessonLevel, LessonPlanPreferences } from "@/lib/lesson-plans/type
 import { activityRegistry } from "@/lib/lesson-plans/activity-registry";
 
 type Props = {
-  lessons: LessonRecord[]; lessonId: string | null; onLesson: (id: string) => void;
+  onChoose: () => void; lessons: LessonRecord[]; lessonId: string | null; onLesson: (id: string) => void;
   settings: LessonPlanPreferences; level: LessonLevel; onLevel: (level: LessonLevel) => void;
   update: <K extends keyof LessonPlanPreferences>(key: K, value: LessonPlanPreferences[K]) => void;
   generate: () => void; loading: boolean; canGenerate: boolean; guest: boolean;
@@ -30,7 +30,7 @@ export function planSummary(p:LessonPlanPreferences, l:LessonLevel) {
     ...(p.gameCount?[p.gameCount+" game"+(p.gameCount===1?"":"s")]:[]),
     ...(p.worksheetCount?[p.worksheetCount+" worksheet"+(p.worksheetCount===1?"":"s")]:[])].join(" · ");
 }
-export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level,onLevel,update,generate,loading,canGenerate,guest}:Props) {
+export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level,onLevel,update,generate,loading,guest,onChoose}:Props) {
   const lesson=lessons.find(l=>l.id===lessonId);
   const targets=useRef<HTMLDetailsElement>(null);
   const mode=p.skillFocus==="phonics"?"phonics":p.targetLanguage!==undefined?"grammar":"vocabulary";
@@ -52,16 +52,13 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
       <span>{name}<small className="block text-xs font-normal text-[#667562]">{summary}</small></span><ChevronDown size={16} className="shrink-0"/>
     </summary><div className="space-y-3 pt-3">{children}</div>
   </details>;
-  const generateButton=<button type="button" className="btn btn-primary w-full" disabled={!canGenerate || (mode==="grammar" && !p.targetLanguage?.trim())} onClick={generate}><Settings2 size={16}/>Generate Lesson Plan</button>;
+  const generateButton=<button type="button" className="btn btn-primary w-full" disabled={loading || (mode==="grammar" && !p.targetLanguage?.trim())} onClick={generate}><Settings2 size={16}/>Generate Lesson Plan</button>;
   return <div className="space-y-3">
     {generateButton}
-    <label className={label}><span className="flex items-center gap-2"><BookOpen size={16}/>Lesson topic</span>
-      <select className={field} value={lessonId??""} onChange={e=>onLesson(e.target.value)}>
-        <option value="">{loading?"Loading lessons…":"Choose a lesson"}</option>
-        {lessons.map(l=><option key={l.id} value={l.id}>{l.name} · {l.cards.length} cards</option>)}
-      </select>
-    </label>
-    {!loading&&!lessons.length&&<p className="text-xs text-[#52634b]">{guest?"Choose free cards in Flashcards to begin.":"Create a lesson in Flashcards to begin."} <a className="underline" href="/flashcards">Open Flashcards</a></p>}
+    <div className={label}><span className="flex items-center gap-2"><BookOpen size={16}/>Lesson topic</span>
+      <button type="button" className="btn btn-secondary mt-2 w-full justify-start text-left" onClick={onChoose}>{lesson ? lesson.name : "Choose vocabulary"}</button>
+      {lesson && <button type="button" className="mt-1 text-xs font-semibold text-[#526b49] underline" onClick={onChoose}>Change vocabulary</button>}
+    </div>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
       <label className={label}><span className="flex items-center gap-2"><Users size={16}/>Student age</span>
         <select className={field} value={p.ageGroup} onChange={e=>update("ageGroup",e.target.value as typeof p.ageGroup)}>

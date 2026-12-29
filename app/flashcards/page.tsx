@@ -679,7 +679,7 @@ export default function FlashcardsPage() {
     { label: "Games", onClick: () => { persistLessonTray(); router.push("/games"); } },
     { label: "Worksheets", onClick: () => { persistLessonTray(); router.push("/worksheets"); } },
     { label: "Print Cards", onClick: () => { persistLessonTray(); router.push("/printables?from=flashcards"); } },
-    { label: "Lesson Plans", onClick: () => { persistLessonTray(); router.push("/lessons"); } },
+    { label: "Continue to Lesson Plans", onClick: () => { persistLessonTray(); router.push("/lessons?from=flashcards"); } },
   ];
 
   return (
@@ -862,7 +862,7 @@ export default function FlashcardsPage() {
               <button type="button" onClick={() => { persistLessonTray(); router.push("/flashcards/classroom"); }} className="btn btn-secondary px-3 py-2 text-sm sm:py-1.5 sm:text-xs">Classroom</button>
               <Link href="/demo/animals" className="btn btn-primary px-3 py-2 text-sm sm:py-1.5 sm:text-xs">Try the Animals Demo</Link>
               <button type="button" onClick={() => { persistLessonTray(); router.push("/printables?from=flashcards"); }} className="btn btn-secondary px-3 py-2 text-sm sm:py-1.5 sm:text-xs">Print Cards</button>
-              <button type="button" onClick={() => { persistLessonTray(); router.push("/lessons"); }} className="btn btn-primary px-3 py-2 text-sm sm:py-1.5 sm:text-xs">Lesson Plans</button>
+              <button type="button" onClick={() => { persistLessonTray(); router.push("/lessons?from=flashcards"); }} className="btn btn-primary px-3 py-2 text-sm sm:py-1.5 sm:text-xs">Continue to Lesson Plans</button>
             </div>
           </div>
         </section>

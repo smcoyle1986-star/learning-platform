@@ -12,7 +12,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { loadLessonsWithAccessFromServer } from "@/lib/lessons/repository";
 import { findTopicForCards } from "@/lib/games/topics";
 import { LessonCard, LessonRecord } from "@/lib/lessons/types";
-import { subscribeToLessonTray, writeLessonTray, writeLastSavedTray, setEditingLessonSetId, setLessonSourceTopic } from "@/lib/lessons/tray";
+import { readLessonTray, lessonCardsEqual, subscribeToLessonTray, writeLessonTray, writeLastSavedTray, setEditingLessonSetId, setLessonSourceTopic } from "@/lib/lessons/tray";
 import {
   DEFAULT_LESSON_PLAN_PREFERENCES,
   EMPTY_LESSON_PLAN_DRAFT,
@@ -31,6 +31,7 @@ import { HANDOFF_KEY, makePlanSnapshot, openPlanSnapshot, readHandoff, type Plan
 import type { LessonPlanStage } from "@/lib/lesson-plans/types";
 import { hydrateCreatorLessonCards } from "@/lib/creator/client";
 import PlanSaveDialog from "@/components/lessons/PlanSaveDialog";
+import VocabularyPicker from "@/components/lessons/VocabularyPicker";
 import GuestActivityPrompt from "@/components/lessons/GuestActivityPrompt";
 
 function readRecovery(raw:string|null):LessonPlanDraft[] {
@@ -41,29 +42,13 @@ function readRecovery(raw:string|null):LessonPlanDraft[] {
   } catch {return [];}
 }
 
-function guestLessonId(cards: LessonCard[]) {
-  const signature = cards.map((card) => `${card.id}:${card.word}:${card.image ?? ""}`).join("|");
-  let hash = 2166136261;
-  for (let index = 0; index < signature.length; index += 1) {
-    hash ^= signature.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return `guest-session-${(hash >>> 0).toString(36)}`;
-}
-
-function createGuestLesson(cards: LessonCard[]): LessonRecord {
-  return {
-    id: guestLessonId(cards),
-    name: "My Guest Lesson",
-    cards,
-  };
-}
-
 export default function LessonsPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [generationError, setGenerationError] = useState("");
   const [alternativeDurations, setAlternativeDurations] = useState<readonly number[]>([]);
+  const [pickerOpen,setPickerOpen]=useState(false);
+  const [tray,setTray]=useState<LessonCard[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guestPrompt,setGuestPrompt]=useState(false);
   const [saveMode,setSaveMode]=useState<"new"|"update"|"copy"|null>(null);
@@ -89,7 +74,7 @@ export default function LessonsPage() {
   const draftHydrated = hydratedKey === storageKey && !authLoading;
   const settings = draft.pendingPreferences ?? draft.preferences;
   const settingsLevel = draft.pendingLevel ?? draft.level;
-  const settingsLessonId = draft.pendingLessonId ?? draft.selectedLessonId ?? (isGuest ? lessons[0]?.id : null) ?? null;
+  const settingsLessonId = draft.pendingLessonId ?? draft.selectedLessonId ?? null;
 
   useEffect(() => {
     if (authLoading) return;
@@ -103,36 +88,40 @@ export default function LessonsPage() {
   }, [authLoading, storageKey, user?.id]);
 
   useEffect(() => {
-    if (authLoading) return;
+    if(authLoading) return;
+    return subscribeToLessonTray(setTray,user ? "account" : "guest");
+  },[authLoading,user?.id]);
 
-    if (!user?.id) {
-      const syncGuestLesson = (cards: LessonCard[]) => {
-        setLessons(cards.length > 0 ? [createGuestLesson(cards)] : []);
-      };
-      const unsubscribe = subscribeToLessonTray(syncGuestLesson, "guest");
-      setLoading(false);
-      return unsubscribe;
-    }
-
-    let mounted = true;
+  useEffect(() => {
+    if(authLoading) return;
+    if(!user) { setLessons([]);setLoading(false);return; }
+    let mounted=true;
     setLoading(true);
+    loadLessonsWithAccessFromServer().then(next=>{
+      if(mounted) setLessons(next.filter(l=>!l.isLocked));
+    }).catch(()=>{if(mounted)setLessons([]);}).finally(()=>{if(mounted)setLoading(false);});
+    return ()=>{mounted=false;};
+  },[authLoading,user?.id]);
 
-    loadLessonsWithAccessFromServer()
-      .then((nextLessons) => {
-        if (mounted) setLessons(nextLessons.filter((lesson) => !lesson.isLocked));
-      })
-      .catch((error) => {
-        console.error("Failed to load lessons for lesson planning:", error);
-        if (mounted) setLessons([]);
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
+  // A populated tray is a starting point only when no lesson has been selected.
+  useEffect(()=>{
+    if(!draftHydrated || !tray.length) return;
+    const url=new URL(window.location.href);
+    const returning=url.searchParams.get("from")==="flashcards";
+    if(returning || (!draft.selectedLessonId && !draft.pendingLessonId && !draft.stages.length)) {
+      if(returning && draft.sourceSnapshot && lessonCardsEqual(draft.sourceSnapshot.cards,tray) && !draft.pendingLessonId) {
+        url.searchParams.delete("from");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);return;
+      }
+      const topic=findTopicForCards(tray);
+      const lesson={id:"tray:"+tray.map(c=>c.id).join("|"),name:topic?.title??"Current Lesson Tray",cards:tray};
+      setDraft(current=>{
+        if(current.stages.length) return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
+          pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false}};
+        return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson};
       });
-
-    return () => {
-      mounted = false;
-    };
-  }, [authLoading, user?.id]);
+      if(returning){url.searchParams.delete("from");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}
+    }
+  },[draftHydrated,tray]); // Do not reapply on ordinary draft edits.
 
   // Returning from the shared tray keeps the teacher's edited draft.
   useEffect(() => {
@@ -233,7 +222,7 @@ export default function LessonsPage() {
   }
 
   function generatePlan() {
-    const lesson = draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId);
+    const lesson = draft.pendingSourceSnapshot?.id === settingsLessonId ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId);
     if (!lesson) return;
     setGenerationError("");
     setAlternativeDurations([]);
@@ -250,14 +239,27 @@ export default function LessonsPage() {
       setAlternativeDurations(error.alternativeDurations);
       return;
     }
-    replaceDraft({ ...next, manuallyEdited: false, savedPlan:draft.savedPlan, sourceSnapshot:draft.sourceSnapshot?.id===lesson.id ? draft.sourceSnapshot : undefined }, true);
+    replaceDraft({ ...next, manuallyEdited: false, savedPlan:draft.savedPlan, sourceSnapshot:draft.pendingSourceSnapshot?.id===lesson.id ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id===lesson.id ? draft.sourceSnapshot : undefined }, true);
   }
 
-  function changeLesson(id: string) {
+  function chooseVocabulary(lesson:LessonRecord,alreadyInTray=false) {
+    const scope=isGuest?"guest":"account";
+    const current=readLessonTray(scope);
+    if(!alreadyInTray && !lessonCardsEqual(current,lesson.cards) && current.length &&
+      !window.confirm("Replace the cards in your shared Lesson Tray? Your saved lessons will stay unchanged.")) return;
+    if(!alreadyInTray && !lessonCardsEqual(current,lesson.cards)) {
+      writeLessonTray(lesson.cards,scope);
+      if(!isGuest){setEditingLessonSetId(null);writeLastSavedTray([]);setLessonSourceTopic(findTopicForCards(lesson.cards)?.id??null);}
+    }
     setGenerationError("");
-    setDraft(current => ({ ...current, pendingLessonId: id,
-      pendingPreferences: { ...(current.pendingPreferences ?? current.preferences),
-        selectedCardIds: undefined, confirmedWords: [], stressContrastConfirmed: false } }));
+    setDraft(current=>{
+      if(!current.stages.length) return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson,
+        pendingLessonId:undefined,pendingSourceSnapshot:undefined,
+        preferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false},pendingPreferences:undefined};
+      return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
+        pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false}};
+    });
+    setPickerOpen(false);
   }
 
   function changeLevel(level: LessonLevel) {
@@ -421,10 +423,11 @@ export default function LessonsPage() {
   const pending = Boolean(draft.pendingPreferences || draft.pendingLevel || draft.pendingLessonId);
   function discardSettings() {
     setGenerationError("");
-    setDraft(current => ({ ...current, pendingPreferences: undefined, pendingLevel: undefined, pendingLessonId: undefined }));
+    setDraft(current => ({ ...current, pendingPreferences: undefined, pendingLevel: undefined, pendingLessonId: undefined, pendingSourceSnapshot:undefined }));
   }
 
   return <div className="min-h-screen bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
+    {pickerOpen && <VocabularyPicker guest={isGuest} saved={lessons} loadingSaved={loading} tray={tray} onClose={()=>setPickerOpen(false)} onSelect={chooseVocabulary}/>}
     <PageHeader title="Lesson Plans" description="Plan classroom activities from your vocabulary and teaching goals."
       primaryItems={[{ label:"Classroom", href:"/flashcards/classroom", tone:"classroom" }]}
       secondaryItems={user ? [{label:"Flashcards",href:"/flashcards"},{label:"My Page",href:"/dashboard"},{label:"Community",href:"/teacher/community"}]
@@ -436,9 +439,9 @@ export default function LessonsPage() {
           <button type="button" className="rounded-lg border border-[#c5d8bd] bg-white px-3 py-2 text-sm font-semibold lg:hidden" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(!settingsOpen)}>{settingsOpen?"Close":"Open settings"}</button>
         </div>
         <div className={settingsOpen?"block":"hidden lg:block"}>
-        <PlanSettings lessons={draft.sourceSnapshot && !lessons.some(l=>l.id===draft.sourceSnapshot?.id) ? [...lessons,draft.sourceSnapshot] : lessons} lessonId={settingsLessonId} onLesson={changeLesson}
+        <PlanSettings lessons={[...lessons,...(draft.sourceSnapshot?[draft.sourceSnapshot]:[]),...(draft.pendingSourceSnapshot?[draft.pendingSourceSnapshot]:[])]} lessonId={settingsLessonId} onLesson={()=>setPickerOpen(true)} onChoose={()=>setPickerOpen(true)}
           settings={settings} level={settingsLevel} onLevel={changeLevel} update={updatePreference}
-          generate={()=>{generatePlan();}} loading={loading} canGenerate={!!settingsLessonId && !loading} guest={isGuest}/>
+          generate={()=>{if(!settingsLessonId){setPickerOpen(true);return;}generatePlan();}} loading={loading} canGenerate={!!settingsLessonId && !loading} guest={isGuest}/>
         </div>
       </aside>
       <section className="min-w-0 space-y-3">
@@ -455,7 +458,7 @@ export default function LessonsPage() {
             {alternativeDurations.map(n=><button key={n} className="rounded-lg border border-amber-300 bg-white px-2 py-1 font-semibold" onClick={()=>{updatePreference("durationMinutes",n as LessonPlanPreferences["durationMinutes"]);setAlternativeDurations([]);}}>{n} min</button>)}
           </div>}
         </div>}
-        <PlanWorkspace draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
+        <PlanWorkspace chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
           saveActivity={saveActivity} replaceActivity={id=>void replaceActivity(id)}
           guestActivity={()=>setGuestPrompt(true)} premium={Boolean(billing.access?.isPremium)}
           savePlan={()=>{setSaveNotice("");setSaveMode(draft.savedPlan?"update":"new");}} summary={planSummary(draft.preferences,draft.level)}

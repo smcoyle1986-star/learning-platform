@@ -98,6 +98,7 @@ export type LessonPlanDraft = {
   pendingPreferences?: LessonPlanPreferences;
   pendingLevel?: LessonLevel;
   pendingLessonId?: string;
+  pendingSourceSnapshot?: LessonRecord;
   provenance?: LessonProvenance;
   manuallyEdited?: boolean;
   legacyNarrative?: Partial<Record<LessonPlanSectionKey, string>>;

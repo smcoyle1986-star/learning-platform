@@ -13,7 +13,7 @@ export type SavedPlanCard = SavedPlanSummary & {
 };
 
 export function makePlanSnapshot(lesson:LessonRecord, draft:LessonPlanDraft):PlanSnapshot {
- const {pendingPreferences: _p,pendingLevel: _l,pendingLessonId: _i,savedPlan: _s,sourceSnapshot: _v,...applied}=draft;
+ const {pendingPreferences: _p,pendingLevel: _l,pendingLessonId: _i,pendingSourceSnapshot: _ps,savedPlan: _s,sourceSnapshot: _v,...applied}=draft;
  return {version:1,lesson:{id:lesson.id,name:lesson.name,cards:lesson.cards.map(c=>({...c}))},draft:applied};
 }
 export function openPlanSnapshot(plan:SavedPlan):LessonPlanDraft {
