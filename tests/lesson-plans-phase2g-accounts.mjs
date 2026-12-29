@@ -35,9 +35,31 @@ try {
  await page.getByRole("button",{name:/Synthetic A 3 cards/}).click();
  await notes().fill("Account A isolated note");
  await page.waitForFunction(()=>localStorage.getItem("classendo-lesson-plan-draft:v2:11111111-1111-4111-8111-111111111111")?.includes("Account A isolated note"));
+ await page.locator("summary").filter({hasText:"Customise lesson"}).click();
+ await page.getByRole("button",{name:"40 min",exact:true}).click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem("classendo-lesson-plan-draft:v2:11111111-1111-4111-8111-111111111111")||"{}").pendingPreferences?.durationMinutes===40);
+ // Expire the synthetic session and assert that the real browser client
+ // refreshes it while retaining the same account-scoped draft.
+ const countBefore=await page.evaluate(async()=> (await (await fetch("http://localhost:3199/fixture/refresh-count")).json()).count);
+ const authCookie=(await context.cookies()).find(c=>c.name==="sb-127-auth-token");
+ assert(authCookie?.value.startsWith("base64-"));
+ const session=JSON.parse(Buffer.from(authCookie.value.slice(7),"base64url").toString());
+ session.expires_at=Math.floor(Date.now()/1000)-1;
+ const tokenParts=session.access_token.split(".");
+ const claims=JSON.parse(Buffer.from(tokenParts[1],"base64url").toString());
+ claims.exp=session.expires_at;
+ tokenParts[1]=Buffer.from(JSON.stringify(claims)).toString("base64url");
+ session.access_token=tokenParts.join(".");
+ authCookie.value="base64-"+Buffer.from(JSON.stringify(session)).toString("base64url");
+ await context.addCookies([authCookie]);
  await page.reload();
+ await page.waitForFunction(async before=> (await (await fetch("http://localhost:3199/fixture/refresh-count")).json()).count>before,countBefore,{timeout:15000});
  await page.getByRole("button",{name:/Synthetic A 3 cards/}).waitFor();
  assert.equal(await notes().inputValue(),"Account A isolated note");
+ await page.getByRole("status").getByText(/Settings changed/).waitFor();
+ const afterRefresh=await page.evaluate(()=>JSON.parse(localStorage.getItem("classendo-lesson-plan-draft:v2:11111111-1111-4111-8111-111111111111")));
+ assert.equal(afterRefresh.preferences.durationMinutes,50);
+ assert.equal(afterRefresh.pendingPreferences.durationMinutes,40);
  await signOut();
  await signIn("b@example.test");
  await page.getByRole("button",{name:/Synthetic B 3 cards/}).waitFor();
@@ -52,5 +74,5 @@ try {
  await page.getByRole("button",{name:/Synthetic A 3 cards/}).waitFor();
  assert.equal(await notes().inputValue(),"Account A isolated note");
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("classendo-lesson-plan-draft")).title),"Unowned legacy sentinel");
- console.log("PASS sequential synthetic account isolation, guest separation, legacy preservation and reload");
+ console.log("PASS sequential synthetic account isolation, guest separation, legacy preservation, refresh and reload");
 } finally {await context.close();await browser.close();}

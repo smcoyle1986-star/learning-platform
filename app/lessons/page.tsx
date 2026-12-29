@@ -23,8 +23,9 @@ import {
   LessonSkillFocus,
   LessonSupportLevel,
 } from "@/lib/lesson-plans/types";
-import { carryEditedContent, lessonPlanStorageKey, parseLessonPlanDraft, stageSchedule } from "@/lib/lesson-plans/draft-storage";
+import { lessonPlanStorageKey, parseLessonPlanDraft, stageSchedule } from "@/lib/lesson-plans/draft-storage";
 import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
+import { lessonMaterials } from "@/lib/lesson-plans/materials";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { activityRegistry } from "@/lib/lesson-plans/activity-registry";
 import { LessonSelectionError, activityBounds } from "@/lib/lesson-plans/engine";
@@ -62,6 +63,7 @@ export default function LessonsPage() {
   const isGuest = !authLoading && !user;
   const storageKey = lessonPlanStorageKey(user?.id ?? null);
   const draftHydrated = hydratedKey === storageKey && !authLoading;
+  const settings = draft.pendingPreferences ?? draft.preferences;
 
   function generateChecked(lesson: LessonRecord, level: LessonLevel, variant: number, preferences: LessonPlanPreferences) {
     try {
@@ -173,7 +175,7 @@ export default function LessonsPage() {
         lesson,
         draft.level,
         draft.variant + 1,
-        draft.preferences,
+        draft.pendingPreferences ?? draft.preferences,
       ),
     );
   }
@@ -192,7 +194,7 @@ export default function LessonsPage() {
         selectedLesson,
         nextLevel,
         draft.variant + 1,
-        draft.preferences,
+        draft.pendingPreferences ?? draft.preferences,
       ),
     );
   }
@@ -205,35 +207,15 @@ export default function LessonsPage() {
     key: K,
     value: LessonPlanPreferences[K],
   ) {
-    const nextPreferences = { ...draft.preferences, [key]: value };
     setGenerationError("");
-    if (key === "skillFocus" && value === "phonics") {
-      setDraft(current => ({ ...current, preferences: nextPreferences }));
-      return;
-    }
-    if (key === "targetLanguage" || key === "confirmedExample" || key === "confirmedWords" || key === "phonicsSound" || key === "studentCount" || key === "substitutionModel" || key === "selectedCardIds" || key === "project" || key === "activityInputs" || key === "preferredActivityId" || key === "stressContrastConfirmed") {
-      setDraft(current => ({ ...current, preferences: {
-        ...nextPreferences,
-        ...(key === "selectedCardIds" || key === "preferredActivityId" ? {stressContrastConfirmed:false} : {}),
-        ...(key === "targetLanguage" || key === "confirmedExample" || key === "phonicsSound" || key === "substitutionModel" ? {confirmedWords: []} : {})
-      } }));
-      return;
-    }
-    if (selectedLesson) {
-      const previous = generateChecked(selectedLesson, draft.level, draft.variant, draft.preferences);
-      const next = generateChecked(selectedLesson, draft.level, draft.variant, nextPreferences);
-      const merged = carryEditedContent(draft, previous, next);
-      if (merged.incompatible) {
-        if (!window.confirm("This setting changes an edited activity. Replace incompatible content? You can undo.")) return;
-        setUndoDraft(draft);
-      }
-      setDraft(merged.draft);
-      return;
-    }
-    setDraft((current) => ({
-      ...current,
-      preferences: nextPreferences,
-    }));
+    setDraft(current => {
+      const nextPreferences = { ...(current.pendingPreferences ?? current.preferences), [key]: value,
+        ...(key === "selectedCardIds" || key === "preferredActivityId" ? { stressContrastConfirmed: false } : {}),
+        ...(key === "targetLanguage" || key === "confirmedExample" || key === "phonicsSound" || key === "substitutionModel" ? { confirmedWords: [] } : {})
+      };
+      if (!current.stages.length) return { ...current, preferences: nextPreferences };
+      return { ...current, pendingPreferences: nextPreferences };
+    });
   }
 
   function updateStage(id: string, key: "title" | "teacherAction" | "studentAction" | "checkForUnderstanding" | "support" | "challenge", value: string) {
@@ -261,7 +243,14 @@ export default function LessonsPage() {
       if (!window.confirm("Replace this activity with the suggested alternative? You can undo.")) return;
       setUndoDraft(draft);
       const next = { ...draft, manuallyEdited: true, stages: draft.stages.map(stage => stage.id === id ? { ...candidate, id: stage.id, time: stage.time, tool: candidate.tool ? { ...candidate.tool, durationMinutes: stage.tool?.durationMinutes } : undefined } : stage) };
-      setDraft({ ...next, schedule: stageSchedule(next) });
+      const required = lessonMaterials(selectedLesson, draft.preferences, next.stages)
+        .split("\n").filter(line => line && !draft.materials.includes(line));
+      const tools = next.stages.flatMap(stage => stage.tool ? [stage.tool] : []);
+      setDraft({ ...next, materials: [draft.materials, ...required].filter(Boolean).join("\n"),
+        recommendedTools: tools,
+        recommendedGames: tools.filter(tool => tool.kind === "game").map(tool => tool.label).join(" · "),
+        recommendedWorksheets: tools.filter(tool => tool.kind === "worksheet").map(tool => tool.label).join(" · "),
+        schedule: stageSchedule(next) });
       return;
     }
     window.alert("No alternative is available for this activity with the current settings.");
@@ -516,12 +505,18 @@ export default function LessonsPage() {
                 </button>
               </div>
 
+              {draft.pendingPreferences && <div role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">
+                <p>Settings changed. The current plan and PDF use the previous settings. Generate a fresh plan to apply changes.</p>
+                <p className="mt-1">Current plan: {draft.preferences.durationMinutes} min · {draft.preferences.purpose} · {draft.preferences.ageGroup} · {draft.preferences.classFormat} · {draft.preferences.skillFocus} · {draft.preferences.gameCount} games · {draft.preferences.worksheetCount} worksheets</p>
+                <p>Pending: {settings.durationMinutes} min · {settings.purpose} · {settings.ageGroup} · {settings.classFormat} · {settings.skillFocus} · {settings.gameCount} games · {settings.worksheetCount} worksheets</p>
+                <button type="button" className="mt-1 underline" onClick={() => setDraft(current => ({ ...current, pendingPreferences: undefined }))}>Discard pending settings</button>
+              </div>}
               <details className="mt-5 rounded-2xl border border-black/5 bg-white shadow-sm">
                 <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-[var(--color-text-main)]">
                   <span className="flex items-center justify-between gap-3">
                     Customise lesson
                     <span className="rounded-full bg-[var(--color-bg-soft)] px-3 py-1 text-xs font-medium text-[var(--color-text-muted)]">
-                      {draft.preferences.durationMinutes} min · {draft.preferences.purpose}
+                      {settings.durationMinutes} min · {settings.purpose}
                     </span>
                   </span>
                 </summary>
@@ -535,11 +530,11 @@ export default function LessonsPage() {
                       {([30, 40, 50, 60, 90, 120] as LessonDurationMinutes[]).map((duration) => (
                         <button
                           key={duration}
-                          aria-pressed={draft.preferences.durationMinutes === duration}
+                          aria-pressed={settings.durationMinutes === duration}
                           type="button"
                           onClick={() => updatePreference("durationMinutes", duration)}
                           className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                            draft.preferences.durationMinutes === duration
+                            settings.durationMinutes === duration
                               ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                               : "border-black/10 bg-[var(--color-bg-main)] hover:bg-[var(--color-bg-soft)]"
                           }`}
@@ -548,10 +543,10 @@ export default function LessonsPage() {
                         </button>
                       ))}
                     </div>
-                    {draft.preferences.durationMinutes >= 90 ? (
+                    {settings.durationMinutes >= 90 ? (
                       <p className="mt-2 text-xs leading-5 text-[var(--color-text-muted)]">
                         Includes a 10-minute midpoint break and two{" "}
-                        {(draft.preferences.durationMinutes - 10) / 2}-minute teaching blocks.
+                        {(settings.durationMinutes - 10) / 2}-minute teaching blocks.
                       </p>
                     ) : null}
                   </div>
@@ -560,7 +555,7 @@ export default function LessonsPage() {
                     <label className="text-sm font-semibold">
                       Lesson purpose
                       <select
-                        value={draft.preferences.purpose}
+                        value={settings.purpose}
                         onChange={(event) =>
                           updatePreference("purpose", event.target.value as LessonPurpose)
                         }
@@ -575,7 +570,7 @@ export default function LessonsPage() {
                     <label className="text-sm font-semibold">
                       Class format
                       <select
-                        value={draft.preferences.classFormat}
+                        value={settings.classFormat}
                         onChange={(event) =>
                           updatePreference(
                             "classFormat",
@@ -593,7 +588,7 @@ export default function LessonsPage() {
                     <label className="text-sm font-semibold">
                       Age group
                       <select
-                        value={draft.preferences.ageGroup}
+                        value={settings.ageGroup}
                         onChange={(event) =>
                           updatePreference("ageGroup", event.target.value as LessonAgeGroup)
                         }
@@ -610,7 +605,7 @@ export default function LessonsPage() {
                     <label className="text-sm font-semibold">
                       Skill focus
                       <select
-                        value={draft.preferences.skillFocus}
+                        value={settings.skillFocus}
                         onChange={(event) =>
                           updatePreference(
                             "skillFocus",
@@ -631,7 +626,7 @@ export default function LessonsPage() {
                     <label className="text-sm font-semibold">
                       Support level
                       <select
-                        value={draft.preferences.supportLevel}
+                        value={settings.supportLevel}
                         onChange={(event) =>
                           updatePreference(
                             "supportLevel",
@@ -650,7 +645,7 @@ export default function LessonsPage() {
                       <label className="text-sm font-semibold">
                         Games
                         <select
-                          value={draft.preferences.gameCount}
+                          value={settings.gameCount}
                           onChange={(event) =>
                             updatePreference(
                               "gameCount",
@@ -668,7 +663,7 @@ export default function LessonsPage() {
                       <label className="text-sm font-semibold">
                         Worksheets
                         <select
-                          value={draft.preferences.worksheetCount}
+                          value={settings.worksheetCount}
                           onChange={(event) =>
                             updatePreference(
                               "worksheetCount",
@@ -686,26 +681,26 @@ export default function LessonsPage() {
                   </div>
                   <div className="mt-4 grid gap-3 md:grid-cols-2">
                     <label className="text-sm font-semibold">Student count (optional)
-                      <input type="number" min={1} value={draft.preferences.studentCount ?? ""} onChange={e => updatePreference("studentCount", e.target.value ? Math.max(1, Math.floor(Number(e.target.value))) : undefined)} className="mt-2 w-full rounded-xl border p-2" />
+                      <input type="number" min={1} value={settings.studentCount ?? ""} onChange={e => updatePreference("studentCount", e.target.value ? Math.max(1, Math.floor(Number(e.target.value))) : undefined)} className="mt-2 w-full rounded-xl border p-2" />
                     </label>
                     <label className="text-sm font-semibold">Target language (optional)
-                      <input value={draft.preferences.targetLanguage ?? ""} onChange={e => updatePreference("targetLanguage", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                      <input value={settings.targetLanguage ?? ""} onChange={e => updatePreference("targetLanguage", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
                     </label>
                   </div>
-                  {draft.preferences.targetLanguage && <label className="mt-3 block text-sm font-semibold">Confirmed example for the target
-                    <input value={draft.preferences.confirmedExample ?? ""} onChange={e => updatePreference("confirmedExample", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                  {settings.targetLanguage && <label className="mt-3 block text-sm font-semibold">Confirmed example for the target
+                    <input value={settings.confirmedExample ?? ""} onChange={e => updatePreference("confirmedExample", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
                   </label>}
-                  {draft.preferences.targetLanguage && <label className="mt-3 block text-sm font-semibold">Optional literal substitution model
-                    <input placeholder="Can you {word}? Yes, I can." value={draft.preferences.substitutionModel ?? ""} onChange={e => updatePreference("substitutionModel", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                  {settings.targetLanguage && <label className="mt-3 block text-sm font-semibold">Optional literal substitution model
+                    <input placeholder="Can you {word}? Yes, I can." value={settings.substitutionModel ?? ""} onChange={e => updatePreference("substitutionModel", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
                     <span className="block text-xs font-normal">Use one { "{word}" } slot. Only confirmed words are substituted literally.</span>
                   </label>}
                   {selectedLesson && <details className="mt-3 text-sm">
                     <summary>Teaching card subset (optional)</summary>
                     <p>All cards are included by default. Confirm a smaller set if the duration requires it.</p>
                     {selectedLesson.cards.map(card => <label key={card.id} className="mr-3 inline-flex gap-1">
-                      <input type="checkbox" checked={!draft.preferences.selectedCardIds || draft.preferences.selectedCardIds.includes(card.id)}
+                      <input type="checkbox" checked={!settings.selectedCardIds || settings.selectedCardIds.includes(card.id)}
                         onChange={e => {
-                          const ids = new Set(draft.preferences.selectedCardIds ?? selectedLesson.cards.map(c => c.id));
+                          const ids = new Set(settings.selectedCardIds ?? selectedLesson.cards.map(c => c.id));
                           if (e.target.checked) ids.add(card.id); else ids.delete(card.id);
                           updatePreference("selectedCardIds", [...ids]);
                         }} />{card.word}
@@ -715,56 +710,56 @@ export default function LessonsPage() {
                   <details className="mt-3 text-sm">
                     <summary>Optional activity and preparation</summary>
                     <label className="block">Preferred activity
-                      <select className="mt-1 block w-full rounded border p-2" value={draft.preferences.preferredActivityId ?? ""} onChange={e=>updatePreference("preferredActivityId",e.target.value || undefined)}>
+                      <select className="mt-1 block w-full rounded border p-2" value={settings.preferredActivityId ?? ""} onChange={e=>updatePreference("preferredActivityId",e.target.value || undefined)}>
                         <option value="">Automatic selection</option>
                         {[...activityRegistry.values()].map(d=><option key={d.id} value={d.id}>{d.catalogue.name} · {d.catalogue.resource}</option>)}
                       </select>
                     </label>
                     <p>Provide only the inputs required by the chosen activity. Games and worksheets also require a requested count and access.</p>
-                    {draft.preferences.preferredActivityId==="C07" && <label className="block mt-2">
-                      <input type="checkbox" checked={Boolean(draft.preferences.stressContrastConfirmed)} onChange={e=>updatePreference("stressContrastConfirmed",e.target.checked)} />
+                    {settings.preferredActivityId==="C07" && <label className="block mt-2">
+                      <input type="checkbox" checked={Boolean(settings.stressContrastConfirmed)} onChange={e=>updatePreference("stressContrastConfirmed",e.target.checked)} />
                       {" "}I confirm the selected words have contrasting stress patterns.
                     </label>}
-                    {draft.preferences.preferredActivityId && activityRegistry.get(draft.preferences.preferredActivityId)?.requirements
+                    {settings.preferredActivityId && activityRegistry.get(settings.preferredActivityId)?.requirements
                       .filter((r): r is keyof NonNullable<LessonPlanPreferences["activityInputs"]> =>
                         ["question","categories","contrast","descriptions","statements","context","labels","sequence","clues"].includes(r))
                       .map(r=><label key={r} className="mt-2 block capitalize">{r}
-                        <textarea className="block w-full rounded border p-2" value={draft.preferences.activityInputs?.[r] ?? ""}
-                          onChange={e=>updatePreference("activityInputs",{...draft.preferences.activityInputs,[r]:e.target.value})} />
+                        <textarea className="block w-full rounded border p-2" value={settings.activityInputs?.[r] ?? ""}
+                          onChange={e=>updatePreference("activityInputs",{...settings.activityInputs,[r]:e.target.value})} />
                       </label>)}
                   </details>
                   <details className="mt-3 text-sm">
                     <summary>Optional bounded project</summary>
                     <label className="block">Project
-                      <select value={draft.preferences.project?.kind ?? ""} onChange={e => updatePreference("project", e.target.value ? {kind:e.target.value as "visit" | "interview" | "sound"} : undefined)} className="ml-2 rounded border p-1">
+                      <select value={settings.project?.kind ?? ""} onChange={e => updatePreference("project", e.target.value ? {kind:e.target.value as "visit" | "interview" | "sound"} : undefined)} className="ml-2 rounded border p-1">
                         <option value="">None</option><option value="visit">Plan a class visit</option><option value="interview">Action interview</option><option value="sound">Sound and spelling record</option>
                       </select>
                     </label>
-                    {draft.preferences.project?.kind === "visit" && <>
-                      <label className="block">Visitor constraint<input className="block w-full border" value={draft.preferences.project.scenario ?? ""} onChange={e => updatePreference("project", {...draft.preferences.project!, scenario:e.target.value, confirmed:false})} /></label>
-                      <label className="block">Facts for both venues<input className="block w-full border" value={draft.preferences.project.facts ?? ""} onChange={e => updatePreference("project", {...draft.preferences.project!, facts:e.target.value, confirmed:false})} /></label>
+                    {settings.project?.kind === "visit" && <>
+                      <label className="block">Visitor constraint<input className="block w-full border" value={settings.project.scenario ?? ""} onChange={e => updatePreference("project", {...settings.project!, scenario:e.target.value, confirmed:false})} /></label>
+                      <label className="block">Facts for both venues<input className="block w-full border" value={settings.project.facts ?? ""} onChange={e => updatePreference("project", {...settings.project!, facts:e.target.value, confirmed:false})} /></label>
                     </>}
-                    {draft.preferences.project && <label><input type="checkbox" checked={Boolean(draft.preferences.project.confirmed)} onChange={e => updatePreference("project", {...draft.preferences.project!, confirmed:e.target.checked})} /> I confirm the required project inputs and card suitability.</label>}
+                    {settings.project && <label><input type="checkbox" checked={Boolean(settings.project.confirmed)} onChange={e => updatePreference("project", {...settings.project!, confirmed:e.target.checked})} /> I confirm the required project inputs and card suitability.</label>}
                   </details>
-                  {(draft.preferences.targetLanguage || draft.preferences.skillFocus === "phonics") && <>
+                  {(settings.targetLanguage || settings.skillFocus === "phonics") && <>
                     <label className="mt-3 block text-sm">
-                      <input type="checkbox" checked={Boolean(selectedLesson?.cards.length && draft.preferences.confirmedWords?.length === selectedLesson.cards.length)}
+                      <input type="checkbox" checked={Boolean(selectedLesson?.cards.length && settings.confirmedWords?.length === selectedLesson.cards.length)}
                         onChange={e => updatePreference("confirmedWords", e.target.checked ? (selectedLesson?.cards.map(c=>c.word) ?? []) : [])} />
                       {" "}I confirm all selected words fit this target or sound pattern.
                     </label>
                     {selectedLesson && <details className="mt-2 text-sm">
                       <summary>Confirm individual compatible words</summary>
                       {selectedLesson.cards.map(card => <label key={card.id} className="mr-3 inline-flex gap-1">
-                        <input type="checkbox" checked={draft.preferences.confirmedWords?.includes(card.word) ?? false}
+                        <input type="checkbox" checked={settings.confirmedWords?.includes(card.word) ?? false}
                           onChange={e => {
-                            const words = new Set(draft.preferences.confirmedWords ?? []);
+                            const words = new Set(settings.confirmedWords ?? []);
                             if (e.target.checked) words.add(card.word); else words.delete(card.word);
                             updatePreference("confirmedWords", [...words]);
                           }} />{card.word}
                       </label>)}
                     </details>}
-                    {draft.preferences.skillFocus === "phonics" && <label className="mt-3 block text-sm">Confirmed sound and spelling
-                      <input value={draft.preferences.phonicsSound ?? ""} onChange={e=>updatePreference("phonicsSound",e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                    {settings.skillFocus === "phonics" && <label className="mt-3 block text-sm">Confirmed sound and spelling
+                      <input value={settings.phonicsSound ?? ""} onChange={e=>updatePreference("phonicsSound",e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
                     </label>}
                   </>}
                   {generationError && <p role="alert" className="mt-3 text-sm text-red-700">{generationError}</p>}

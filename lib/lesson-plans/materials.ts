@@ -8,8 +8,8 @@ export function lessonMaterials(lesson:LessonRecord,p:LessonPlanPreferences,stag
  const definitions=stages.flatMap(s=>s.patternId ? [activityRegistry.get(s.patternId)].filter(d=>d!==undefined) : []);
  if(definitions.some(d=>d.requirements.includes("print") || d.resourceKind==="offline"))
   lines.push("Print and prepare the selected cards before class.");
- if(definitions.some(d=>d.mode==="speak" && d.resourceKind==="classroom"))
-  lines.push("For card handovers or hidden card tasks, prepare a second set of printed cards. For visible choices, use the shared display.");
+ if(stages.some(s=>s.teacherAction.includes("printed cards")))
+  lines.push("Prepare a set of printed cards for each pair, or one set for individual teaching.");
  if(stages.some(s=>s.tool?.kind==="worksheet")) lines.push("Prepare the requested worksheets and writing materials.");
  if(stages.some(s=>s.tool?.kind==="offline")) lines.push("Prepare the printed cards required by the selected activity.");
  if(["writing","reading","phonics"].includes(p.skillFocus) || ids.has("C18")) lines.push("Provide paper and pencils.");

@@ -90,7 +90,7 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
  const cards=(grammar || phonics ? confirmed.filter(c=>selected.some(s=>s.id===c.id)) : selected).filter(c=>c.word.trim());
  if (!cards.length) throw new LessonSelectionError("Select cards with word labels.");
  const skill=phonics ? "phonics" : grammar ? "grammar" : p.skillFocus==="balanced" ? p.purpose : p.skillFocus;
- const informationGap=skill==="speaking" && !p.project && cards.length>=2 &&
+ const informationGap=Boolean(access?.printable) && skill==="speaking" && !p.project && cards.length>=2 &&
   ["secondary","adult"].includes(p.ageGroup) && level!=="beginner";
  let project:ReturnType<typeof buildProject>;
  try { project=buildProject(p,cards); } catch(e) { throw new LessonSelectionError((e as Error).message); }
@@ -122,6 +122,26 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
   // Keep the reviewed instructional preference; the seed only breaks ties below in resource selection.
   const d=forced ? options.find(d=>d.id===forced[position]) :
    options.length ? options[variant===0 ? 0 : hash(lesson.id+level+variant+":"+s.role)%options.length] : undefined;
+  if (!d && !searching && !forced) {
+   let attempts=0;
+   const visit=(index:number,ids:string[]):LessonPlanStage[] | undefined=>{
+    if(attempts>=64) return undefined;
+    if(index===sequence.length) {
+     attempts++;
+     try { return assembleStages(lesson,level,variant,p,access,false,ids,true); }
+     catch(error) { if(!(error instanceof LessonSelectionError)) throw error; return undefined; }
+    }
+    for(const id of sequence[index].ids) {
+     const candidate=get(id);
+     if(candidate && candidate.functions.includes(sequence[index].role) && !ids.includes(id)) {
+      const result=visit(index+1,[...ids,id]);
+      if(result) return result;
+     }
+    }
+   };
+   const result=visit(0,[]);
+   if(result) return result;
+  }
   if (!d) {
    const reasons=s.ids.map(id=>[id,eligibilityReason(activityRegistry.get(id)!,cards,p,level,access) ?? "already used"]).map(([id,reason])=>activityRegistry.get(id)!.catalogue.name+": "+reason).join("; ");
    throw new LessonSelectionError("No compatible "+s.role+" activity for these cards. "+reasons+". Choose an activity with the needed content or revise the skill.","prerequisite");
@@ -232,7 +252,7 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
   const reason=chosen.some(t=>t.minutes>t.d.catalogue.max)
    ? "A stage exceeds its activity limit for "+cards.length+" cards."
    : available<min ? "The selected cards and resources need at least "+low+" minutes for this progression."
-   : "These "+cards.length+" cards and requested resources support at most "+high+" minutes in this progression. More time needs a compatible bounded project or a different learning objective.";
+   : "The selected sequence supports at most "+high+" minutes. The bounded search may not cover every possible sequence. More time needs a compatible bounded project or a different learning objective.";
   const alternatives:number[]=[];
   if(suggest) for(const durationMinutes of [30,40,50,60,90,120] as const) {
    if(durationMinutes===p.durationMinutes) continue;
@@ -270,9 +290,13 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
    const phonicsAction=t.role==="decode" ? "Point to the confirmed spelling in Materials. Say each sound, then blend."
     : t.role==="segment" ? "Say the word with the label hidden. Learners segment it, write the spelling, then reveal to check."
     : t.role==="read" ? "Ask learners to decode the written word before revealing the picture."
-    : "Say the word without showing its label. Ask learners to listen for the confirmed sound and blend the sounds.";
+    : "";
    action=t.role==="segment" ? "Say the confirmed word with its label hidden. Learners segment it, write the spelling and reveal it to check."
-    : action+" "+phonicsAction;
+    : action+(phonicsAction ? " "+phonicsAction : "");
+   if(t.role==="read") {
+    rendered.studentAction="Decode the written word, then identify its meaning.";
+    rendered.checkForUnderstanding="Listen for the sound sequence and check that the learner identifies the word.";
+   }
   }
   if(t.role==="assess") {
    const evidence=p.project?.kind==="visit" ? "Ask each learner to recommend a venue and give a reason from the supplied facts. Record whether the reason fits the visitor constraint." : grammar ? "Ask each learner to use the confirmed model independently. Check form and meaning." :
@@ -281,26 +305,26 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
     skill==="reading" ? "Show a written word without saying it. Ask each learner to read it and identify its meaning." :
     skill==="listening" ? "Say a word without pointing. Ask each learner to select its matching card." :
     skill==="speaking" ? (level==="beginner" && p.ageGroup==="adult"
-     ? "Ask each learner to request a card. Record whether the listener hands over the intended card."
+     ? "Ask each learner to request a card. Record whether the listener points to the intended card."
      : level==="beginner" ? "Ask each learner to answer the card question aloud without an answer model. Record whether the listener identifies the word."
      : level==="middle" ? "Ask each learner to explain a selected word without naming it. Record whether the listener identifies it."
      : "Ask each learner to paraphrase a selected word without naming it. The listener asks for clarification and reports the meaning. Record whether the explanation and clarification resolve the meaning.") :
     "Ask each learner to identify a selected word independently before revealing.";
    action=(["speaking","reading","writing","listening","grammar","phonics"].includes(skill) || p.project?.kind==="visit"
     ? "Use a small sample one card at a time. Record each learner's first response. " : rendered.teacherAction+" ")+evidence;
-   rendered.checkForUnderstanding=rendered.checkForUnderstanding+" "+evidence;
+   rendered.checkForUnderstanding="Record the independent response before offering any cue.";
    rendered.studentAction=p.project?.kind==="visit" ? "Give an independent choice and a reason from the supplied facts."
     : grammar ? "Use the confirmed model independently in an exchange."
     : phonics ? "Segment and blend the written word independently."
     : skill==="writing" ? "Write the word independently before the answer is revealed."
     : skill==="reading" ? "Read the written word and identify its meaning."
     : skill==="listening" ? "Listen and select the matching card."
-    : skill==="speaking" ? (level==="beginner" && p.ageGroup==="adult" ? "Request a card and hand over the card requested."
+    : skill==="speaking" ? (level==="beginner" && p.ageGroup==="adult" ? "Request a card and point to the card requested."
      : level==="beginner" ? "Answer the card question aloud and listen to the reply." : "Explain the word aloud and listen to the listener's interpretation.")
     : "Identify the selected word before the answer is revealed.";
   } else if(t.role==="speak" && !grammar) {
    action+=p.project?.kind==="visit" ? " Compare the two venues using the supplied visit facts. Ask which fits the visitor constraint and why."
-    : level==="beginner" && p.ageGroup==="adult" ? " Ask for a card using ‘This one, please.’ The listener hands it over. Swap roles."
+    : level==="beginner" && p.ageGroup==="adult" ? " Ask for a card using ‘This one, please.’ The listener points to it on the display. Swap roles."
     : level==="beginner" ? " Ask the speaker the card question. The listener points to the matching card."
     : " Ask the speaker to explain the card without naming it. The listener identifies it and asks for clarification if needed.";
   }
@@ -323,15 +347,18 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
    rendered.support="Point to the spelling while saying each sound together.";
    rendered.challenge="Segment and blend another confirmed word without a spoken model.";
   }
+  if(t.role==="assess") rendered.support="Record the independent response first. Offer a cue only on a second attempt.";
   if(t.role==="assess" && skill==="speaking" && level==="beginner" && p.ageGroup==="adult")
    rendered.challenge="Request a different card without the model.";
   if(informationGap && t.role==="speak") {
-   action+=" Give the speaker a card hidden from the listener. Ask for a description without naming it. The listener chooses from the displayed cards and asks for one clarification if needed. Swap roles.";
+   action="Model an exchange by describing a card without naming it. Give each pair a set of printed cards. The speaker privately selects one. The listener chooses from the other cards and asks for clarification if needed. Swap roles. "+
+    (p.classFormat==="individual" ? "The teacher takes one role." : p.classFormat==="whole-class" ? "Demonstrate for the class, then circulate among pairs." : "Circulate among pairs.");
+   if(i===0) action+=" Use these groups for each task: "+groups.join(" / ")+".";
    rendered.studentAction="Describe the hidden card, identify it from the description, then swap roles.";
    rendered.checkForUnderstanding="Check whether the listener selects the intended card and uses the clarification.";
   }
   if(informationGap && t.role==="assess") {
-   action="Give the speaker a hidden card. Ask for "+(level==="high" ? "a paraphrase" : "a description")+" without its name. The listener selects the matching card and asks for clarification if needed. Record the first choice and whether clarification resolves it.";
+   action="Give the speaker a hidden printed card. Ask for "+(level==="high" ? "a paraphrase" : "a description")+" without its name. The listener selects the matching card and asks for clarification if needed. Record the first choice and whether clarification resolves it.";
    rendered.studentAction="Describe or identify the hidden card, then exchange roles.";
    rendered.checkForUnderstanding="Record accurate identification and successful clarification for each learner.";
   }

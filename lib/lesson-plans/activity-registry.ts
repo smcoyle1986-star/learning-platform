@@ -114,11 +114,14 @@ export function renderActivity(d:ActivityDefinition,cards:LessonCard[],p:LessonP
  const inputs=p.activityInputs ?? {};
  const supplied=Object.entries(inputs).filter(([k,v])=>d.requirements.includes(k as Requirement) && typeof v==="string" && v.trim()).map(([k,v])=>k+": "+v).join(" · ");
  // The original procedure is always the first instruction. Adaptations never replace it.
- const procedure=p.ageGroup==="early-years" && d.id==="C02"
+ const rawProcedure=p.ageGroup==="early-years" && d.id==="C02"
    ? "Cover the label. Show the picture, say the word naturally and ask children to echo and point."
    : d.id==="C19" && ["writing","listening"].includes(p.skillFocus)
    ? "Use a small sample one card at a time. Keep the labels hidden, say the word and record each learner's response before revealing."
    : d.catalogue.steps;
+ const procedure=["C13","C21"].includes(d.id) && !inputs.question && !p.targetLanguage
+  ? rawProcedure.replace("the teacher's supplied question","the prompt below")
+  : rawProcedure;
  const question = (p.ageGroup==="early-years" ? "What is it? Show the picture and accept a spoken word." : "") || inputs.question || (p.targetLanguage && p.confirmedExample ? "Use the question in the language reference in Materials." : "") || (p.ageGroup==="adult" && level==="beginner" ? "Which card do you need? Ask the learner to point and say ‘This one, please.’" : level==="beginner"
    ? "What word is on the card?"
    : level==="middle" ? "Can you describe the word so your partner can identify it?"

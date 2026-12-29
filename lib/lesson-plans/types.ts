@@ -93,6 +93,7 @@ export type LessonProvenance = {
 };
 
 export type LessonPlanDraft = {
+  pendingPreferences?: LessonPlanPreferences;
   provenance?: LessonProvenance;
   manuallyEdited?: boolean;
   legacyNarrative?: Partial<Record<LessonPlanSectionKey, string>>;

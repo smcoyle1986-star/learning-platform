@@ -8,6 +8,7 @@ const enc=x=>Buffer.from(JSON.stringify(x)).toString("base64url");
 const user=email=>({id:accounts[email],email,aud:"authenticated",role:"authenticated",app_metadata:{provider:"email"},user_metadata:{},created_at:"2026-01-01T00:00:00Z"});
 const lessons=Object.values(accounts).map((id,i)=>({id:"synthetic-set-"+i,user_id:id,name:"Synthetic "+(i?"B":"A"),basic_active:true,is_public:false}));
 const cards=lessons.flatMap((s,i)=>["apple","bread","rice"].map((word,j)=>({id:"card-"+i+"-"+j,lesson_set_id:s.id,front:word,back:"/fixture/"+word+".png",content_type:"noun",position:j})));
+let refreshCount=0;
 http.createServer(async(req,res)=>{
  res.setHeader("Access-Control-Allow-Origin","http://localhost:3198");
  res.setHeader("Access-Control-Allow-Headers","*");
@@ -17,11 +18,14 @@ http.createServer(async(req,res)=>{
  if(req.method==="OPTIONS") return res.end();
  const url=new URL(req.url,"http://127.0.0.1:3199");
  let body="";for await(const chunk of req) body+=chunk;
+ if(url.pathname==="/fixture/refresh-count") return send({count:refreshCount});
  if(url.pathname==="/auth/v1/token" && req.method==="POST") {
-  const {email,password}=JSON.parse(body);
-  if(!accounts[email] || password!=="synthetic") {res.statusCode=400;return send({error:"invalid fixture login"});}
+  const payload=JSON.parse(body);
+  const email=url.searchParams.get("grant_type")==="refresh_token" ? payload.refresh_token?.replace(/^fixture:/,"") : payload.email;
+  if(!accounts[email] || (url.searchParams.get("grant_type")!=="refresh_token" && payload.password!=="synthetic")) {res.statusCode=400;return send({error:"invalid fixture login"});}
+  if(url.searchParams.get("grant_type")==="refresh_token") refreshCount++;
   const exp=Math.floor(Date.now()/1000)+3600;
-  return send({access_token:enc({alg:"HS256",typ:"JWT"})+"."+enc({sub:accounts[email],role:"authenticated",exp})+".local",refresh_token:"local",token_type:"bearer",expires_in:3600,expires_at:exp,user:user(email)});
+  return send({access_token:enc({alg:"HS256",typ:"JWT"})+"."+enc({sub:accounts[email],role:"authenticated",exp})+".local",refresh_token:"fixture:"+email,token_type:"bearer",expires_in:3600,expires_at:exp,user:user(email)});
  }
  if(url.pathname==="/auth/v1/user") {
   let sub;try{sub=JSON.parse(Buffer.from((req.headers.authorization??"").split(".")[1],"base64url")).sub;}catch{}

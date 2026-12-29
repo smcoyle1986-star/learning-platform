@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { assembleStages, eligibilityReason, LessonSelectionError, activityBounds } from "./engine";
 import { activityRegistry, renderActivity } from "./activity-registry";
 import { buildProject } from "./projects";
+import { lessonMaterials } from "./materials";
+import { buildLessonPlanDraft } from "./generate";
 import { DEFAULT_LESSON_PLAN_PREFERENCES as defaults } from "./types";
 import type { LessonRecord } from "../lessons/types";
 
@@ -37,7 +39,6 @@ test("literal grammar slots never infer inflections or markup",()=>{
  const p={...grammar,confirmedExample:"Can you <read>? Yes, I can.",confirmedWords:["<read>","write"]};
  const stages=assembleStages(special,"middle",0,{...p,durationMinutes:30},access);
  assert(stages.some(s=>s.teacherAction.includes("language reference")));
- const {lessonMaterials}=require("./materials");
  const materials=lessonMaterials(special,p,stages);
  assert(materials.includes("Can you write? Yes, I can."));
  assert(materials.includes("Can you <read>? Yes, I can."));
@@ -104,8 +105,7 @@ test("manageable groups cover every selected card and disclose exclusions",()=>{
   } catch(error) {assert(error instanceof LessonSelectionError);}
   const selected=cards.slice(0,4).map(c=>c.id);
   const stages=assembleStages(l,"middle",0,{...defaults,selectedCardIds:selected},access);
-  const {lessonMaterials}=require("./materials");
-  assert.match(lessonMaterials(l,{...defaults,selectedCardIds:selected},stages),/Teaching subset excludes/);
+   assert.match(lessonMaterials(l,{...defaults,selectedCardIds:selected},stages),/Teaching subset excludes/);
  }
 });
 test("real billing predicates constrain requested resources",async()=>{
@@ -134,7 +134,7 @@ test("fixed seeds preserve procedure and variants do not invent language",()=>{
   const stages=assembleStages(lesson,"middle",variant,prefs,access);
   signatures.add(stages.map(s=>s.patternId).join(","));
   for(const s of stages.filter(s=>s.patternId)) {
-   assert(s.teacherAction.startsWith(activityRegistry.get(s.patternId!)!.catalogue.steps));
+   assert(s.teacherAction.startsWith(activityRegistry.get(s.patternId!)!.catalogue.steps.replace("the teacher's supplied question","the prompt below")));
    assert(!s.teacherAction.includes("I choose read because"));
   }
  }
@@ -192,6 +192,35 @@ test("resource contracts preserve stable identifiers and access gates",()=>{
 
 test("older speakers exchange information and assess the listener's choice",()=>{
  const stages=assembleStages(lesson,"high",0,{...defaults,ageGroup:"adult",skillFocus:"speaking",durationMinutes:40},access);
- assert(stages.some(s=>s.teacherAction.includes("hidden from the listener")));
+ assert(stages.some(s=>s.teacherAction.includes("privately selects one")));
  assert(stages.at(-1)!.checkForUnderstanding.includes("identification"));
+});
+
+test("complete grammar and phonics assessments record independent attempts before support",()=>{
+ const grammarStages=assembleStages(lesson,"beginner",0,{...grammar,durationMinutes:40},access);
+ const phonicsLesson={...lesson,cards:["cat","hat","bat","mat"].map((word,i)=>({id:String(i),word,type:"phonics",image:"/x"}))};
+ const phonicsStages=assembleStages(phonicsLesson,"beginner",0,{...defaults,durationMinutes:40,skillFocus:"phonics",phonicsSound:"short a",confirmedWords:["cat","hat","bat","mat"]},access);
+ for(const stages of [grammarStages,phonicsStages]) {
+  const last=stages.at(-1)!;
+  assert.match(last.teacherAction,/independent/);
+  assert.match(last.support!,/independent response first/);
+  assert.match(last.support!,/second attempt/);
+  assert.equal(last.purpose,"assess");
+ }
+});
+
+test("whole lessons include teaching groups, preparation and protect resource access",()=>{
+ const cards=["cup","plate","spoon","fork","knife","bowl","pan","pot"].map((word,i)=>({id:String(i),word,type:"noun",image:"/x"}));
+ const l={...lesson,cards};
+ const prefs={...defaults,ageGroup:"adult" as const,skillFocus:"speaking" as const,durationMinutes:40 as const};
+ const withPrint=buildLessonPlanDraft(l,"middle",0,prefs,access);
+ assert.match(withPrint.materials,/printed cards for each pair/);
+ assert.match(withPrint.stages.find(s=>s.purpose==="speak")!.teacherAction,/privately selects/);
+ for(const c of cards) assert(withPrint.stages.some(s=>s.teacherAction.includes(c.word)));
+ const withoutPrint=buildLessonPlanDraft(l,"middle",0,prefs,{...access,printable:false});
+ assert(!withoutPrint.materials.includes("printed cards"));
+ assert(!withoutPrint.stages.some(s=>s.teacherAction.includes("hidden printed card")));
+ const mixed={...l,cards:cards.map((c,i)=>i===0?{...c,image:undefined}:c)};
+ assert.throws(()=>assembleStages(mixed,"beginner",0,{...defaults,ageGroup:"early-years"},access),LessonSelectionError);
+ assert.throws(()=>buildLessonPlanDraft(l,"middle",0,{...prefs,gameCount:1},{...access,game:()=>false}),LessonSelectionError);
 });

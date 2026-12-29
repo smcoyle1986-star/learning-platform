@@ -6,7 +6,8 @@ if(base!=="http://localhost:3198") throw new Error("Isolated fixture origin only
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({acceptDownloads:true});
 const page=await context.newPage();
-page.on("dialog",d=>d.accept());
+let acceptDialog=true;
+page.on("dialog",d=>acceptDialog ? d.accept() : d.dismiss());
 try {
  await page.goto(base+"/flashcards");
  const reject=page.getByRole("button",{name:"Reject non-essential"}); if(await reject.isVisible()) await reject.click();
@@ -35,8 +36,29 @@ try {
  await page.getByRole("button",{name:"Generate fresh plan"}).click();
  await page.getByRole("button",{name:"Undo replacement"}).click();
  assert.equal(await page.locator("textarea").nth(6).inputValue(),"Phase 2G first edited procedure");
+ // Emulate a draft created by an older generator with content that differs
+ // from the current generator. Preserve both edited and untouched content.
+ await page.evaluate(()=>{
+  const key="classendo-guest-lesson-plan-draft";
+  const saved=JSON.parse(sessionStorage.getItem(key));
+  saved.provenance={contentSchema:1,generator:"older-fixture",activityLibrary:"old",educationalRules:"old",progression:"old"};
+  saved.stages[0].teacherAction="Older generated orientation retained";
+  sessionStorage.setItem(key,JSON.stringify(saved));
+ });
+ await page.reload();
+ await page.getByText("Edit activity",{exact:true}).nth(1).click();
  await page.locator("summary").filter({hasText:"Customise lesson"}).click();
  await page.getByRole("button",{name:"40 min",exact:true}).click();
+ assert.equal(await page.locator("textarea").nth(6).inputValue(),"Phase 2G first edited procedure");
+ await page.getByRole("status").getByText(/Settings changed/).waitFor();
+ const stored=await page.evaluate(()=>JSON.parse(sessionStorage.getItem("classendo-guest-lesson-plan-draft")));
+ assert.equal(stored.preferences.durationMinutes,50);
+ assert.equal(stored.pendingPreferences.durationMinutes,40);
+ assert.equal(stored.stages[0].teacherAction,"Older generated orientation retained");
+ assert.equal(stored.provenance.generator,"older-fixture");
+ await page.reload();
+ await page.getByRole("status").getByText(/Settings changed/).waitFor();
+ await page.getByText("Edit activity",{exact:true}).nth(1).click();
  assert.equal(await page.locator("textarea").nth(6).inputValue(),"Phase 2G first edited procedure");
  const started=Date.now();
  const [download]=await Promise.all([page.waitForEvent("download",{timeout:60000}),page.getByRole("button",{name:"Export Lesson Plan PDF"}).click()]);
@@ -46,6 +68,19 @@ try {
  assert.equal(bytes.subarray(0,5).toString(),"%PDF-");
  await download.saveAs("/private/tmp/classendo-phase2g-test.pdf");
  console.log("PDF",JSON.stringify({durationMs:Date.now()-started,bytes:(await stat(path)).size,path}));
+ acceptDialog=false;
+ await page.getByRole("button",{name:"Generate fresh plan"}).click();
+ assert.equal(await page.locator("textarea").nth(6).inputValue(),"Phase 2G first edited procedure");
+ assert.equal((await page.evaluate(()=>JSON.parse(sessionStorage.getItem("classendo-guest-lesson-plan-draft")))).preferences.durationMinutes,50);
+ acceptDialog=true;
+ await page.getByRole("button",{name:"Generate fresh plan"}).click();
+ await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem("classendo-guest-lesson-plan-draft")||"{}").preferences?.durationMinutes===40);
+ const regenerated=await page.evaluate(()=>JSON.parse(sessionStorage.getItem("classendo-guest-lesson-plan-draft")));
+ assert.equal(regenerated.provenance.generator,"2l.1");
+ assert.equal(regenerated.pendingPreferences,undefined);
+ await page.getByRole("button",{name:"Undo replacement"}).click();
+ await page.getByRole("status").getByText(/Settings changed/).waitFor();
+ assert.equal(await page.locator("textarea").nth(6).inputValue(),"Phase 2G first edited procedure");
  await page.route("**/api/lesson-plans/export-pdf",route=>route.fulfill({status:500,contentType:"application/json",body:'{"error":"fixture failure"}'}));
  await page.getByRole("button",{name:"Export Lesson Plan PDF"}).click();
  await page.getByRole("alert").getByText(/PDF could not be downloaded/).waitFor();
