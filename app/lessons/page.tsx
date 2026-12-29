@@ -25,6 +25,7 @@ import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
 import { lessonMaterials } from "@/lib/lesson-plans/materials";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { prepareGrammarPreferences } from "@/lib/lesson-plans/grammar-input";
+import { validatePlanFields } from "@/lib/lesson-plans/field-validation";
 import { LessonSelectionError } from "@/lib/lesson-plans/engine";
 import { activityDisplayName } from "@/lib/lesson-plans/display";
 import { planRequest } from "@/lib/lesson-plans/client";
@@ -240,9 +241,12 @@ export default function LessonsPage() {
 
   function generatePlan() {
     const lesson = draft.pendingSourceSnapshot?.id === settingsLessonId ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId) ?? (legacyLesson?.id===settingsLessonId ? legacyLesson : null);
-    if (!lesson) {setPickerOpen(true);return;}
+    setValidationAttempt(n=>n+1);
+    setSettingsOpen(true);
     setGenerationError("");
     setAlternativeDurations([]);
+    if (!lesson) {setPickerOpen(true);return;}
+    if (Object.keys(validatePlanFields(settings,lesson.cards)).length) return;
     let next: LessonPlanDraft;
     try {
       const prepared=prepareGrammarPreferences(settings,lesson.cards);
@@ -258,11 +262,11 @@ export default function LessonsPage() {
         : error instanceof LessonSelectionError || message.startsWith("Enter a target") || message.startsWith("Use a vocabulary") || message.startsWith("For each card") || message.startsWith("Confirm at least") || message.startsWith("Include the example")
           ? message : "The plan could not be generated. Your settings and lesson are safe. Please try again.";
       setGenerationError(guidance);
-      setValidationAttempt(n=>n+1);
       setSettingsOpen(true);
       setAlternativeDurations(error instanceof LessonSelectionError ? error.alternativeDurations : []);
       return;
     }
+    setValidationAttempt(0);
     replaceDraft({ ...next, manuallyEdited: false, savedPlan:draft.savedPlan, sourceSnapshot:draft.pendingSourceSnapshot?.id===lesson.id ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id===lesson.id ? draft.sourceSnapshot : undefined }, true);
   }
 
@@ -464,8 +468,8 @@ export default function LessonsPage() {
         </div>
         <div className={settingsOpen?"block":"hidden lg:block"}>
         <PlanSettings lessons={[...lessons,...(draft.sourceSnapshot?[draft.sourceSnapshot]:[]),...(draft.pendingSourceSnapshot?[draft.pendingSourceSnapshot]:[])]} lessonId={settingsLessonId} onLesson={()=>setPickerOpen(true)} onChoose={()=>setPickerOpen(true)}
-          generationError={generationError} revealTargets={generationError && (settings.targetLanguage!==undefined || settings.skillFocus==="phonics") ? validationAttempt : 0} settings={settings} level={settingsLevel} onLevel={changeLevel} update={updatePreference}
-          generate={()=>{if(!settingsLessonId){setPickerOpen(true);return;}generatePlan();}} loading={loading} canGenerate={!!settingsLessonId && !loading} guest={isGuest}/>
+          validationAttempt={validationAttempt} pickerOpen={pickerOpen} settings={settings} level={settingsLevel} onLevel={changeLevel} update={updatePreference}
+          generate={generatePlan} loading={loading} canGenerate={!!settingsLessonId && !loading} guest={isGuest}/>
         </div>
       </aside>
       <section className="min-w-0 space-y-3">
@@ -481,7 +485,7 @@ export default function LessonsPage() {
             {alternativeDurations.map(n=><button key={n} className="rounded-lg border border-amber-300 bg-white px-2 py-1 font-semibold" onClick={()=>{updatePreference("durationMinutes",n as LessonPlanPreferences["durationMinutes"]);setAlternativeDurations([]);}}>{n} min</button>)}
           </div>}
         </div>}
-        <PlanWorkspace startPlan={()=>{if(!settingsLessonId){setPickerOpen(true);return;}if(settings.targetLanguage!==undefined)setSettingsOpen(true);generatePlan();}} chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
+        <PlanWorkspace startPlan={generatePlan} chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
           saveActivity={saveActivity} replaceActivity={id=>void replaceActivity(id)}
           guestActivity={()=>setGuestPrompt(true)} premium={Boolean(billing.access?.isPremium)}
           savePlan={()=>{setSaveNotice("");setSaveMode(draft.savedPlan?"update":"new");}} summary={planSummary(draft.preferences,draft.level)}
