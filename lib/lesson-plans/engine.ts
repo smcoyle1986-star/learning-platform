@@ -2,6 +2,7 @@ import type { LessonCard, LessonRecord } from "../lessons/types";
 import type { LessonLevel, LessonPlanPreferences, LessonPlanStage, LessonToolRecommendation } from "./types";
 import { activityRegistry, checkRequirements, renderActivity, type ActivityDefinition, type StageFunction } from "./activity-registry";
 import { buildProject } from "./projects";
+import { grammarPreview } from "./grammar-input";
 
 export type ResourceAccess = { game:(id:string)=>boolean; worksheet:(id:string)=>boolean; printable:boolean };
 export function hash(value:string) {
@@ -79,7 +80,9 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
   throw new LessonSelectionError("Confirm the complete grammar model and compatible words.");
  if (grammar && confirmed.length>1 && !p.substitutionModel?.includes("{word}"))
   throw new LessonSelectionError("Provide a literal slot model to practise multiple confirmed words, or select one confirmed word.");
- if (grammar && p.substitutionModel && (p.substitutionModel.split("{word}").length!==2 || !p.substitutionModel.replace("{word}", "").trim()))
+ const repeatedApproved=Boolean(p.grammarInput && p.substitutionModel &&
+   grammarPreview(p.grammarInput,lesson.cards.filter(c=>!p.selectedCardIds || p.selectedCardIds.includes(c.id))).slot===p.substitutionModel);
+ if (grammar && p.substitutionModel && ((p.substitutionModel.split("{word}").length!==2 && !repeatedApproved) || !p.substitutionModel.replaceAll("{word}", "").trim()))
   throw new LessonSelectionError("Use one explicit {word} slot in the confirmed model.");
  if (grammar && p.substitutionModel && !confirmed.some(c=>literalModel(p,c.word)===p.confirmedExample))
   throw new LessonSelectionError("The literal slot model must reproduce the complete confirmed example with one approved word.");

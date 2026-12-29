@@ -14,11 +14,13 @@ export function validatePlanFields(p:LessonPlanPreferences, cards:LessonCard[] |
  if(p.targetLanguage!==undefined && p.skillFocus!=="phonics") {
   const input=readGrammarInput(p);
   if(!input.answer.trim()) errors.answer="Enter a target answer or sentence.";
+  if(input.question.includes("{word}")) errors.question="Use a blank or ellipsis for the missing word.";
+  if(input.answer.includes("{word}")) errors.answer="Use a blank or ellipsis for the missing word.";
   if(p.grammarInput && cards?.length && input.answer.trim()) {
    const preview=grammarPreview(input,selected);
    if(!preview.model) {
     if(preview.models.length) errors.grammarModel="Choose the example card.";
-    else errors.answer="Include one card word exactly as shown in the question or answer.";
+    else errors[input.question.trim() ? "question" : "answer"]="Add a card word or a blank (___) to the question or answer.";
    } else {
     if(input.decisions[preview.model.id]!=="include") errors["grammar-"+preview.model.id]="Include the example card, or choose another example.";
     for(const c of selected) if(!input.decisions[c.id]) errors["grammar-"+c.id]="Choose Include or Leave out.";

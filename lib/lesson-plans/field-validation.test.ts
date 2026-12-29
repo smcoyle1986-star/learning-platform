@@ -14,7 +14,7 @@ test("missing vocabulary and multiple independent fields are reported",()=>{
 test("grammar errors clear as targets and individual cards are confirmed",()=>{
  const p={...defaults,targetLanguage:"",grammarInput:{question:"Can you run?",answer:"Yes, I can.",decisions:{}}};
  assert.deepEqual(Object.keys(validatePlanFields(p,cards)),["grammar-a","grammar-b"]);
- assert("answer" in validatePlanFields({...p,grammarInput:{...p.grammarInput,question:"Can you swim?"}},cards));
+ assert("question" in validatePlanFields({...p,grammarInput:{...p.grammarInput,question:"Can you swim?"}},cards));
  assert.deepEqual(validatePlanFields({...p,grammarInput:{...p.grammarInput,decisions:{a:"include",b:"include"}}},cards),{});
  assert("grammar-a" in validatePlanFields({...p,grammarInput:{...p.grammarInput,decisions:{a:"exclude",b:"include"}}},cards));
 });
