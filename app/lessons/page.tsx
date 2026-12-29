@@ -42,6 +42,14 @@ function readRecovery(raw:string|null):LessonPlanDraft[] {
   } catch {return [];}
 }
 
+// Older guest drafts identify their vocabulary by the shared tray signature.
+function legacyGuestLesson(cards:LessonCard[]):LessonRecord {
+  const signature=cards.map(c=>`${c.id}:${c.word}:${c.image??""}`).join("|");
+  let hash=2166136261;
+  for(let i=0;i<signature.length;i++){hash^=signature.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  return {id:`guest-session-${(hash>>>0).toString(36)}`,name:"My Guest Lesson",cards};
+}
+
 export default function LessonsPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -140,9 +148,16 @@ export default function LessonsPage() {
     } catch { /* storage may be disabled */ }
   }, [authLoading, draft, draftHydrated, storageKey, user?.id]);
 
+  const legacyLesson=useMemo(()=>isGuest && tray.length ? legacyGuestLesson(tray) : null,[isGuest,tray]);
+  useEffect(()=>{
+    if(!draftHydrated || !legacyLesson) return;
+    setDraft(current=>!current.sourceSnapshot && current.selectedLessonId===legacyLesson.id
+      ? {...current,sourceSnapshot:legacyLesson} : current);
+  },[draftHydrated,legacyLesson]);
+
   const selectedLesson = useMemo(
-    () => draft.sourceSnapshot?.id===draft.selectedLessonId ? draft.sourceSnapshot : lessons.find((lesson) => lesson.id === draft.selectedLessonId) ?? null,
-    [lessons, draft.selectedLessonId,draft.sourceSnapshot]
+    () => draft.sourceSnapshot?.id===draft.selectedLessonId ? draft.sourceSnapshot : lessons.find((lesson) => lesson.id === draft.selectedLessonId) ?? (legacyLesson?.id===draft.selectedLessonId ? legacyLesson : null),
+    [lessons, draft.selectedLessonId,draft.sourceSnapshot,legacyLesson]
   );
 
   useEffect(()=>{
@@ -222,7 +237,7 @@ export default function LessonsPage() {
   }
 
   function generatePlan() {
-    const lesson = draft.pendingSourceSnapshot?.id === settingsLessonId ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId);
+    const lesson = draft.pendingSourceSnapshot?.id === settingsLessonId ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId) ?? (legacyLesson?.id===settingsLessonId ? legacyLesson : null);
     if (!lesson) return;
     setGenerationError("");
     setAlternativeDurations([]);
