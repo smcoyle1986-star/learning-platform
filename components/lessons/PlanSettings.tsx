@@ -4,13 +4,16 @@ import { useEffect, useRef } from "react";
 import { BookOpen, ChevronDown, Clock, GraduationCap, Settings2, Users } from "lucide-react";
 import type { LessonRecord } from "@/lib/lessons/types";
 import type { LessonLevel, LessonPlanPreferences } from "@/lib/lesson-plans/types";
+import { grammarPreview, readGrammarInput } from "@/lib/lesson-plans/grammar-input";
+import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
+import { resolveLessonImageUrl } from "@/lib/lessons/image";
 import { activityRegistry } from "@/lib/lesson-plans/activity-registry";
 
 type Props = {
   onChoose: () => void; lessons: LessonRecord[]; lessonId: string | null; onLesson: (id: string) => void;
   settings: LessonPlanPreferences; level: LessonLevel; onLevel: (level: LessonLevel) => void;
   update: <K extends keyof LessonPlanPreferences>(key: K, value: LessonPlanPreferences[K]) => void;
-  generate: () => void; loading: boolean; canGenerate: boolean; guest: boolean;
+  generationError:string; revealTargets:number; generate: () => void; loading: boolean; canGenerate: boolean; guest: boolean;
 };
 const field = "mt-1 block w-full min-w-0 rounded-xl border border-[#d4dfce] bg-white px-3 py-2 text-sm font-normal text-[#304332] focus:outline-none focus:ring-2 focus:ring-[#7fa36a]";
 const label = "block text-sm font-semibold text-[#40533b]";
@@ -21,7 +24,7 @@ export const formatNames = {individual:"Individual","small-group":"Small group",
 export const skillNames = {balanced:"All skills",speaking:"Speaking",listening:"Listening",reading:"Reading",writing:"Writing",phonics:"Phonics"};
 export function planSummary(p:LessonPlanPreferences, l:LessonLevel) {
   return [p.durationMinutes+" min",ageNames[p.ageGroup],levelNames[l],
-    p.targetLanguage
+    p.targetLanguage!==undefined
       ? (p.purpose==="teach"?"Teach grammar":p.purpose==="practice"?"Practise grammar":"Review grammar")
       : p.skillFocus==="phonics"
       ? (p.purpose==="teach"?"Teach phonics":p.purpose==="practice"?"Practise phonics":"Review phonics")
@@ -30,19 +33,22 @@ export function planSummary(p:LessonPlanPreferences, l:LessonLevel) {
     ...(p.gameCount?[p.gameCount+" game"+(p.gameCount===1?"":"s")]:[]),
     ...(p.worksheetCount?[p.worksheetCount+" worksheet"+(p.worksheetCount===1?"":"s")]:[])].join(" · ");
 }
-export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level,onLevel,update,generate,loading,guest,onChoose}:Props) {
+export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level,onLevel,update,generate,loading,guest,onChoose,generationError,revealTargets}:Props) {
   const lesson=lessons.find(l=>l.id===lessonId);
   const targets=useRef<HTMLDetailsElement>(null);
   const mode=p.skillFocus==="phonics"?"phonics":p.targetLanguage!==undefined?"grammar":"vocabulary";
-  useEffect(()=>{if(mode!=="vocabulary" && targets.current) targets.current.open=true;},[mode]);
+  useEffect(()=>{if((mode!=="vocabulary" || revealTargets) && targets.current) targets.current.open=true;},[mode,revealTargets]);
   function changeMode(value:string) {
     if(value==="grammar") {
       if(p.skillFocus==="phonics") update("skillFocus","balanced");
       update("targetLanguage",p.targetLanguage??"");
+      if(p.targetLanguage===undefined) update("grammarInput",{question:"",answer:"",decisions:{}});
     } else if(value==="phonics") {
+      update("grammarInput",undefined);update("confirmedExample",undefined);update("substitutionModel",undefined);
       update("targetLanguage",undefined);
       update("skillFocus","phonics");
     } else {
+      update("grammarInput",undefined);update("confirmedExample",undefined);update("substitutionModel",undefined);
       update("targetLanguage",undefined);
       if(p.skillFocus==="phonics") update("skillFocus","balanced");
     }
@@ -52,9 +58,13 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
       <span>{name}<small className="block text-xs font-normal text-[#667562]">{summary}</small></span><ChevronDown size={16} className="shrink-0"/>
     </summary><div className="space-y-3 pt-3">{children}</div>
   </details>;
-  const generateButton=<button type="button" className="btn btn-primary w-full" disabled={loading || (mode==="grammar" && !p.targetLanguage?.trim())} onClick={generate}><Settings2 size={16}/>Generate Lesson Plan</button>;
+  const generateButton=<button type="button" className="btn btn-primary w-full" disabled={loading} onClick={generate}><Settings2 size={16}/>Generate Lesson Plan</button>;
+  const input=readGrammarInput(p);
+  const grammarCards=(lesson?.cards??[]).filter(c=>!p.selectedCardIds||p.selectedCardIds.includes(c.id));
+  const preview=grammarPreview(input,grammarCards);
   return <div className="space-y-3">
     {generateButton}
+    {generationError && <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-950">{generationError}</p>}
     <div className={label}><span className="flex items-center gap-2"><BookOpen size={16}/>Lesson topic</span>
       <button type="button" className="btn btn-secondary mt-2 w-full justify-start text-left" onClick={onChoose}>{lesson ? lesson.name : "Choose vocabulary"}</button>
       {lesson && <button type="button" className="mt-1 text-xs font-semibold text-[#526b49] underline" onClick={onChoose}>Change vocabulary</button>}
@@ -75,7 +85,7 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
     </label>
     <label className={label}>Lesson goal
       <select className={field} value={p.purpose} onChange={e=>update("purpose",e.target.value as typeof p.purpose)}>
-        {Object.entries(p.targetLanguage ? {teach:"Teach a grammar pattern",practice:"Practise grammar",review:"Review grammar"} : p.skillFocus==="phonics" ? {teach:"Teach a sound",practice:"Practise phonics",review:"Review phonics"} : {teach:"Teach new words",practice:"Practise vocabulary",review:"Review vocabulary"}).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+        {Object.entries(p.targetLanguage!==undefined ? {teach:"Teach a grammar pattern",practice:"Practise grammar",review:"Review grammar"} : p.skillFocus==="phonics" ? {teach:"Teach a sound",practice:"Practise phonics",review:"Review phonics"} : {teach:"Teach new words",practice:"Practise vocabulary",review:"Review vocabulary"}).map(([k,v])=><option key={k} value={k}>{v}</option>)}
       </select></label>
     <label className={label}><span className="flex items-center gap-2"><Clock size={16}/>Lesson length</span>
       <select className={field} value={p.durationMinutes} onChange={e=>update("durationMinutes",Number(e.target.value) as typeof p.durationMinutes)}>
@@ -84,7 +94,7 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
       <label className={label}>Class format<select className={field} value={p.classFormat} onChange={e=>update("classFormat",e.target.value as typeof p.classFormat)}>{Object.entries(formatNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label className={label}>Skill focus<select className={field} value={p.skillFocus} onChange={e=>{
         const skill=e.target.value as typeof p.skillFocus;
-        if(skill==="phonics") update("targetLanguage",undefined);
+        if(skill==="phonics") {update("targetLanguage",undefined);update("grammarInput",undefined);update("confirmedExample",undefined);update("substitutionModel",undefined);}
         update("skillFocus",skill);
       }}>{Object.entries(skillNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label className={label}>Student count<input type="number" min={1} className={field} value={p.studentCount??""} onChange={e=>update("studentCount",e.target.value?Math.max(1,Math.floor(Number(e.target.value))):undefined)}/></label>
@@ -95,13 +105,23 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
       {guest&&<p className="text-xs text-[#52634b]">Games and worksheets with your cards require eligible account access.</p>}
     </>)}
     {section("Grammar & phonics",p.targetLanguage?"Grammar: "+p.targetLanguage:p.skillFocus==="phonics"?"Phonics selected":"Optional targets",<>
-      {mode==="grammar"&&<label className={label}>Grammar target<input className={field} value={p.targetLanguage??""} placeholder="e.g. Can you…?" onChange={e=>update("targetLanguage",e.target.value)}/><span className="block text-xs font-normal">Enter the pattern students will practise.</span></label>}
       {mode==="grammar"&&<>
-        <label className={label}>Complete example<input className={field} value={p.confirmedExample??""} onChange={e=>update("confirmedExample",e.target.value)}/></label>
-        <label className={label}>Example with a word slot (optional)<input className={field} placeholder="Can you {word}?" value={p.substitutionModel??""} onChange={e=>update("substitutionModel",e.target.value)}/></label>
+        <label className={label}>Target question (optional)<input className={field} placeholder="Can you run?" value={input.question} onChange={e=>update("grammarInput",{...input,question:e.target.value,modelCardId:undefined,decisions:{}})}/></label>
+        <label className={label}>Target answer or sentence<input className={field} placeholder="Yes, I can. / I can run." value={input.answer} onChange={e=>update("grammarInput",{...input,answer:e.target.value,modelCardId:undefined,decisions:{}})}/></label>
+        {lesson && input.answer.trim() && <>
+          {!preview.models.length && <p className="text-xs text-[#52634b]">Include one card word exactly as shown in the question or answer.</p>}
+          {preview.models.length>1 && <fieldset><legend className={label}>Choose the example card</legend>{preview.models.map(c=><label key={c.id} className="flex items-center gap-2 text-sm"><input type="radio" name="grammar-model" checked={preview.model?.id===c.id} onChange={()=>update("grammarInput",{...input,modelCardId:c.id,decisions:{}})}/>{c.word}</label>)}</fieldset>}
+          {preview.model && <fieldset className="space-y-2"><legend className={label}>Check each sentence</legend>
+            <p className="text-xs text-[#52634b]">Include only sentences you approve. Choose Leave out for the others.</p>
+            {preview.examples.map(({card,text})=><div key={card.id} className="rounded-xl border border-[#d4dfce] bg-white p-2">
+              <div className="flex items-center gap-2"><ResponsiveStorageImage src={resolveLessonImageUrl(card.image??card.back??card.image_id)||"/placeholder.png"} alt={card.word} sizes="44px" widths={[160]} className="h-11 w-11 rounded-lg object-contain"/><span className="text-sm font-semibold">{text}</span></div>
+              <div className="mt-2 flex flex-wrap gap-3 text-xs">{(["include","exclude"] as const).map(choice=><label key={choice} className="flex items-center gap-1"><input type="radio" name={"grammar-"+card.id} checked={input.decisions[card.id]===choice} onChange={()=>update("grammarInput",{...input,decisions:{...input.decisions,[card.id]:choice}})}/>{choice==="include"?"Include":"Leave out"}</label>)}</div>
+            </div>)}
+          </fieldset>}
+        </>}
       </>}
       {p.skillFocus==="phonics"&&<label className={label}>Confirmed sound and spelling<input className={field} value={p.phonicsSound??""} onChange={e=>update("phonicsSound",e.target.value)}/></label>}
-      {(p.targetLanguage||p.skillFocus==="phonics")&&lesson&&<fieldset><legend className={label}>Confirm matching words</legend>
+      {p.skillFocus==="phonics"&&lesson&&<fieldset><legend className={label}>Confirm matching words</legend>
         {lesson.cards.map(c=><label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.confirmedWords?.includes(c.word)??false} onChange={e=>{const words=new Set(p.confirmedWords??[]);if(e.target.checked) words.add(c.word);else words.delete(c.word);update("confirmedWords",[...words]);}}/>{c.word}</label>)}
       </fieldset>}
     </>)}

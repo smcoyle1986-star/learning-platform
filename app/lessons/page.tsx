@@ -24,6 +24,7 @@ import { lessonPlanStorageKey, parseLessonPlanDraft, stageSchedule } from "@/lib
 import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
 import { lessonMaterials } from "@/lib/lesson-plans/materials";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
+import { prepareGrammarPreferences } from "@/lib/lesson-plans/grammar-input";
 import { LessonSelectionError } from "@/lib/lesson-plans/engine";
 import { activityDisplayName } from "@/lib/lesson-plans/display";
 import { planRequest } from "@/lib/lesson-plans/client";
@@ -54,6 +55,7 @@ export default function LessonsPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [generationError, setGenerationError] = useState("");
+  const [validationAttempt,setValidationAttempt]=useState(0);
   const [alternativeDurations, setAlternativeDurations] = useState<readonly number[]>([]);
   const [pickerOpen,setPickerOpen]=useState(false);
   const [tray,setTray]=useState<LessonCard[]>([]);
@@ -124,7 +126,7 @@ export default function LessonsPage() {
       const lesson={id:"tray:"+tray.map(c=>c.id).join("|"),name:topic?.title??"Current Lesson Tray",cards:tray};
       setDraft(current=>{
         if(current.stages.length) return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
-          pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false}};
+          pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{}} : undefined}};
         return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson};
       });
       if(returning){url.searchParams.delete("from");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}
@@ -238,20 +240,27 @@ export default function LessonsPage() {
 
   function generatePlan() {
     const lesson = draft.pendingSourceSnapshot?.id === settingsLessonId ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId) ?? (legacyLesson?.id===settingsLessonId ? legacyLesson : null);
-    if (!lesson) return;
+    if (!lesson) {setPickerOpen(true);return;}
     setGenerationError("");
     setAlternativeDurations([]);
     let next: LessonPlanDraft;
     try {
-      next = buildLessonPlanDraft(lesson, settingsLevel, draft.variant + 1, settings, {
+      const prepared=prepareGrammarPreferences(settings,lesson.cards);
+      next = buildLessonPlanDraft(lesson, settingsLevel, draft.variant + 1, prepared, {
         game: id => Boolean(user && billing.canAccessGame(id)),
         worksheet: id => Boolean(user && billing.canAccessWorksheetType(id as Parameters<typeof billing.canAccessWorksheetType>[0])),
         printable: Boolean(billing.access),
       });
     } catch (error) {
-      if (!(error instanceof LessonSelectionError)) throw error;
-      setGenerationError(error.message);
-      setAlternativeDurations(error.alternativeDurations);
+      const message=error instanceof Error ? error.message : "";
+      const guidance=message.includes("literal") || message.includes("complete grammar model")
+        ? "Review the target sentence and confirm matching cards in Grammar & phonics."
+        : error instanceof LessonSelectionError || message.startsWith("Enter a target") || message.startsWith("Use a vocabulary") || message.startsWith("For each card") || message.startsWith("Confirm at least") || message.startsWith("Include the example")
+          ? message : "The plan could not be generated. Your settings and lesson are safe. Please try again.";
+      setGenerationError(guidance);
+      setValidationAttempt(n=>n+1);
+      setSettingsOpen(true);
+      setAlternativeDurations(error instanceof LessonSelectionError ? error.alternativeDurations : []);
       return;
     }
     replaceDraft({ ...next, manuallyEdited: false, savedPlan:draft.savedPlan, sourceSnapshot:draft.pendingSourceSnapshot?.id===lesson.id ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id===lesson.id ? draft.sourceSnapshot : undefined }, true);
@@ -270,9 +279,9 @@ export default function LessonsPage() {
     setDraft(current=>{
       if(!current.stages.length) return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson,
         pendingLessonId:undefined,pendingSourceSnapshot:undefined,
-        preferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false},pendingPreferences:undefined};
+        preferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{}} : undefined},pendingPreferences:undefined};
       return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
-        pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false}};
+        pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{}} : undefined}};
     });
     setPickerOpen(false);
   }
@@ -448,14 +457,14 @@ export default function LessonsPage() {
       secondaryItems={user ? [{label:"Flashcards",href:"/flashcards"},{label:"My Page",href:"/dashboard"},{label:"Community",href:"/teacher/community"}]
         : [{label:"Flashcards",href:"/flashcards"},{label:"Printables",href:"/printables"}]} />
     <main className="mx-auto grid max-w-7xl items-start gap-5 px-4 pb-24 pt-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:px-6">
-      <aside className="rounded-2xl border border-[#d4e3cc] bg-[#edf5e8] p-4 shadow-sm lg:sticky lg:top-36">
+      <aside id="lesson-settings" className="rounded-2xl border border-[#d4e3cc] bg-[#edf5e8] p-4 shadow-sm lg:sticky lg:top-36">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[#40533b]">Lesson settings</h2>
           <button type="button" className="rounded-lg border border-[#c5d8bd] bg-white px-3 py-2 text-sm font-semibold lg:hidden" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(!settingsOpen)}>{settingsOpen?"Close":"Open settings"}</button>
         </div>
         <div className={settingsOpen?"block":"hidden lg:block"}>
         <PlanSettings lessons={[...lessons,...(draft.sourceSnapshot?[draft.sourceSnapshot]:[]),...(draft.pendingSourceSnapshot?[draft.pendingSourceSnapshot]:[])]} lessonId={settingsLessonId} onLesson={()=>setPickerOpen(true)} onChoose={()=>setPickerOpen(true)}
-          settings={settings} level={settingsLevel} onLevel={changeLevel} update={updatePreference}
+          generationError={generationError} revealTargets={generationError && (settings.targetLanguage!==undefined || settings.skillFocus==="phonics") ? validationAttempt : 0} settings={settings} level={settingsLevel} onLevel={changeLevel} update={updatePreference}
           generate={()=>{if(!settingsLessonId){setPickerOpen(true);return;}generatePlan();}} loading={loading} canGenerate={!!settingsLessonId && !loading} guest={isGuest}/>
         </div>
       </aside>
@@ -465,15 +474,14 @@ export default function LessonsPage() {
           <button className="font-semibold underline" onClick={discardSettings}>Discard changes</button>
         </div>}
         {generationError && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-          <strong>Check your settings.</strong> Your current plan is unchanged.
-          <details className="mt-1"><summary className="cursor-pointer font-semibold">See guidance</summary>
-            <p className="mt-1">{generationError.replace(/The bounded search may not cover every possible sequence\./g, "Other activity sequences may work.").replace(/\bC\d{2}\b/g, "activity")}</p>
-          </details>
+          <strong>Could not generate the plan.</strong> {generationError}
+          <div className="mt-2 flex flex-wrap gap-2"><button className="font-semibold underline" onClick={()=>{setSettingsOpen(true);document.getElementById("lesson-settings")?.scrollIntoView({block:"start",behavior:"smooth"});}}>Review settings</button>
+          <button className="font-semibold underline" onClick={generatePlan}>Try again</button></div>
           {alternativeDurations.length > 0 && <div className="mt-2 flex flex-wrap items-center gap-2"><span>Try a verified length</span>
             {alternativeDurations.map(n=><button key={n} className="rounded-lg border border-amber-300 bg-white px-2 py-1 font-semibold" onClick={()=>{updatePreference("durationMinutes",n as LessonPlanPreferences["durationMinutes"]);setAlternativeDurations([]);}}>{n} min</button>)}
           </div>}
         </div>}
-        <PlanWorkspace startPlan={()=>{if(settings.targetLanguage!==undefined && !settings.targetLanguage.trim()){setSettingsOpen(true);return;}generatePlan();}} chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
+        <PlanWorkspace startPlan={()=>{if(!settingsLessonId){setPickerOpen(true);return;}if(settings.targetLanguage!==undefined)setSettingsOpen(true);generatePlan();}} chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
           saveActivity={saveActivity} replaceActivity={id=>void replaceActivity(id)}
           guestActivity={()=>setGuestPrompt(true)} premium={Boolean(billing.access?.isPremium)}
           savePlan={()=>{setSaveNotice("");setSaveMode(draft.savedPlan?"update":"new");}} summary={planSummary(draft.preferences,draft.level)}
