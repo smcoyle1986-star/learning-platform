@@ -1,0 +1,31 @@
+import { buildLessonPlanDraft } from "../../lib/lesson-plans/generate";
+import { DEFAULT_LESSON_PLAN_PREFERENCES as defaults } from "../../lib/lesson-plans/types";
+import type { LessonLevel, LessonPlanPreferences } from "../../lib/lesson-plans/types";
+import type { LessonRecord } from "../../lib/lessons/types";
+
+const cases: Array<{name:string; words:string[]; type:string; level:LessonLevel; prefs:Partial<LessonPlanPreferences>; access:"guest"|"free"|"premium"}> = [
+  {name:"Animals",words:["cat","dog","bird"],type:"noun",level:"beginner",prefs:{ageGroup:"early-years",durationMinutes:30},access:"guest"},
+  {name:"School objects",words:["book","pen","ruler","bag"],type:"noun",level:"beginner",prefs:{ageGroup:"lower-primary",durationMinutes:40,gameCount:1},access:"free"},
+  {name:"Actions",words:["read","write","draw","sing"],type:"verb",level:"middle",prefs:{ageGroup:"upper-primary",durationMinutes:50,worksheetCount:1,skillFocus:"writing"},access:"premium"},
+  {name:"Places",words:["library","park","museum","station"],type:"noun",level:"middle",prefs:{ageGroup:"secondary",classFormat:"small-group",durationMinutes:40,gameCount:1,skillFocus:"speaking"},access:"premium"},
+  {name:"Transport",words:["bus","train","taxi","station"],type:"noun",level:"beginner",prefs:{ageGroup:"adult",classFormat:"individual",durationMinutes:30},access:"guest"},
+  {name:"Leisure",words:["reading","walking","cooking","music"],type:"mixed",level:"high",prefs:{ageGroup:"adult",classFormat:"small-group",durationMinutes:60,skillFocus:"speaking",gameCount:1,worksheetCount:1},access:"premium"},
+  {name:"Food",words:["rice","bread","apple","soup"],type:"noun",level:"middle",prefs:{purpose:"review",durationMinutes:30,ageGroup:"upper-primary"},access:"guest"},
+  {name:"Short a",words:["cat","hat","bat"],type:"phonics",level:"beginner",prefs:{ageGroup:"lower-primary",durationMinutes:40,skillFocus:"phonics",confirmedExample:"cat, hat, bat share the short a sound",worksheetCount:1},access:"premium"},
+  {name:"Appointments",words:["appointment","schedule","delay","confirm"],type:"mixed",level:"middle",prefs:{ageGroup:"adult",classFormat:"individual",durationMinutes:50,skillFocus:"reading"},access:"guest"},
+  {name:"School routines",words:["read","run","draw","sing"],type:"verb",level:"middle",prefs:{ageGroup:"upper-primary",durationMinutes:40,gameCount:1},access:"premium"},
+  {name:"Town routes",words:["station","hospital","park","shop"],type:"noun",level:"middle",prefs:{ageGroup:"secondary",durationMinutes:90,skillFocus:"reading",worksheetCount:1},access:"premium"},
+  {name:"Community events",words:["park","hall","music","food"],type:"mixed",level:"high",prefs:{ageGroup:"adult",durationMinutes:120,classFormat:"small-group",gameCount:1,worksheetCount:1},access:"premium"},
+  {name:"Animal recall",words:["cat","dog","bird"],type:"noun",level:"beginner",prefs:{ageGroup:"lower-primary",durationMinutes:30,purpose:"review"},access:"guest"},
+  {name:"Ability questions",words:["swim","dance","sing","draw"],type:"verb",level:"middle",prefs:{ageGroup:"upper-primary",durationMinutes:60,gameCount:1,worksheetCount:1,targetLanguage:"Can you ...?",confirmedExample:"Can you swim? Yes, I can."},access:"premium"},
+  {name:"Objects matching",words:["pencil","ruler","book","bag"],type:"noun",level:"beginner",prefs:{ageGroup:"lower-primary",durationMinutes:40,worksheetCount:1},access:"free"},
+];
+console.log("# Phase 2B generated review lessons\n\nSynthetic fixture vocabulary and simulated entitlement snapshots. These plans are direct engine output. Weekly Free access is simulated for the indicated resource.\n");
+for (const [i,c] of cases.entries()) {
+ const lesson:LessonRecord={id:"review-"+i,name:c.name,cards:c.words.map((word,j)=>({id:String(j),word,type:c.type,image:i===8?null:"/fixture/"+j+".png"}))};
+ const access={game:(id:string)=>c.access==="premium" || (c.access==="free" && id==="image-reveal"),worksheet:(id:string)=>c.access==="premium" || (c.access==="free" && id==="matching"),printable:true};
+ // The free game scenario explicitly models an available weekly game.
+ const plan=buildLessonPlanDraft(lesson,c.level,i,{...defaults,...c.prefs},access);
+ console.log("## "+(i+1)+". "+c.name+"\n\n"+JSON.stringify({level:c.level,access:c.access,preferences:plan.preferences})+"\n\n"+plan.objective+"\n");
+ for(const s of plan.stages) console.log(("- **"+s.time+" · "+s.title+"** "+s.teacherAction+" Students: "+s.studentAction+" Check: "+s.checkForUnderstanding+" Support: "+(s.support??"")+" Challenge: "+(s.challenge??"")+"\n").trimEnd());
+}

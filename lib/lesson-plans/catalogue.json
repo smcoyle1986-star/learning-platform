@@ -1,0 +1,1642 @@
+[
+  {
+    "id": "C01",
+    "name": "Picture first",
+    "purpose": "teach",
+    "resource": "Classroom Mode, image.",
+    "min": 3,
+    "max": 6,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "image; printed matching pictures or yes/no signals. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C02, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show each picture in turn without its label; say the word and invite learners to point to a matching printed card; switch to Image + Text to confirm.",
+    "participation": "Point to the matching printed picture or indicate whether the displayed picture matches.",
+    "assessment": "Check two choices per learner.",
+    "support": "Offer two pictures.",
+    "challenge": "Ask learners to name without a model.",
+    "replacement": "C02"
+  },
+  {
+    "id": "C02",
+    "name": "Label and listen",
+    "purpose": "teach",
+    "resource": "Classroom Mode, image+text.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening",
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C01, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show image and word; pronounce naturally; ask learners to listen for the word you repeat.",
+    "participation": "Echo once then point.",
+    "assessment": "Listen for intelligible stress.",
+    "support": "Model slowly then naturally.",
+    "challenge": "Invite a new example.",
+    "replacement": "C01"
+  },
+  {
+    "id": "C03",
+    "name": "Listen and locate",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C10, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a card; say its word among two spoken alternatives; ask whether it matches; reveal the label.",
+    "participation": "Signal match or mismatch.",
+    "assessment": "Record confused contrasts.",
+    "support": "Use clearly different words.",
+    "challenge": "Use close contrasts only if taught.",
+    "replacement": "C10"
+  },
+  {
+    "id": "C04",
+    "name": "Recall then reveal",
+    "purpose": "review",
+    "resource": "Classroom Mode, image.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P03, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a picture with text hidden; wait for a response; use reveal to check and move on.",
+    "participation": "Name or pass then repeat.",
+    "assessment": "Track independent and prompted answers.",
+    "support": "Offer first sound.",
+    "challenge": "Ask for a teacher-approved sentence.",
+    "replacement": "P03"
+  },
+  {
+    "id": "C05",
+    "name": "Read then picture",
+    "purpose": "practice",
+    "resource": "Classroom Mode, text.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "text; image optional with oral explanation. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C17, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a written word in text mode; ask for its meaning; reveal the picture when available or confirm with a teacher-supplied oral explanation.",
+    "participation": "Read silently then explain.",
+    "assessment": "Check word to meaning links.",
+    "support": "Offer two meanings.",
+    "challenge": "Ask for a context.",
+    "replacement": "C17"
+  },
+  {
+    "id": "C06",
+    "name": "Sound and spelling",
+    "purpose": "teach",
+    "resource": "Classroom Mode, image+text.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading",
+      "phonics"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "text and image; teacher verifies sound–spelling link. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C02, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Select cards with a verified shared spelling and sound; model the sound; point to the letters; blend aloud.",
+    "participation": "Blend and identify the grapheme.",
+    "assessment": "Check a new ordering of the same cards.",
+    "support": "Model blending together.",
+    "challenge": "Compare a teacher-selected exception.",
+    "replacement": "C02"
+  },
+  {
+    "id": "C07",
+    "name": "Stress detective",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image+text.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening",
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C02, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a familiar card; model its spoken stress; tap stressed syllables; repeat with another card.",
+    "participation": "Tap and repeat.",
+    "assessment": "Listen for stress placement.",
+    "support": "Use one word at a time.",
+    "challenge": "Compare syllable patterns.",
+    "replacement": "C02"
+  },
+  {
+    "id": "C08",
+    "name": "Gesture cue",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image.",
+    "min": 4,
+    "max": 7,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening",
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "action images permitting safe gestures. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P07, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show an action image; demonstrate a safe seated gesture; hide label and repeat with another card.",
+    "participation": "Mime or point then name.",
+    "assessment": "Check gesture matches meaning.",
+    "support": "Offer a seated gesture.",
+    "challenge": "Let learners lead.",
+    "replacement": "P07"
+  },
+  {
+    "id": "C09",
+    "name": "Which one changed",
+    "purpose": "review",
+    "resource": "Classroom Mode, image+text.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "at least three distinct cards. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P08, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show three cards in order; ask learners to remember them; briefly look away and navigate to a different card.",
+    "participation": "Identify the new card.",
+    "assessment": "Check recall of changed item.",
+    "support": "Use two cards.",
+    "challenge": "Ask for the missing item from memory.",
+    "replacement": "P08"
+  },
+  {
+    "id": "C10",
+    "name": "Teacher says",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C03, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show each picture; say a word; ask learners to signal only when it matches; reveal text after the response.",
+    "participation": "Signal then say the word.",
+    "assessment": "Note false matches.",
+    "support": "Slow the pace.",
+    "challenge": "Invite learners to give cues.",
+    "replacement": "C03"
+  },
+  {
+    "id": "C11",
+    "name": "Category talk",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image+text.",
+    "min": 6,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "at least two meaningful categories. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P01, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show familiar cards one at a time; ask learners to propose a category; record categories on the board.",
+    "participation": "Suggest and justify a grouping.",
+    "assessment": "Check reasons against meanings.",
+    "support": "Supply two categories.",
+    "challenge": "Discuss overlapping categories.",
+    "replacement": "P01"
+  },
+  {
+    "id": "C12",
+    "name": "Contrast two",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image+text.",
+    "min": 5,
+    "max": 9,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "two comparable items and teacher-approved comparison. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C20, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Display two contrasting cards in turn; model the teacher's chosen comparison if appropriate; ask for a contrast.",
+    "participation": "Describe the difference.",
+    "assessment": "Check meaning before form.",
+    "support": "Offer a choice.",
+    "challenge": "Ask for another comparison.",
+    "replacement": "C20"
+  },
+  {
+    "id": "C13",
+    "name": "Question and answer",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "teacher question and compatible cards. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C21, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show an image or use text mode for a text-only card; ask the teacher's supplied question; model an answer; move to the next card.",
+    "participation": "Answer then ask the teacher or a partner.",
+    "assessment": "Check fit to question.",
+    "support": "Keep a model on the board.",
+    "challenge": "Invite a follow-up question.",
+    "replacement": "C21"
+  },
+  {
+    "id": "C14",
+    "name": "Information gap",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "private display and cards suitable for description. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show different cards privately to partners using the teacher display facing one learner at a time; have the other identify from clues; confirm on screen.",
+    "participation": "Describe and identify without showing.",
+    "assessment": "Check successful identification.",
+    "support": "Provide a clue frame.",
+    "challenge": "Require two distinguishing clues.",
+    "replacement": "P04"
+  },
+  {
+    "id": "C15",
+    "name": "Sentence rehearsal",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "teacher-written frame and compatible cards. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P12, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a picture; write the teacher's target frame on the board; model one suitable example; change cards.",
+    "participation": "Complete the frame where suitable.",
+    "assessment": "Check meaning and frame fit.",
+    "support": "Keep the model visible.",
+    "challenge": "Invite an original example.",
+    "replacement": "P12"
+  },
+  {
+    "id": "C16",
+    "name": "Listening for detail",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image+text.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "two teacher-authored statements per selected card. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C03, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a card; read two teacher-prepared statements about it; ask which matches; reveal label for confirmation.",
+    "participation": "Listen and justify choice.",
+    "assessment": "Check evidence from the image.",
+    "support": "Repeat slowly.",
+    "challenge": "Ask learners to write a statement.",
+    "replacement": "C03"
+  },
+  {
+    "id": "C17",
+    "name": "Read and sort",
+    "purpose": "practice",
+    "resource": "Classroom Mode, text.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "text and defensible categories; images optional. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P01, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show written cards one by one; learners record category numbers on paper; use available images or teacher explanations to check meanings.",
+    "participation": "Read and sort on paper.",
+    "assessment": "Check category choices.",
+    "support": "Provide a word bank.",
+    "challenge": "Ask for reasons.",
+    "replacement": "P01"
+  },
+  {
+    "id": "C18",
+    "name": "Write from memory",
+    "purpose": "review",
+    "resource": "Classroom Mode, image.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "image and text; paper. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: W09, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a familiar picture briefly; hide text; ask for a written word; reveal the label and compare.",
+    "participation": "Write and self-correct.",
+    "assessment": "Check spelling separately from meaning.",
+    "support": "Give initial letters.",
+    "challenge": "Write a suitable sentence.",
+    "replacement": "W09"
+  },
+  {
+    "id": "C19",
+    "name": "Exit retrieval",
+    "purpose": "review",
+    "resource": "Classroom Mode, image.",
+    "min": 3,
+    "max": 6,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "image or text suitable to response. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P15, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a small sample one card at a time in a suitable image or text mode; ask each learner for one response privately or on a response board; record who needs follow-up.",
+    "participation": "Name, point or write as appropriate.",
+    "assessment": "Use a sampling record.",
+    "support": "Accept pointing.",
+    "challenge": "Ask for a reason or example.",
+    "replacement": "P15"
+  },
+  {
+    "id": "C20",
+    "name": "Explain the choice",
+    "purpose": "review",
+    "resource": "Classroom Mode, image.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "two teacher-authored descriptions. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C13, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show a familiar card; offer two teacher-prepared descriptions; ask which fits and why; confirm with label.",
+    "participation": "Choose and explain.",
+    "assessment": "Check reasoning.",
+    "support": "Allow a gesture or short phrase.",
+    "challenge": "Invite a counterexample.",
+    "replacement": "C13"
+  },
+  {
+    "id": "C21",
+    "name": "Dialogue exchange",
+    "purpose": "practice",
+    "resource": "Classroom Mode, image+text.",
+    "min": 8,
+    "max": 15,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "teacher-authored exchange and compatible cards. Prepare: load tray and check display. Access: Classroom access and permitted tray cards. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P09, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Show two suitable cards in succession; model a short exchange using the teacher's question; repeat with new cards.",
+    "participation": "Take turns as questioner and responder.",
+    "assessment": "Check responses answer the question.",
+    "support": "Keep a written frame.",
+    "challenge": "Remove frame for a follow-up.",
+    "replacement": "P09"
+  },
+  {
+    "id": "G01",
+    "name": "Picture reveal",
+    "purpose": "teach",
+    "resource": "Image Reveal game.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C01, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Choose an available topic or permitted lesson cards; reveal the picture gradually; pause for guesses before full reveal.",
+    "participation": "Guess and revise.",
+    "assessment": "Check guesses against full image.",
+    "support": "Offer two choices.",
+    "challenge": "Ask for evidence.",
+    "replacement": "C01"
+  },
+  {
+    "id": "G02",
+    "name": "Recall after reveal",
+    "purpose": "review",
+    "resource": "Image Reveal game.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Reveal a familiar image slowly; pause before it is clear; confirm at full reveal.",
+    "participation": "Name the item.",
+    "assessment": "Track unprompted names.",
+    "support": "Give a spoken clue.",
+    "challenge": "Ask for a sentence.",
+    "replacement": "C04"
+  },
+  {
+    "id": "G03",
+    "name": "Pair memory",
+    "purpose": "practice",
+    "resource": "Memory Flip game.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P02, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Start a permitted board; turn two tiles; invite a memory-based match; name matched items.",
+    "participation": "Take turns choosing tiles.",
+    "assessment": "Check matched meaning.",
+    "support": "Allow a teammate to help.",
+    "challenge": "Explain the match.",
+    "replacement": "P02"
+  },
+  {
+    "id": "G04",
+    "name": "Memory review",
+    "purpose": "review",
+    "resource": "Memory Flip game.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P08, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Play a short round; ask learners to recall the word on a matched pair; record missed words after play.",
+    "participation": "Recall before the next turn.",
+    "assessment": "Check names independently.",
+    "support": "Model missed words.",
+    "challenge": "Use matched words in a frame.",
+    "replacement": "P08"
+  },
+  {
+    "id": "G05",
+    "name": "Spin response",
+    "purpose": "practice",
+    "resource": "Spin and Speak game.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "reading",
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "card text with letters suitable for Spell and Scramble; Act and Read available. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C13, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Open the permitted game and spin. Follow the landed Act, Read, Spell or Scramble task. Learners act or read the card, enter spelling, or arrange letter tiles as directed. Discuss meaning after the turn.",
+    "participation": "Respond when selected.",
+    "assessment": "Check relevance to prompt.",
+    "support": "Allow rehearsal.",
+    "challenge": "Add a follow-up.",
+    "replacement": "C13"
+  },
+  {
+    "id": "G06",
+    "name": "Spin exchange",
+    "purpose": "practice",
+    "resource": "Spin and Speak game.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "reading",
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "card text with letters suitable for Spell and Scramble; teacher question. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C21, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Spin and follow the landed Act, Read, Spell or Scramble task. For Spell enter letters; for Scramble place tiles. After the round, partners ask and answer a teacher-supplied question about the card.",
+    "participation": "Exchange question and answer.",
+    "assessment": "Check response accuracy.",
+    "support": "Keep frame visible.",
+    "challenge": "Invite a further question.",
+    "replacement": "C21"
+  },
+  {
+    "id": "G07",
+    "name": "Four Corners choices",
+    "purpose": "practice",
+    "resource": "Four Corners game.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C03, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Start the game with permitted cards. Learners choose a corner or point to one from their seats. After the countdown and random blackout, a surviving round reveals a card. Ask everyone to name or identify it before pressing Next. A bomb round does not reveal a card.",
+    "participation": "Choose a corner or indicate from a seat.",
+    "assessment": "Check choice and meaning.",
+    "support": "Allow seated pointing.",
+    "challenge": "Ask why a choice fits.",
+    "replacement": "C03"
+  },
+  {
+    "id": "G08",
+    "name": "Four Corners review",
+    "purpose": "review",
+    "resource": "Four Corners game.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Play a short round. When a card appears after the random blackout, ask everyone to recall its name, model any missed word, and press Next. Bomb rounds do not reveal a card.",
+    "participation": "Recall the revealed word and correct after the model.",
+    "assessment": "Note repeated errors.",
+    "support": "Repeat the model.",
+    "challenge": "Ask for a context.",
+    "replacement": "C04"
+  },
+  {
+    "id": "G09",
+    "name": "Connect Four turns",
+    "purpose": "practice",
+    "resource": "Connect Four game.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C13, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Choose a column to open its flashcard. Ask the team to respond, reveal the word if needed, and mark the response using the game controls. A correct response drops the token; an incorrect response misses the turn. Alternate teams.",
+    "participation": "Answer then place a token.",
+    "assessment": "Check answers before moves.",
+    "support": "Use a team rehearsal.",
+    "challenge": "Ask for an example.",
+    "replacement": "C13"
+  },
+  {
+    "id": "G10",
+    "name": "Connect Four review",
+    "purpose": "review",
+    "resource": "Connect Four game.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Choose a column to open a flashcard. After the team responds, mark the response using the game controls. Correct drops the token and incorrect misses the turn. Note missed cards for final recall.",
+    "participation": "Respond then choose a column.",
+    "assessment": "Check recall on missed cards.",
+    "support": "Prompt once.",
+    "challenge": "Ask for independent use.",
+    "replacement": "C04"
+  },
+  {
+    "id": "G11",
+    "name": "KaBoom retrieval",
+    "purpose": "practice",
+    "resource": "KaBoom! game.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Start the game with permitted cards; follow the displayed turn rules; pause between turns for a spoken response.",
+    "participation": "Take a turn and respond.",
+    "assessment": "Track accurate retrieval.",
+    "support": "Allow a model before a turn.",
+    "challenge": "Ask for a phrase.",
+    "replacement": "C04"
+  },
+  {
+    "id": "G12",
+    "name": "KaBoom consolidation",
+    "purpose": "review",
+    "resource": "KaBoom! game.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Play a short round using familiar cards; note missed words; revisit them in Classroom after the round.",
+    "participation": "Correct missed responses.",
+    "assessment": "Check the follow-up recall.",
+    "support": "Show the picture again.",
+    "challenge": "Explain a use.",
+    "replacement": "C04"
+  },
+  {
+    "id": "G13",
+    "name": "Word recognition",
+    "purpose": "practice",
+    "resource": "Whack-a-Word game.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C17, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Use the displayed word target and game controls; demonstrate one selection; play a short round.",
+    "participation": "Locate the matching word.",
+    "assessment": "Check errors as well as speed.",
+    "support": "Use an untimed Classroom alternative.",
+    "challenge": "Read the word aloud after selection.",
+    "replacement": "C17"
+  },
+  {
+    "id": "G14",
+    "name": "Territory review",
+    "purpose": "review",
+    "resource": "Conquer game.",
+    "min": 8,
+    "max": 15,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "suitable selected cards; images where the stated display requires them. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C20, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Start a board and follow the displayed game rules; require the game answer before a move; rotate responders.",
+    "participation": "Answer and choose a move.",
+    "assessment": "Record who responded.",
+    "support": "Use team discussion before answer.",
+    "challenge": "Ask for justification.",
+    "replacement": "C20"
+  },
+  {
+    "id": "G15",
+    "name": "Statement check",
+    "purpose": "practice",
+    "resource": "Yes or No? game.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading",
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "images and labels for Vocabulary mode or teacher-authored sentences for Sentence mode. Prepare: load eligible topic or tray and rehearse controls. Access: specific game and content access; built-in topic or eligible own tray as currently entitled. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C03, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Choose Vocabulary mode for image–word matches, or enter a teacher-authored sentence per card in Sentence mode; learners decide whether it matches the image and explain.",
+    "participation": "Answer yes or no.",
+    "assessment": "Check against the prepared answer.",
+    "support": "Read each statement aloud.",
+    "challenge": "Ask learners to explain a correction.",
+    "replacement": "C03"
+  },
+  {
+    "id": "W01",
+    "name": "Picture matching",
+    "purpose": "practice",
+    "resource": "Matching worksheet.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "images and text. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P02, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Prepare a matching sheet from the selected cards; model one match; distribute and review a sample.",
+    "participation": "Match pictures and words.",
+    "assessment": "Check matches individually.",
+    "support": "Reduce the card set.",
+    "challenge": "Ask for a sentence.",
+    "replacement": "P02"
+  },
+  {
+    "id": "W02",
+    "name": "Recall grid",
+    "purpose": "review",
+    "resource": "Wordsearch worksheet.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "readable words suitable for grid. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C17, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Generate a wordsearch from familiar words; preview the word list; ask learners to find words; discuss meanings.",
+    "participation": "Find and read words.",
+    "assessment": "Check found words and meaning.",
+    "support": "Use a visible word list.",
+    "challenge": "Write a context for one word.",
+    "replacement": "C17"
+  },
+  {
+    "id": "W03",
+    "name": "Guided writing",
+    "purpose": "practice",
+    "resource": "Writing worksheet.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "text and editable writing lines; image cues if used. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C18, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Prepare writing rows with picture cues; model one response; ask learners to write independently.",
+    "participation": "Write then check.",
+    "assessment": "Review spelling and meaning.",
+    "support": "Offer a word bank.",
+    "challenge": "Write a sentence.",
+    "replacement": "C18"
+  },
+  {
+    "id": "W04",
+    "name": "Sentence reconstruction",
+    "purpose": "practice",
+    "resource": "Sentence Scramble worksheet.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading",
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "teacher-authored sentences and image cues. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C15, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Enter teacher-approved sentences in the worksheet; show one reconstruction; distribute the scrambled lines.",
+    "participation": "Reorder words and read.",
+    "assessment": "Check against the intended sentence.",
+    "support": "Keep a model.",
+    "challenge": "Explain word order.",
+    "replacement": "C15"
+  },
+  {
+    "id": "W05",
+    "name": "Question response",
+    "purpose": "practice",
+    "resource": "Question Builder worksheet.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading",
+      "writing"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "teacher-authored questions and image cues. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C13, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Enter teacher-authored questions; read the first aloud; distribute the sheet and review responses.",
+    "participation": "Answer in writing or orally with teacher.",
+    "assessment": "Check answers against the question.",
+    "support": "Provide a choice.",
+    "challenge": "Write a follow-up.",
+    "replacement": "C13"
+  },
+  {
+    "id": "W06",
+    "name": "Reading with cues",
+    "purpose": "practice",
+    "resource": "Reading worksheet.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "teacher-authored reading lines and image cues. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C17, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Write short teacher-approved lines beside relevant images; model reading one line; ask learners to read and respond.",
+    "participation": "Read and explain meaning.",
+    "assessment": "Ask a meaning question.",
+    "support": "Read together first.",
+    "challenge": "Compare two lines.",
+    "replacement": "C17"
+  },
+  {
+    "id": "W07",
+    "name": "Tic tac toe prompts",
+    "purpose": "practice",
+    "resource": "Tic-Tac-Toe worksheet.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "picture or text cues. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: P09, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Prepare a grid with suitable cues; explain how to claim a square by answering; use pairs or teacher and learner.",
+    "participation": "Choose a square and respond.",
+    "assessment": "Check each claimed response.",
+    "support": "Keep a model visible.",
+    "challenge": "Require an original example.",
+    "replacement": "P09"
+  },
+  {
+    "id": "W08",
+    "name": "Crossword recall",
+    "purpose": "review",
+    "resource": "Crossword worksheet.",
+    "min": 8,
+    "max": 15,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading",
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "words suitable for generated grid and supported clues. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C18, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Prepare a crossword using familiar words and suitable clues; explain one clue; review completed entries.",
+    "participation": "Solve clues and check crossings.",
+    "assessment": "Check spelling and clue fit.",
+    "support": "Provide a word bank.",
+    "challenge": "Write an extra clue.",
+    "replacement": "C18"
+  },
+  {
+    "id": "W09",
+    "name": "Picture writing check",
+    "purpose": "review",
+    "resource": "Writing worksheet.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "image cues and teacher checks writing configuration hides answers. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C18, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Prepare picture cues without copied answers where appropriate; ask learners to write words; review with the original cards.",
+    "participation": "Write from memory.",
+    "assessment": "Compare with labels.",
+    "support": "Offer initial letters.",
+    "challenge": "Add a meaningful phrase.",
+    "replacement": "C18"
+  },
+  {
+    "id": "W10",
+    "name": "Reading question check",
+    "purpose": "review",
+    "resource": "Question Builder worksheet.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "teacher-authored questions, image cues and separate text. Prepare: configure worksheet and print copies before class. Access: worksheet type access, editable content and print/export access. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C20, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Prepare questions about a teacher-written short text; provide the text separately; review evidence for answers.",
+    "participation": "Read and answer.",
+    "assessment": "Ask learners to point to evidence.",
+    "support": "Read text together.",
+    "challenge": "Write a new question.",
+    "replacement": "C20"
+  },
+  {
+    "id": "P01",
+    "name": "Picture sorting",
+    "purpose": "practice",
+    "resource": "Print Cards, picture.",
+    "min": 6,
+    "max": 10,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening",
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C11, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print selected picture cards; lay them out; ask learners to sort into meaningful groups.",
+    "participation": "Move cards and explain.",
+    "assessment": "Check category reasoning.",
+    "support": "Offer two groups.",
+    "challenge": "Discuss ambiguous cards.",
+    "replacement": "C11"
+  },
+  {
+    "id": "P02",
+    "name": "Word picture pairs",
+    "purpose": "practice",
+    "resource": "Print Cards, both.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "pictures and text; separate teacher-written word labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: W01, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print picture-plus-word cards and prepare separate teacher-written word labels on paper; shuffle the labels and model one match.",
+    "participation": "Match cards.",
+    "assessment": "Check each pairing.",
+    "support": "Use three pairs.",
+    "challenge": "Add a spoken example.",
+    "replacement": "W01"
+  },
+  {
+    "id": "P03",
+    "name": "Desk retrieval",
+    "purpose": "review",
+    "resource": "Print Cards, picture.",
+    "min": 4,
+    "max": 8,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print picture cards; place face up; say a word and ask learners to touch the card.",
+    "participation": "Point then name.",
+    "assessment": "Note errors.",
+    "support": "Use two choices.",
+    "challenge": "Let learner give cues.",
+    "replacement": "C04"
+  },
+  {
+    "id": "P04",
+    "name": "Card information gap",
+    "purpose": "practice",
+    "resource": "Print Cards, picture.",
+    "min": 8,
+    "max": 15,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C14, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print two matching sets; give each partner a different subset; ask them to describe missing items.",
+    "participation": "Describe and identify gaps.",
+    "assessment": "Compare completed sets.",
+    "support": "Supply clue frames.",
+    "challenge": "Use two clues.",
+    "replacement": "C14"
+  },
+  {
+    "id": "P05",
+    "name": "Board sequence",
+    "purpose": "practice",
+    "resource": "Print Cards, picture.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C11, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print relevant cards; arrange on the board in a teacher-chosen sequence; ask learners to explain the order.",
+    "participation": "Arrange and explain.",
+    "assessment": "Check logic of sequence.",
+    "support": "Model the first step.",
+    "challenge": "Propose another order.",
+    "replacement": "C11"
+  },
+  {
+    "id": "P06",
+    "name": "Label the board",
+    "purpose": "practice",
+    "resource": "Print Cards, both.",
+    "min": 5,
+    "max": 10,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "pictures and text; separate teacher-written word labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: W01, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print picture-plus-word cards and make separate teacher-written word labels; cover the printed words, place cards on the board and invite matching labels.",
+    "participation": "Attach matching words.",
+    "assessment": "Check labels.",
+    "support": "Offer a small choice.",
+    "challenge": "Read a phrase with each label.",
+    "replacement": "W01"
+  },
+  {
+    "id": "P07",
+    "name": "Card mime",
+    "purpose": "practice",
+    "resource": "Print Cards, picture.",
+    "min": 5,
+    "max": 9,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening",
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "demonstrable actions and pictures. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C08, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print action pictures; show one privately to a learner; invite a safe mime or seated gesture.",
+    "participation": "Mime and guess.",
+    "assessment": "Check intended action.",
+    "support": "Teacher models gesture.",
+    "challenge": "Use teacher-chosen frame.",
+    "replacement": "C08"
+  },
+  {
+    "id": "P08",
+    "name": "Memory tray",
+    "purpose": "review",
+    "resource": "Print Cards, picture.",
+    "min": 5,
+    "max": 9,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C09, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Lay out printed pictures; allow viewing; cover one card; ask what disappeared.",
+    "participation": "Recall missing card.",
+    "assessment": "Check memory and meaning.",
+    "support": "Use three cards.",
+    "challenge": "Remove two cards.",
+    "replacement": "C09"
+  },
+  {
+    "id": "P09",
+    "name": "Dialogue cards",
+    "purpose": "practice",
+    "resource": "Print Cards, both.",
+    "min": 8,
+    "max": 15,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking",
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C21, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print cards relevant to a situation; model an exchange using teacher-supplied language; distribute cards.",
+    "participation": "Take roles and exchange information.",
+    "assessment": "Check communicative goal.",
+    "support": "Keep frame visible.",
+    "challenge": "Change the situation.",
+    "replacement": "C21"
+  },
+  {
+    "id": "P10",
+    "name": "Listen and arrange",
+    "purpose": "practice",
+    "resource": "Print Cards, picture.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C16, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print a small set per learner; say a sequence of words; ask learners to arrange cards in that order.",
+    "participation": "Listen and order.",
+    "assessment": "Compare with spoken sequence.",
+    "support": "Repeat in chunks.",
+    "challenge": "Let learners dictate.",
+    "replacement": "C16"
+  },
+  {
+    "id": "P11",
+    "name": "Describe and find",
+    "purpose": "practice",
+    "resource": "Print Cards, picture.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening",
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C20, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Spread printed pictures on a desk; describe one without naming it; ask learners to select it.",
+    "participation": "Identify the card.",
+    "assessment": "Check clues used.",
+    "support": "Offer two cards.",
+    "challenge": "Invite learner descriptions.",
+    "replacement": "C20"
+  },
+  {
+    "id": "P12",
+    "name": "Sentence slots",
+    "purpose": "practice",
+    "resource": "Print Cards, both.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "reading",
+      "writing"
+    ],
+    "level": "beginner with literacy support, developing, independent",
+    "requirements": "text; separate teacher-written labels and compatible teacher frame. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C15, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print picture-plus-word cards and prepare separate teacher-written word labels; place a teacher-written sentence frame on the board and select only compatible labels.",
+    "participation": "Place cards in the frame.",
+    "assessment": "Check meaning and order.",
+    "support": "Model one placement.",
+    "challenge": "Explain a rejected card.",
+    "replacement": "C15"
+  },
+  {
+    "id": "P13",
+    "name": "Review stations",
+    "purpose": "review",
+    "resource": "Print Cards, picture.",
+    "min": 10,
+    "max": 15,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C04, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print small sets at stations; demonstrate a short naming task; rotate groups on a timer.",
+    "participation": "Respond at each station.",
+    "assessment": "Record a sample per group.",
+    "support": "Keep teacher at one station.",
+    "challenge": "Add a sentence task.",
+    "replacement": "C04"
+  },
+  {
+    "id": "P14",
+    "name": "Personal choice",
+    "purpose": "practice",
+    "resource": "Print Cards, picture.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C13, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Print familiar cards; invite each learner to choose one; ask a teacher-defined preference question.",
+    "participation": "Choose and answer.",
+    "assessment": "Check relevance.",
+    "support": "Offer a choice frame.",
+    "challenge": "Ask for a reason.",
+    "replacement": "C13"
+  },
+  {
+    "id": "P15",
+    "name": "Exit card",
+    "purpose": "review",
+    "resource": "Print Cards, picture.",
+    "min": 3,
+    "max": 6,
+    "ages": [
+      "kindergarten",
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "listening",
+      "speaking"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable images and labels. Prepare: print and cut cards before class. Access: Printables access and permitted layout/content mode; physical copies. Target language: teacher-confirmed compatible frame; otherwise complete vocabulary task without target. Replacement candidate: C19, subject to all candidate gates and count-preserving rules in document 03.",
+    "steps": "Give each learner a printed picture or show one from the set; ask for a name or point to a matching card.",
+    "participation": "Respond individually.",
+    "assessment": "Record next steps.",
+    "support": "Allow a model after attempt.",
+    "challenge": "Ask for a new context.",
+    "replacement": "C19"
+  },
+  {
+    "id": "W11",
+    "name": "Bullseye speaking turns",
+    "purpose": "practice",
+    "resource": "Bullseye worksheet.",
+    "min": 6,
+    "max": 12,
+    "ages": [
+      "lower primary",
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking and listening"
+    ],
+    "level": "beginner with modelling, developing, independent",
+    "requirements": "usable picture or text cues, copies and a small safe token. Prepare: choose Points or Around the World, mix and print one board per group, and explain safe token use. Access: current Bullseye worksheet and print access. Target language: teacher-confirmed compatible question or frame, otherwise name or describe the landed item. Replacement candidate: W07 if accessible and compatible, otherwise C13 with an explicit resource-count revision.",
+    "steps": "Model dropping the token onto the printed board. Name the landed item and demonstrate the teacher's question. Learners take turns dropping the token and responding. Rotate questioner and respondent. End by revisiting two words that needed help.",
+    "participation": "Each learner takes a turn and listens for a relevant answer.",
+    "assessment": "Ask each learner to identify one landed word without a model.",
+    "support": "Provide two choices or a visible frame.",
+    "challenge": "Ask for a reason or follow-up question.",
+    "replacement": "W07"
+  },
+  {
+    "id": "W12",
+    "name": "Battleship coordinates",
+    "purpose": "practice",
+    "resource": "Battleship worksheet.",
+    "min": 8,
+    "max": 15,
+    "ages": [
+      "upper primary",
+      "secondary",
+      "adult"
+    ],
+    "skills": [
+      "speaking and listening"
+    ],
+    "level": "beginner with modelled coordinates, developing, independent",
+    "requirements": "usable picture or text cues, two printed boards per pair, pencils and explicit coordinate instruction. Prepare: choose empty or ships board and cue mode, print one board per player and demonstrate coordinates. Access: current Battleship worksheet and print access. Target language: teacher-confirmed compatible question or frame, otherwise identify the coordinate and vocabulary item. Replacement candidate: W07 if accessible and compatible, otherwise C13 with explicit count revision.",
+    "steps": "Give each player a board and demonstrate a coordinate. Players take turns calling a coordinate and identifying the vocabulary at the corresponding square, then follow the worksheet's ship or empty-board setup. Monitor that both partners speak. Pause to correct a confused coordinate and replay it.",
+    "participation": "Both players call and interpret coordinates and name vocabulary.",
+    "assessment": "Individually ask each learner to locate and name one square.",
+    "support": "Keep the coordinate model visible and practise a turn together.",
+    "challenge": "Ask learners to use the item in a teacher-approved sentence.",
+    "replacement": "W07"
+  }
+]

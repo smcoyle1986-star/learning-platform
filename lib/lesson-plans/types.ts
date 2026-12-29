@@ -4,7 +4,7 @@ export type LessonLevel = "beginner" | "middle" | "high";
 export type LessonDurationMinutes = 30 | 40 | 50 | 60 | 90 | 120;
 export type LessonPurpose = "teach" | "practice" | "review";
 export type LessonClassFormat = "individual" | "small-group" | "whole-class";
-export type LessonAgeGroup = "early-years" | "primary" | "secondary" | "adult";
+export type LessonAgeGroup = "early-years" | "primary" | "lower-primary" | "upper-primary" | "secondary" | "adult";
 export type LessonSkillFocus =
   | "balanced"
   | "speaking"
@@ -14,6 +14,9 @@ export type LessonSkillFocus =
 export type LessonSupportLevel = "high" | "standard" | "challenge";
 
 export type LessonPlanPreferences = {
+  studentCount?: number;
+  targetLanguage?: string;
+  confirmedExample?: string;
   durationMinutes: LessonDurationMinutes;
   purpose: LessonPurpose;
   classFormat: LessonClassFormat;
@@ -28,11 +31,11 @@ export const DEFAULT_LESSON_PLAN_PREFERENCES: LessonPlanPreferences = {
   durationMinutes: 50,
   purpose: "teach",
   classFormat: "whole-class",
-  ageGroup: "primary",
+  ageGroup: "lower-primary",
   skillFocus: "balanced",
   supportLevel: "standard",
-  gameCount: 1,
-  worksheetCount: 1,
+  gameCount: 0,
+  worksheetCount: 0,
 };
 
 export type LessonToolKind = "classroom" | "game" | "worksheet" | "offline";
@@ -48,6 +51,7 @@ export type LessonToolRecommendation = {
 
 export type LessonPlanStage = {
   id: string;
+  patternId?: string;
   time: string;
   title: string;
   purpose: string;

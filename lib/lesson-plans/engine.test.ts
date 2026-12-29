@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { assembleStages, eligiblePatterns, LessonSelectionError } from "./engine";
+import { DEFAULT_LESSON_PLAN_PREFERENCES as defaults } from "./types";
+import type { LessonRecord } from "../lessons/types";
+
+const lesson: LessonRecord = {id:"fixture",name:"Classroom actions",cards:[
+  {id:"1",word:"read",type:"verb",image:"/read.png"},
+  {id:"2",word:"write",type:"verb",image:"/write.png"},
+  {id:"3",word:"draw",type:"verb",image:"/draw.png"},
+  {id:"4",word:"sing",type:"verb",image:"/sing.png"},
+]};
+const access = {game:()=>true,worksheet:()=>true,printable:true};
+test("catalogue selection respects access and images",()=>{
+  const text = {...lesson,cards:lesson.cards.map(c=>({...c,image:null}))};
+  assert(!eligiblePatterns(text,defaults,"beginner").some(p=>p.pattern.id==="C01"));
+  assert.throws(()=>assembleStages(lesson,"beginner",0,{...defaults,gameCount:1}),LessonSelectionError);
+  assert.throws(()=>assembleStages(lesson,"beginner",0,{...defaults,worksheetCount:1}),LessonSelectionError);
+});
+test("duration, counts and deterministic selection across settings",()=>{
+  for (const durationMinutes of [30,40,50,60,90,120] as const) {
+    for (const classFormat of ["individual","small-group","whole-class"] as const) {
+      const prefs={...defaults,durationMinutes,classFormat,gameCount:1 as const,worksheetCount:1 as const};
+      const stages=assembleStages(lesson,"middle",2,prefs,access);
+      assert.deepEqual(stages,assembleStages(lesson,"middle",2,prefs,access));
+      assert.equal(stages.filter(s=>s.tool?.kind==="game").length,1);
+      assert.equal(stages.filter(s=>s.tool?.kind==="worksheet").length,1);
+      assert.equal(Number(stages.at(-1)!.time.match(/–(\d+)/)?.[1]),durationMinutes);
+      assert.equal(stages.reduce((n,s)=>{ const m=s.time.match(/(\d+)–(\d+)/)!; return n+Number(m[2])-Number(m[1]); },0),durationMinutes);
+    }
+  }
+});
+test("variants and targets do not invent grammar",()=>{
+  const a=assembleStages(lesson,"middle",0,defaults,access);
+  const b=assembleStages(lesson,"middle",1,defaults,access);
+  assert.notDeepEqual(a.map(s=>s.patternId),b.map(s=>s.patternId));
+  assert(!eligiblePatterns(lesson,{...defaults,targetLanguage:"Can you ...?"},"middle",access).some(p=>p.pattern.id==="C15"));
+});

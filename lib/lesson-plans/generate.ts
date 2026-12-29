@@ -1,3 +1,4 @@
+import { assembleStages, type ResourceAccess } from "./engine";
 import { LessonRecord } from "@/lib/lessons/types";
 import {
   DEFAULT_LESSON_PLAN_PREFERENCES,
@@ -742,7 +743,7 @@ function buildMaterials(
   return `Classendo lesson tray with ${profile.cardCount} cards; Classroom mode on a shared display${activityText}; whiteboard or student writing tools.${optionalBackText}`;
 }
 
-export function buildLessonPlanDraft(
+function buildLegacyLessonPlanDraft(
   lesson: LessonRecord,
   level: LessonLevel,
   variant: number,
@@ -799,5 +800,30 @@ export function buildLessonPlanDraft(
       stages.at(-1)?.checkForUnderstanding ??
       `Check independent recall of ${profile.targetCount} lesson cards.`,
     notes: `Teach ${profile.chunkSize} cards at a time. ${getAgeGuidance(preferences)} ${getInteractionPattern(preferences)} ${teachingGuidance.support} Challenge: ${teachingGuidance.challenge} Classroom remains the main presentation, retrieval, and assessment tool.`,
+  };
+}
+
+export function buildLessonPlanDraft(
+  lesson: LessonRecord, level: LessonLevel, variant: number,
+  requestedPreferences: LessonPlanPreferences = DEFAULT_LESSON_PLAN_PREFERENCES,
+  access?: ResourceAccess,
+): LessonPlanDraft {
+  const preferences = { ...DEFAULT_LESSON_PLAN_PREFERENCES, ...requestedPreferences,
+    ageGroup: requestedPreferences.ageGroup === "primary" ? "lower-primary" as const : requestedPreferences.ageGroup };
+  const stages = assembleStages(lesson, level, variant, preferences, access);
+  const base = buildLegacyLessonPlanDraft(lesson, level, variant, preferences);
+  const tools = stages.flatMap(s => s.tool ? [s.tool] : []);
+  return { ...base, preferences, stages, recommendedTools:tools,
+    recommendedGames:tools.filter(t=>t.kind==="game").map(t=>t.label).join(" · "),
+    recommendedWorksheets:tools.filter(t=>t.kind==="worksheet").map(t=>t.label).join(" · "),
+    objective: "Learners will demonstrate " + (preferences.skillFocus === "balanced" ? "understanding and use" : preferences.skillFocus + " skills") + " with selected " + lesson.name + " vocabulary.",
+    materials: "Classendo lesson tray and Classroom display. Prepare requested worksheets and writing materials before class.",
+    schedule:stages.map(stageSummary).join("\n"),
+    warmUp:stages[0].teacherAction,
+    guidedPractice:stages[1]?.teacherAction ?? "",
+    independentPractice:stages.find(s=>s.tool?.kind==="worksheet")?.teacherAction ?? stages.at(-1)?.teacherAction ?? "",
+    wrapUp:stages.at(-1)?.teacherAction ?? "",
+    assessment:stages.at(-1)?.checkForUnderstanding ?? "",
+    notes:"Use the support and challenge options in each activity. Confirm teacher-prepared content before class.",
   };
 }

@@ -25,6 +25,8 @@ import {
 } from "@/lib/lesson-plans/types";
 import { carryEditedContent, lessonPlanStorageKey, parseLessonPlanDraft, stageSchedule } from "@/lib/lesson-plans/draft-storage";
 import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
+import { useBillingAccess } from "@/lib/billing/useBillingAccess";
+import { LessonSelectionError, activityBounds } from "@/lib/lesson-plans/engine";
 
 function guestLessonId(cards: LessonCard[]) {
   const signature = cards.map((card) => `${card.id}:${card.word}:${card.image ?? ""}`).join("|");
@@ -46,6 +48,9 @@ function createGuestLesson(cards: LessonCard[]): LessonRecord {
 
 export default function LessonsPage() {
   const { user, loading: authLoading } = useAuth();
+  const [generationError, setGenerationError] = useState("");
+  const billing = useBillingAccess();
+
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<LessonPlanDraft>(EMPTY_LESSON_PLAN_DRAFT);
@@ -57,6 +62,20 @@ export default function LessonsPage() {
   const storageKey = lessonPlanStorageKey(user?.id ?? null);
   const draftHydrated = hydratedKey === storageKey && !authLoading;
 
+  function generateChecked(lesson: LessonRecord, level: LessonLevel, variant: number, preferences: LessonPlanPreferences) {
+    try {
+      const result = buildLessonPlanDraft(lesson, level, variant, preferences, {
+        game: id => Boolean(user && billing.canAccessGame(id)),
+        worksheet: id => Boolean(user && billing.canAccessWorksheetType(id as Parameters<typeof billing.canAccessWorksheetType>[0])),
+        printable: Boolean(billing.access),
+      });
+      return result;
+    } catch (error) {
+      if (!(error instanceof LessonSelectionError)) throw error;
+      setGenerationError(error.message);
+      return draft;
+    }
+  }
   useEffect(() => {
     if (authLoading) return;
     const storage = user?.id ? window.localStorage : window.sessionStorage;
@@ -115,7 +134,7 @@ export default function LessonsPage() {
         return { ...current, selectedLessonId: guestLesson.id };
       }
       if (current.manuallyEdited && current.selectedLessonId) return current;
-      return buildLessonPlanDraft(
+      return generateChecked(
         guestLesson,
         current.level,
         current.variant + 1,
@@ -149,7 +168,7 @@ export default function LessonsPage() {
 
   function applyLesson(lesson: LessonRecord) {
     replaceDraft(
-      buildLessonPlanDraft(
+      generateChecked(
         lesson,
         draft.level,
         draft.variant + 1,
@@ -168,7 +187,7 @@ export default function LessonsPage() {
       return;
     }
     replaceDraft(
-      buildLessonPlanDraft(
+      generateChecked(
         selectedLesson,
         nextLevel,
         draft.variant + 1,
@@ -186,9 +205,14 @@ export default function LessonsPage() {
     value: LessonPlanPreferences[K],
   ) {
     const nextPreferences = { ...draft.preferences, [key]: value };
+    setGenerationError("");
+    if (key === "targetLanguage" || key === "confirmedExample" || key === "studentCount") {
+      setDraft(current => ({ ...current, preferences: nextPreferences }));
+      return;
+    }
     if (selectedLesson) {
-      const previous = buildLessonPlanDraft(selectedLesson, draft.level, draft.variant, draft.preferences);
-      const next = buildLessonPlanDraft(selectedLesson, draft.level, draft.variant, nextPreferences);
+      const previous = generateChecked(selectedLesson, draft.level, draft.variant, draft.preferences);
+      const next = generateChecked(selectedLesson, draft.level, draft.variant, nextPreferences);
       const merged = carryEditedContent(draft, previous, next);
       if (merged.incompatible) {
         if (!window.confirm("This setting changes an edited activity. Replace incompatible content? You can undo.")) return;
@@ -214,8 +238,13 @@ export default function LessonsPage() {
     if (!selectedLesson) return;
     const old = draft.stages.find(stage => stage.id === id);
     for (let offset = 1; offset <= 16; offset++) {
-      const candidate = buildLessonPlanDraft(selectedLesson, draft.level, draft.variant + offset, draft.preferences).stages.find(stage => stage.id === id);
+      const candidate = generateChecked(selectedLesson, draft.level, draft.variant + offset, draft.preferences).stages.find(stage => stage.id === id);
       if (!candidate || candidate.tool?.id === old?.tool?.id) continue;
+      const duration = old?.tool?.durationMinutes;
+      if (!duration || !candidate.patternId) continue;
+      const bounds = activityBounds(candidate.patternId);
+      if (!bounds || duration < bounds.min || duration > bounds.max) continue;
+      if (candidate.tool?.kind !== old?.tool?.kind) continue;
       if (!window.confirm("Replace this activity with the suggested alternative? You can undo.")) return;
       setUndoDraft(draft);
       const next = { ...draft, manuallyEdited: true, stages: draft.stages.map(stage => stage.id === id ? { ...candidate, time: stage.time, tool: candidate.tool ? { ...candidate.tool, durationMinutes: stage.tool?.durationMinutes } : undefined } : stage) };
@@ -557,8 +586,9 @@ export default function LessonsPage() {
                         }
                         className="mt-2 w-full rounded-xl border border-black/10 bg-[var(--color-bg-main)] px-3 py-2.5 text-sm font-normal"
                       >
-                        <option value="early-years">Early years</option>
-                        <option value="primary">Primary</option>
+                        <option value="early-years">Kindergarten</option>
+                        <option value="lower-primary">Lower primary</option>
+                        <option value="upper-primary">Upper primary</option>
                         <option value="secondary">Secondary</option>
                         <option value="adult">Adult</option>
                       </select>
@@ -640,9 +670,21 @@ export default function LessonsPage() {
                       </label>
                     </div>
                   </div>
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    <label className="text-sm font-semibold">Student count (optional)
+                      <input type="number" min={1} value={draft.preferences.studentCount ?? ""} onChange={e => updatePreference("studentCount", e.target.value ? Math.max(1, Math.floor(Number(e.target.value))) : undefined)} className="mt-2 w-full rounded-xl border p-2" />
+                    </label>
+                    <label className="text-sm font-semibold">Target language (optional)
+                      <input value={draft.preferences.targetLanguage ?? ""} onChange={e => updatePreference("targetLanguage", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                    </label>
+                  </div>
+                  {draft.preferences.targetLanguage && <label className="mt-3 block text-sm font-semibold">Confirmed example for the target
+                    <input value={draft.preferences.confirmedExample ?? ""} onChange={e => updatePreference("confirmedExample", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                  </label>}
+                  {generationError && <p role="alert" className="mt-3 text-sm text-red-700">{generationError}</p>}
                   {isGuest ? (
                     <p className="mt-3 rounded-xl bg-[#f2f7ee] px-3 py-2 text-xs leading-5 text-[#63705f]">
-                      Your plan can recommend Classendo games and worksheets. <Link href="/signup?next=%2Flessons" className="font-semibold text-[#4f7046] underline">Create a free account</Link> to open those recommended tools; Classroom Mode and basic Printables remain available as a guest.
+                      Guest plans can use Classroom and basic Printables. Games and worksheets using your own tray require eligible account access. <Link href="/signup?next=%2Flessons" className="font-semibold text-[#4f7046] underline">Create a free account</Link> to open those recommended tools; Classroom Mode and basic Printables remain available as a guest.
                     </p>
                   ) : null}
                 </div>

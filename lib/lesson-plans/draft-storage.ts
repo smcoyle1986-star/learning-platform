@@ -11,7 +11,7 @@ export function parseLessonPlanDraft(raw: string | null): LessonPlanDraft {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ...EMPTY_LESSON_PLAN_DRAFT };
     const draft = { ...EMPTY_LESSON_PLAN_DRAFT, ...parsed,
-      preferences: { ...DEFAULT_LESSON_PLAN_PREFERENCES, ...parsed.preferences },
+      preferences: { ...DEFAULT_LESSON_PLAN_PREFERENCES, ...parsed.preferences, ageGroup: parsed.preferences?.ageGroup === "primary" ? "lower-primary" : parsed.preferences?.ageGroup ?? DEFAULT_LESSON_PLAN_PREFERENCES.ageGroup },
       stages: Array.isArray(parsed.stages) ? parsed.stages : [],
       recommendedTools: Array.isArray(parsed.recommendedTools) ? parsed.recommendedTools : [],
     } as LessonPlanDraft;

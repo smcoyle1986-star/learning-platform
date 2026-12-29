@@ -184,7 +184,8 @@ Support with two choices. Challenge learners to name before a clue. If a topic c
 **Outcome** Ask and answer “Can you …?” using teacher-confirmed action verbs. Premium, upper primary, developing proficiency, small groups. Games 1, worksheets 1. Tray contains swim, dance, sing and draw. Prepare a Sentence Scramble sheet with “Can you swim?” and “Yes, I can.” and equivalent teacher-approved examples for each card. Verify access and print before class.
 
 - 4 min. Open the shared tray and establish the meaning of the action pictures.
-- 8 min. C08. Display an action and model a safe gesture. Learners identify and repeat it.
+- 7 min. C08. Display an action and model a safe gesture. Learners identify and repeat it.
+- 1 min. Switch to the sentence frame on the board.
 - 10 min. C15. Model “Can you swim?” and “Yes, I can” or “No, I can’t.” Learners rehearse with a partner using the displayed cards.
 - 10 min. W04. Reconstruct the prepared questions and answers, compare with the teacher’s model and read them aloud.
 - 10 min. G05. Spin and Speak lands on Act, Read, Spell or Scramble. Learners perform the displayed task, then ask a partner the target question about the card. Everyone responds before the next turn.
