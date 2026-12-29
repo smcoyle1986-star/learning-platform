@@ -1,0 +1,467 @@
+{
+  "C01": {
+    "kind": "classroom",
+    "id": "C01",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C02": {
+    "kind": "classroom",
+    "id": "C02",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C03": {
+    "kind": "classroom",
+    "id": "C03",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C04": {
+    "kind": "classroom",
+    "id": "C04",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C05": {
+    "kind": "classroom",
+    "id": "C05",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C06": {
+    "kind": "classroom",
+    "id": "C06",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C07": {
+    "kind": "classroom",
+    "id": "C07",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C08": {
+    "kind": "classroom",
+    "id": "C08",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C09": {
+    "kind": "classroom",
+    "id": "C09",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C10": {
+    "kind": "classroom",
+    "id": "C10",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C11": {
+    "kind": "classroom",
+    "id": "C11",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C12": {
+    "kind": "classroom",
+    "id": "C12",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C13": {
+    "kind": "classroom",
+    "id": "C13",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C14": {
+    "kind": "classroom",
+    "id": "C14",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C15": {
+    "kind": "classroom",
+    "id": "C15",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C16": {
+    "kind": "classroom",
+    "id": "C16",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C17": {
+    "kind": "classroom",
+    "id": "C17",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C18": {
+    "kind": "classroom",
+    "id": "C18",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C19": {
+    "kind": "classroom",
+    "id": "C19",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C20": {
+    "kind": "classroom",
+    "id": "C20",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "C21": {
+    "kind": "classroom",
+    "id": "C21",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "G01": {
+    "kind": "game",
+    "id": "image-reveal",
+    "skills": [
+      "listening",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "G02": {
+    "kind": "game",
+    "id": "image-reveal",
+    "skills": [],
+    "requestedSkills": [
+      "listening"
+    ]
+  },
+  "G03": {
+    "kind": "game",
+    "id": "memory-flip",
+    "skills": [
+      "listening",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "G04": {
+    "kind": "game",
+    "id": "memory-flip",
+    "skills": [],
+    "requestedSkills": [
+      "listening"
+    ]
+  },
+  "G05": {
+    "kind": "game",
+    "id": "spin-and-speak",
+    "skills": [
+      "writing",
+      "phonics",
+      "balanced"
+    ],
+    "requestedSkills": [
+      "reading",
+      "speaking"
+    ]
+  },
+  "G06": {
+    "kind": "game",
+    "id": "spin-and-speak",
+    "skills": [
+      "grammar",
+      "speaking"
+    ],
+    "requestedSkills": [
+      "reading",
+      "writing"
+    ]
+  },
+  "G07": {
+    "kind": "game",
+    "id": "four-corners",
+    "skills": [],
+    "requestedSkills": [
+      "listening"
+    ]
+  },
+  "G08": {
+    "kind": "game",
+    "id": "four-corners",
+    "skills": [],
+    "requestedSkills": [
+      "listening"
+    ]
+  },
+  "G09": {
+    "kind": "game",
+    "id": "connect-four",
+    "skills": [
+      "speaking",
+      "listening",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "G10": {
+    "kind": "game",
+    "id": "connect-four",
+    "skills": [],
+    "requestedSkills": [
+      "listening"
+    ]
+  },
+  "G11": {
+    "kind": "game",
+    "id": "kaboom",
+    "skills": [],
+    "requestedSkills": [
+      "speaking",
+      "listening"
+    ]
+  },
+  "G12": {
+    "kind": "game",
+    "id": "kaboom",
+    "skills": [],
+    "requestedSkills": [
+      "listening"
+    ]
+  },
+  "G13": {
+    "kind": "game",
+    "id": "whack-a-word",
+    "skills": [
+      "reading",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "G14": {
+    "kind": "game",
+    "id": "conquer",
+    "skills": [],
+    "requestedSkills": [
+      "speaking"
+    ]
+  },
+  "G15": {
+    "kind": "game",
+    "id": "yes-or-no",
+    "skills": [
+      "balanced"
+    ],
+    "requestedSkills": [
+      "listening"
+    ]
+  },
+  "W01": {
+    "kind": "worksheet",
+    "id": "matching",
+    "skills": [
+      "reading",
+      "listening",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "W02": {
+    "kind": "worksheet",
+    "id": "wordsearch",
+    "skills": [
+      "reading",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "W03": {
+    "kind": "worksheet",
+    "id": "writing",
+    "skills": [
+      "writing",
+      "phonics",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "W04": {
+    "kind": "worksheet",
+    "id": "sentence-scramble",
+    "skills": [
+      "grammar"
+    ],
+    "requestedSkills": [
+      "reading",
+      "writing"
+    ]
+  },
+  "W05": {
+    "kind": "worksheet",
+    "id": "questions",
+    "skills": [],
+    "requestedSkills": [
+      "writing",
+      "speaking"
+    ]
+  },
+  "W06": {
+    "kind": "worksheet",
+    "id": "reading",
+    "skills": [],
+    "requestedSkills": [
+      "reading",
+      "listening"
+    ]
+  },
+  "W07": {
+    "kind": "worksheet",
+    "id": "tic-tac-toe",
+    "skills": [],
+    "requestedSkills": [
+      "speaking"
+    ]
+  },
+  "W08": {
+    "kind": "worksheet",
+    "id": "crossword",
+    "skills": [],
+    "requestedSkills": [
+      "reading",
+      "writing"
+    ]
+  },
+  "W09": {
+    "kind": "worksheet",
+    "id": "writing",
+    "skills": [
+      "writing",
+      "phonics",
+      "balanced"
+    ],
+    "requestedSkills": []
+  },
+  "W10": {
+    "kind": "worksheet",
+    "id": "questions",
+    "skills": [],
+    "requestedSkills": [
+      "reading",
+      "writing",
+      "listening"
+    ]
+  },
+  "P01": {
+    "kind": "offline",
+    "id": "P01",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P02": {
+    "kind": "offline",
+    "id": "P02",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P03": {
+    "kind": "offline",
+    "id": "P03",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P04": {
+    "kind": "offline",
+    "id": "P04",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P05": {
+    "kind": "offline",
+    "id": "P05",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P06": {
+    "kind": "offline",
+    "id": "P06",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P07": {
+    "kind": "offline",
+    "id": "P07",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P08": {
+    "kind": "offline",
+    "id": "P08",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P09": {
+    "kind": "offline",
+    "id": "P09",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P10": {
+    "kind": "offline",
+    "id": "P10",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P11": {
+    "kind": "offline",
+    "id": "P11",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P12": {
+    "kind": "offline",
+    "id": "P12",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P13": {
+    "kind": "offline",
+    "id": "P13",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P14": {
+    "kind": "offline",
+    "id": "P14",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "P15": {
+    "kind": "offline",
+    "id": "P15",
+    "skills": [],
+    "requestedSkills": []
+  },
+  "W11": {
+    "kind": "worksheet",
+    "id": "bullseye",
+    "skills": [
+      "speaking"
+    ],
+    "requestedSkills": []
+  },
+  "W12": {
+    "kind": "worksheet",
+    "id": "battleship",
+    "skills": [
+      "speaking",
+      "balanced"
+    ],
+    "requestedSkills": []
+  }
+}

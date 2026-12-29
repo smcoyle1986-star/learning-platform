@@ -4,8 +4,6 @@ import { activityRegistry, checkRequirements, renderActivity, type ActivityDefin
 import { buildProject } from "./projects";
 
 export type ResourceAccess = { game:(id:string)=>boolean; worksheet:(id:string)=>boolean; printable:boolean };
-const gameIds:Record<string,string>={"Image Reveal":"image-reveal","Memory Flip":"memory-flip","Spin and Speak":"spin-and-speak","Four Corners":"four-corners","Connect Four":"connect-four","KaBoom!":"kaboom","Whack-a-Word":"whack-a-word",Conquer:"conquer","Yes or No?":"yes-or-no"};
-const worksheetIds:Record<string,string>={Matching:"matching",Wordsearch:"wordsearch",Writing:"writing","Sentence Scramble":"sentence-scramble","Question Builder":"questions",Reading:"reading","Tic-Tac-Toe":"tic-tac-toe",Crossword:"crossword",Bullseye:"bullseye",Battleship:"battleship"};
 export function hash(value:string) {
  let h=2166136261;
  for (const ch of value) h=Math.imul(h ^ ch.charCodeAt(0),16777619);
@@ -19,13 +17,13 @@ export class LessonSelectionError extends Error {
 }
 const hasImage=(c:LessonCard)=>Boolean(c.image || c.image_id || c.creator_image_id);
 export function eligibilityReason(d:ActivityDefinition, cards:LessonCard[], p:LessonPlanPreferences, level:LessonLevel, access?:ResourceAccess):string|undefined {
- const a=d.catalogue, label=nameOf(a.resource), kind=d.id[0];
+ const a=d.catalogue, kind=d.resourceKind;
  if (!a.ages.includes(ageName(p.ageGroup))) return "Age group";
  if (level==="high" && !a.level.includes("independent")) return "Proficiency";
  if (level==="beginner" && !a.level.includes("beginner")) return "Proficiency";
- if (kind==="G" && (!gameIds[label] || !access?.game(gameIds[label]))) return "Game access";
- if (kind==="W" && (!worksheetIds[label] || !access?.worksheet(worksheetIds[label]))) return "Worksheet access";
- if ((kind==="P" || d.requirements.includes("print")) && !access?.printable) return "Printable access";
+ if (kind==="game" && !access?.game(d.resourceId)) return "Game access";
+ if (kind==="worksheet" && !access?.worksheet(d.resourceId)) return "Worksheet access";
+ if ((kind==="offline" || d.requirements.includes("print")) && !access?.printable) return "Printable access";
  if (!cards.length) return "No cards";
  const missing=checkRequirements(d,cards,p);
  if (missing.length) return "Missing "+missing.join(", ");
@@ -66,12 +64,12 @@ function literalModel(p:LessonPlanPreferences,word:string) {
 }
 function toolFor(d:ActivityDefinition,minutes:number):LessonToolRecommendation {
  const a=d.catalogue, label=nameOf(a.resource), kind=d.id[0]==="G" ? "game" : d.id[0]==="W" ? "worksheet" : d.id[0]==="P" ? "offline" : "classroom";
- return {kind,id:kind==="game" ? gameIds[label] : kind==="worksheet" ? worksheetIds[label] : d.id,
+ return {kind,id:d.resourceId,
   label:kind==="classroom" ? a.resource : label,reason:a.name,durationMinutes:minutes,
   settings:kind==="classroom" ? {displayMode:a.resource.includes("image+text") ? "image+text" : a.resource.includes("text") ? "text" : "image"} : undefined};
 }
 
-export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:number,p:LessonPlanPreferences,access?:ResourceAccess, suggest=true):LessonPlanStage[] {
+export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:number,p:LessonPlanPreferences,access?:ResourceAccess, suggest=true, forced?:readonly string[], searching=false):LessonPlanStage[] {
  if (!lesson.cards.length) throw new LessonSelectionError("Select vocabulary before generating a plan.");
  const phonics=p.skillFocus==="phonics", grammar=Boolean(p.targetLanguage?.trim());
  const confirmed=confirmedCards(lesson,p);
@@ -92,6 +90,8 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
  const cards=(grammar || phonics ? confirmed.filter(c=>selected.some(s=>s.id===c.id)) : selected).filter(c=>c.word.trim());
  if (!cards.length) throw new LessonSelectionError("Select cards with word labels.");
  const skill=phonics ? "phonics" : grammar ? "grammar" : p.skillFocus==="balanced" ? p.purpose : p.skillFocus;
+ const informationGap=skill==="speaking" && !p.project && cards.length>=2 &&
+  ["secondary","adult"].includes(p.ageGroup) && level!=="beginner";
  let project:ReturnType<typeof buildProject>;
  try { project=buildProject(p,cards); } catch(e) { throw new LessonSelectionError((e as Error).message); }
  if(p.project?.kind==="sound" && !phonics || p.project?.kind==="interview" && !grammar || p.project?.kind==="visit" && skill!=="speaking")
@@ -116,11 +116,12 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
  const sequence=adultBeginnerSpeaking
   ? [slot("model","C13"),slot("listen","C03 C10"),slot("speak","C21"),slot("assess","C19")]
   : ageProgressions[p.ageGroup]?.[skill] ?? progression[skill] ?? progression[p.purpose];
- for (const s of sequence) {
+ for (const [position,s] of sequence.entries()) {
   const options=s.ids.map(get).filter((d):d is ActivityDefinition=>Boolean(d))
    .filter(d=>d.functions.includes(s.role) && d.id!==chosen.at(-1)?.d.id && !chosen.some(t=>t.d.id===d.id));
   // Keep the reviewed instructional preference; the seed only breaks ties below in resource selection.
-  const d=options.length ? options[variant===0 ? 0 : hash(lesson.id+level+variant+":"+s.role)%options.length] : undefined;
+  const d=forced ? options.find(d=>d.id===forced[position]) :
+   options.length ? options[variant===0 ? 0 : hash(lesson.id+level+variant+":"+s.role)%options.length] : undefined;
   if (!d) {
    const reasons=s.ids.map(id=>[id,eligibilityReason(activityRegistry.get(id)!,cards,p,level,access) ?? "already used"]).map(([id,reason])=>activityRegistry.get(id)!.catalogue.name+": "+reason).join("; ");
    throw new LessonSelectionError("No compatible "+s.role+" activity for these cards. "+reasons+". Choose an activity with the needed content or revise the skill.","prerequisite");
@@ -136,13 +137,9 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
  }
  const resourceFits=(d:ActivityDefinition)=> {
   if(d.id===p.preferredActivityId && ["teach","practice","review"].includes(skill)) return true;
-  if (grammar) return ["G06","W04"].includes(d.id);
-  if (skill==="reading") return ["G13","W01","W02",...(d.id===p.preferredActivityId ? ["G05","G06","W04","W06","W08","W10"] : [])].includes(d.id);
-  if (skill==="writing") return ["G05","W03","W09",...(d.id===p.preferredActivityId ? ["G06","W04","W05","W08","W10"] : [])].includes(d.id);
-  if (skill==="speaking") return ["G06","G09","W11","W12",...(d.id===p.preferredActivityId ? ["G05","G11","G14","W05","W07"] : [])].includes(d.id);
-  if (skill==="listening") return ["G01","G03","G09","W01",...(d.id===p.preferredActivityId ? ["G02","G04","G07","G08","G10","G11","G12","G15","W06","W10"] : [])].includes(d.id);
-  if (skill==="phonics") return ["G05","W03","W09"].includes(d.id);
-  return ["G01","G03","G05","G09","G13","G15","W01","W02","W03","W09","W12"].includes(d.id);
+  const resourceSkill=skill==="teach" || skill==="practice" || skill==="review" ? "balanced" : skill;
+  return d.resourceSkills.includes(resourceSkill) ||
+   (d.id===p.preferredActivityId && d.requestedResourceSkills.includes(resourceSkill));
  };
  const preferred=p.preferredActivityId ? get(p.preferredActivityId) : undefined;
  if(p.preferredActivityId && !preferred) {
@@ -167,7 +164,7 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
  for (const [kind,count] of [["G",p.gameCount],["W",p.worksheetCount]] as const) {
   const used=new Set<string>();
   for(let i=0;i<count;i++) {
-   const d=candidates.filter(d=>d.id.startsWith(kind) && resourceFits(d) && !used.has(d.catalogue.resource))
+   const d=candidates.filter(d=>d.resourceKind===(kind==="G" ? "game" : "worksheet") && resourceFits(d) && !used.has(d.catalogue.resource))
     .sort((a,b)=>Number(b.id===preferred?.id)-Number(a.id===preferred?.id) || hash(seed+":"+a.id)-hash(seed+":"+b.id))[0];
    if(!d) throw new LessonSelectionError("The requested "+(kind==="G" ? "games" : "worksheets")+" cannot all serve this objective with the available access and content. Try an explicitly lower count or provide the required activity inputs.","resource");
    used.add(d.catalogue.resource);
@@ -210,6 +207,27 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
  const caps=chosen.map(cap);
  const max=caps.reduce((n,m)=>n+m,0);
  if(chosen.some(t=>t.minutes>t.d.catalogue.max) || available<min || available>max) {
+  // Explore a bounded set of alternative stage contracts before declaring
+  // scheduling failure. Each branch still passes the same eligibility gates.
+  if(!searching && !forced) {
+   let attempts=0;
+   const alternatives:string[][]=[];
+   const visit=(index:number,ids:string[])=>{
+    if(alternatives.length>=64) return;
+    if(index===sequence.length) { alternatives.push(ids); return; }
+    const slot=sequence[index];
+    for(const id of slot.ids) {
+     const d=get(id);
+     if(d && d.functions.includes(slot.role) && !ids.includes(id)) visit(index+1,[...ids,id]);
+    }
+   };
+   visit(0,[]);
+   for(const ids of alternatives) {
+    if(++attempts>64) break;
+    try { return assembleStages(lesson,level,variant,p,access,false,ids,true); }
+    catch(error) { if(!(error instanceof LessonSelectionError)) throw error; }
+   }
+  }
   const low=setup+pause+projectTime+min, high=setup+pause+projectTime+max;
   const reason=chosen.some(t=>t.minutes>t.d.catalogue.max)
    ? "A stage exceeds its activity limit for "+cards.length+" cards."
@@ -307,6 +325,16 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
   }
   if(t.role==="assess" && skill==="speaking" && level==="beginner" && p.ageGroup==="adult")
    rendered.challenge="Request a different card without the model.";
+  if(informationGap && t.role==="speak") {
+   action+=" Give the speaker a card hidden from the listener. Ask for a description without naming it. The listener chooses from the displayed cards and asks for one clarification if needed. Swap roles.";
+   rendered.studentAction="Describe the hidden card, identify it from the description, then swap roles.";
+   rendered.checkForUnderstanding="Check whether the listener selects the intended card and uses the clarification.";
+  }
+  if(informationGap && t.role==="assess") {
+   action="Give the speaker a hidden card. Ask for "+(level==="high" ? "a paraphrase" : "a description")+" without its name. The listener selects the matching card and asks for clarification if needed. Record the first choice and whether clarification resolves it.";
+   rendered.studentAction="Describe or identify the hidden card, then exchange roles.";
+   rendered.checkForUnderstanding="Record accurate identification and successful clarification for each learner.";
+  }
   add({id:"activity-"+i,patternId:t.d.id,title:t.d.catalogue.name,purpose:t.role,teacherAction:action,
    studentAction:rendered.studentAction,checkForUnderstanding:rendered.checkForUnderstanding,
    support:rendered.support,challenge:rendered.challenge,tool:toolFor(t.d,t.minutes)},t.minutes);

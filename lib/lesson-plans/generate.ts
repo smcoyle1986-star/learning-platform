@@ -815,6 +815,7 @@ export function buildLessonPlanDraft(
   const base = buildLegacyLessonPlanDraft(lesson, level, variant, preferences);
   const tools = stages.flatMap(s => s.tool ? [s.tool] : []);
   return { ...base, preferences, stages, recommendedTools:tools,
+    provenance: { contentSchema: 1, generator: "2j.1", activityLibrary: "1", educationalRules: "1", progression: "1" },
     recommendedGames:tools.filter(t=>t.kind==="game").map(t=>t.label).join(" · "),
     recommendedWorksheets:tools.filter(t=>t.kind==="worksheet").map(t=>t.label).join(" · "),
     objective: preferences.project?.kind === "visit"
@@ -823,6 +824,9 @@ export function buildLessonPlanDraft(
       ? "Learners will independently segment and blend the confirmed words for " + preferences.phonicsSound + "."
       : preferences.targetLanguage
       ? "Learners will independently use the confirmed model for " + preferences.targetLanguage + " in an exchange."
+      : preferences.skillFocus === "speaking" && ["secondary","adult"].includes(preferences.ageGroup) &&
+        level!=="beginner" && !preferences.project && lesson.cards.filter(c=>!preferences.selectedCardIds || preferences.selectedCardIds.includes(c.id)).length>=2
+      ? "Learners will describe a hidden card so a listener can identify it and resolve a clarification."
       : preferences.skillFocus === "speaking"
       ? level==="beginner" && preferences.ageGroup==="adult" ? "Learners will request a card and respond to a partner's request."
         : level==="beginner" ? "Learners will answer a card question aloud so a listener can identify the word."

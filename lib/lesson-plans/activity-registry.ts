@@ -1,4 +1,5 @@
 import catalogue from "./catalogue.json";
+import resources from "./resource-contracts.json";
 import { responseDemand } from "./activity-adaptations";
 import type { LessonCard } from "../lessons/types";
 import type { LessonLevel, LessonPlanPreferences } from "./types";
@@ -75,14 +76,16 @@ const contracts: Record<string, Contract> = {
  W12:["speak",["apply","speak"],["private"]],
 };
 export type ActivityDefinition = {
- id:string; catalogue:typeof catalogue[number]; mode:Mode; functions:readonly StageFunction[];
+ id:string; resourceKind:"classroom"|"game"|"worksheet"|"offline"; resourceId:string; resourceSkills:readonly string[]; requestedResourceSkills:readonly string[]; catalogue:typeof catalogue[number]; mode:Mode; functions:readonly StageFunction[];
  requirements:readonly Requirement[];
  preparation:"ready"|"confirmed"|"additional";
 };
 export const activityRegistry: ReadonlyMap<string,ActivityDefinition> = new Map(catalogue.map(p=>{
  const [mode,functions,requirements]=contracts[p.id];
  const preparation = requirements.some(r=>["question","categories","contrast","descriptions","statements","context","labels","sequence","clues"].includes(r)) ? "additional" : requirements.includes("target") || requirements.includes("phonics") ? "confirmed" : "ready";
- return [p.id,{id:p.id,catalogue:p,mode,functions,requirements,preparation}];
+ const resource=resources[p.id as keyof typeof resources];
+ if (!resource || !functions) throw new Error("Missing activity contract: "+p.id);
+ return [p.id,{id:p.id,resourceKind:resource.kind as ActivityDefinition["resourceKind"],resourceId:resource.id,resourceSkills:resource.skills,requestedResourceSkills:resource.requestedSkills,catalogue:p,mode,functions,requirements,preparation}];
 }));
 export function checkRequirements(d:ActivityDefinition,cards:LessonCard[],p:LessonPlanPreferences):string[] {
  const image=(c:LessonCard)=>Boolean(c.image || c.image_id || c.creator_image_id);

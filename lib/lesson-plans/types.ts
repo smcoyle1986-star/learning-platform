@@ -84,7 +84,16 @@ export type LessonPlanSectionKey =
   | "assessment"
   | "notes";
 
+export type LessonProvenance = {
+  contentSchema: number;
+  generator: string;
+  activityLibrary: string;
+  educationalRules: string;
+  progression: string;
+};
+
 export type LessonPlanDraft = {
+  provenance?: LessonProvenance;
   manuallyEdited?: boolean;
   legacyNarrative?: Partial<Record<LessonPlanSectionKey, string>>;
   selectedLessonId: string | null;

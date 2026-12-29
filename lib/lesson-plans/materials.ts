@@ -1,9 +1,15 @@
 import type { LessonRecord } from "../lessons/types";
 import type { LessonPlanPreferences, LessonPlanStage } from "./types";
+import { activityRegistry } from "./activity-registry";
 
 export function lessonMaterials(lesson:LessonRecord,p:LessonPlanPreferences,stages:LessonPlanStage[]):string {
  const lines=["Before class: Open the selected lesson in Classroom and check the display."];
  const ids=new Set(stages.map(s=>s.patternId));
+ const definitions=stages.flatMap(s=>s.patternId ? [activityRegistry.get(s.patternId)].filter(d=>d!==undefined) : []);
+ if(definitions.some(d=>d.requirements.includes("print") || d.resourceKind==="offline"))
+  lines.push("Print and prepare the selected cards before class.");
+ if(definitions.some(d=>d.mode==="speak" && d.resourceKind==="classroom"))
+  lines.push("For card handovers or hidden card tasks, prepare a second set of printed cards. For visible choices, use the shared display.");
  if(stages.some(s=>s.tool?.kind==="worksheet")) lines.push("Prepare the requested worksheets and writing materials.");
  if(stages.some(s=>s.tool?.kind==="offline")) lines.push("Prepare the printed cards required by the selected activity.");
  if(["writing","reading","phonics"].includes(p.skillFocus) || ids.has("C18")) lines.push("Provide paper and pencils.");

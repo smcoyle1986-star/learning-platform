@@ -180,3 +180,18 @@ test("age and proficiency change actual spoken demands",()=>{
  assert(adult.at(-1)!.teacherAction.includes("request a card"));
  assert(high.at(-1)!.teacherAction.includes("paraphrase"));
 });
+
+test("resource contracts preserve stable identifiers and access gates",()=>{
+ const game=activityRegistry.get("G06")!;
+ assert.equal(game.resourceKind,"game");
+ assert.equal(game.resourceId,"spin-and-speak");
+ assert(game.resourceSkills.includes("grammar"));
+ assert.equal(eligibilityReason(game,lesson.cards,defaults,"middle",{...access,game:()=>false}),"Game access");
+ for(const d of activityRegistry.values()) assert(d.resourceId && d.resourceKind);
+});
+
+test("older speakers exchange information and assess the listener's choice",()=>{
+ const stages=assembleStages(lesson,"high",0,{...defaults,ageGroup:"adult",skillFocus:"speaking",durationMinutes:40},access);
+ assert(stages.some(s=>s.teacherAction.includes("hidden from the listener")));
+ assert(stages.at(-1)!.checkForUnderstanding.includes("identification"));
+});
