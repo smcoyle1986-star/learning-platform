@@ -71,7 +71,9 @@ export function prepareGrammarPreferences(p:LessonPlanPreferences,cards:LessonCa
   if(input.decisions[preview.model.id]!=="include") throw new Error("Include the example card, or choose another example card.");
   const included=selected.filter(c=>input.decisions[c.id]==="include");
   if(!included.length) throw new Error("Confirm at least one card for grammar practice.");
-  return {...p,targetLanguage:input.question.trim()||input.answer.trim(),
+  const reference=patternText(input.question.trim() ? {...input,answer:""} : {...input,question:""}).text
+    .replaceAll("{word}",()=>preview.model!.word);
+  return {...p,targetLanguage:reference,
     confirmedExample:preview.examples.find(e=>e.card.id===preview.model!.id)!.text,
     substitutionModel:preview.slot,confirmedWords:included.map(c=>c.word)};
 }

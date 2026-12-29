@@ -6,6 +6,9 @@ import { DEFAULT_LESSON_PLAN_PREFERENCES as defaults } from "./types";
 import { assembleStages } from "./engine";
 import { lessonMaterials } from "./materials";
 import type { LessonCard } from "../lessons/types";
+import { makePlanSnapshot, openPlanSnapshot } from "./saved";
+import { buildLessonPlanDraft } from "./generate";
+import { validateSnapshot } from "./validate-snapshot";
 
 const access={game:()=>true,worksheet:()=>true,printable:true};
 const cases=[
@@ -33,8 +36,23 @@ test("reported Food input accepts deliberate spaces without changing answers",()
  const input:GrammarInput={question:"do you like     ?",answer:"yes, i do / no, i don't",decisions:{"0":"include","1":"include","2":"exclude"}};
  const p=prepareGrammarPreferences({...defaults,durationMinutes:30 as const,targetLanguage:"",grammarInput:input},cards);
  assert.equal(p.confirmedExample,"do you like apple? yes, i do / no, i don't");
+ assert.equal(p.targetLanguage,"do you like apple?");
  assert.deepEqual(p.confirmedWords,["apple","banana"]);
  assert(assembleStages({id:"food",name:"Food",cards},"beginner",0,p,access).length);
+});
+test("saved grammar snapshots reopen unchanged without regeneration",()=>{
+ const lesson={id:"saved",name:"Food",cards:[{id:"a",word:"bread"},{id:"b",word:"rice"}]};
+ const prefs=prepareGrammarPreferences({...defaults,durationMinutes:30,targetLanguage:"",
+  grammarInput:{question:"Do you like ___?",answer:"Yes, I do. / No, I don't.",decisions:{a:"include",b:"include"}}},lesson.cards);
+ const draft=buildLessonPlanDraft(lesson,"beginner",0,prefs,access);
+ draft.notes="Teacher notes";
+ const snapshot=makePlanSnapshot(lesson,draft);
+ assert(validateSnapshot(snapshot));
+ const opened=openPlanSnapshot({id:"plan",name:"Food",revision:1,snapshot_version:1,generator_version:"older",
+  created_at:"",updated_at:"",snapshot});
+ assert.deepEqual(opened.stages,draft.stages);
+ assert.deepEqual(opened.preferences,draft.preferences);
+ assert.equal(opened.notes,"Teacher notes");
 });
 test("repeated blanks use the same literal word, and require confirmation",()=>{
  const cards:LessonCard[]=[{id:"a",word:"bread"},{id:"b",word:"rice"}];
