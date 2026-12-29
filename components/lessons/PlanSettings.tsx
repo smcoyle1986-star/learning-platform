@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { BookOpen, ChevronDown, Clock, GraduationCap, Settings2, Users } from "lucide-react";
 import type { LessonRecord } from "@/lib/lessons/types";
 import type { LessonLevel, LessonPlanPreferences } from "@/lib/lesson-plans/types";
@@ -20,19 +21,38 @@ export const formatNames = {individual:"Individual","small-group":"Small group",
 export const skillNames = {balanced:"All skills",speaking:"Speaking",listening:"Listening",reading:"Reading",writing:"Writing",phonics:"Phonics"};
 export function planSummary(p:LessonPlanPreferences, l:LessonLevel) {
   return [p.durationMinutes+" min",ageNames[p.ageGroup],levelNames[l],
-    p.purpose==="teach"?"Teach new content":p.purpose==="practice"?"Practise":"Review",
+    p.targetLanguage
+      ? (p.purpose==="teach"?"Teach grammar":p.purpose==="practice"?"Practise grammar":"Review grammar")
+      : p.skillFocus==="phonics"
+      ? (p.purpose==="teach"?"Teach phonics":p.purpose==="practice"?"Practise phonics":"Review phonics")
+      : (p.purpose==="teach"?"Teach new words":p.purpose==="practice"?"Practise vocabulary":"Review vocabulary"),
     formatNames[p.classFormat],skillNames[p.skillFocus],
     ...(p.gameCount?[p.gameCount+" game"+(p.gameCount===1?"":"s")]:[]),
     ...(p.worksheetCount?[p.worksheetCount+" worksheet"+(p.worksheetCount===1?"":"s")]:[])].join(" · ");
 }
 export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level,onLevel,update,generate,loading,canGenerate,guest}:Props) {
   const lesson=lessons.find(l=>l.id===lessonId);
-  const section=(name:string,summary:string,children:React.ReactNode)=><details className="border-t border-[#d1dfcb] py-2">
+  const targets=useRef<HTMLDetailsElement>(null);
+  const mode=p.skillFocus==="phonics"?"phonics":p.targetLanguage!==undefined?"grammar":"vocabulary";
+  useEffect(()=>{if(mode!=="vocabulary" && targets.current) targets.current.open=true;},[mode]);
+  function changeMode(value:string) {
+    if(value==="grammar") {
+      if(p.skillFocus==="phonics") update("skillFocus","balanced");
+      update("targetLanguage",p.targetLanguage??"");
+    } else if(value==="phonics") {
+      update("targetLanguage",undefined);
+      update("skillFocus","phonics");
+    } else {
+      update("targetLanguage",undefined);
+      if(p.skillFocus==="phonics") update("skillFocus","balanced");
+    }
+  }
+  const section=(name:string,summary:string,children:React.ReactNode)=><details ref={name==="Grammar & phonics"?targets:undefined} className="border-t border-[#d1dfcb] py-2">
     <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg py-1 font-semibold text-[#40533b]">
       <span>{name}<small className="block text-xs font-normal text-[#667562]">{summary}</small></span><ChevronDown size={16} className="shrink-0"/>
     </summary><div className="space-y-3 pt-3">{children}</div>
   </details>;
-  const generateButton=<button type="button" className="btn btn-primary w-full" disabled={!canGenerate} onClick={generate}><Settings2 size={16}/>Generate Lesson Plan</button>;
+  const generateButton=<button type="button" className="btn btn-primary w-full" disabled={!canGenerate || (mode==="grammar" && !p.targetLanguage?.trim())} onClick={generate}><Settings2 size={16}/>Generate Lesson Plan</button>;
   return <div className="space-y-3">
     {generateButton}
     <label className={label}><span className="flex items-center gap-2"><BookOpen size={16}/>Lesson topic</span>
@@ -51,6 +71,11 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
         <select className={field} value={level} onChange={e=>onLevel(e.target.value as LessonLevel)}>
           {Object.entries(levelNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
     </div>
+    <label className={label}>Lesson type
+      <select className={field} value={mode} onChange={e=>changeMode(e.target.value)}>
+        <option value="vocabulary">Vocabulary</option><option value="grammar">Grammar</option><option value="phonics">Phonics</option>
+      </select>
+    </label>
     <label className={label}>Lesson goal
       <select className={field} value={p.purpose} onChange={e=>update("purpose",e.target.value as typeof p.purpose)}>
         {Object.entries(p.targetLanguage ? {teach:"Teach a grammar pattern",practice:"Practise grammar",review:"Review grammar"} : p.skillFocus==="phonics" ? {teach:"Teach a sound",practice:"Practise phonics",review:"Review phonics"} : {teach:"Teach new words",practice:"Practise vocabulary",review:"Review vocabulary"}).map(([k,v])=><option key={k} value={k}>{v}</option>)}
@@ -60,7 +85,11 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
         {[30,40,50,60,90,120].map(n=><option key={n} value={n}>{n} minutes</option>)}</select></label>
     {section("Class & skills",formatNames[p.classFormat]+" · "+skillNames[p.skillFocus],<>
       <label className={label}>Class format<select className={field} value={p.classFormat} onChange={e=>update("classFormat",e.target.value as typeof p.classFormat)}>{Object.entries(formatNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-      <label className={label}>Skill focus<select className={field} value={p.skillFocus} onChange={e=>update("skillFocus",e.target.value as typeof p.skillFocus)}>{Object.entries(skillNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+      <label className={label}>Skill focus<select className={field} value={p.skillFocus} onChange={e=>{
+        const skill=e.target.value as typeof p.skillFocus;
+        if(skill==="phonics") update("targetLanguage",undefined);
+        update("skillFocus",skill);
+      }}>{Object.entries(skillNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label className={label}>Student count<input type="number" min={1} className={field} value={p.studentCount??""} onChange={e=>update("studentCount",e.target.value?Math.max(1,Math.floor(Number(e.target.value))):undefined)}/></label>
       <label className={label}>Support<select className={field} value={p.supportLevel} onChange={e=>update("supportLevel",e.target.value as typeof p.supportLevel)}><option value="high">More support</option><option value="standard">Standard</option><option value="challenge">More challenge</option></select></label>
     </>)}
@@ -69,9 +98,9 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
       {guest&&<p className="text-xs text-[#52634b]">Games and worksheets with your cards require eligible account access.</p>}
     </>)}
     {section("Grammar & phonics",p.targetLanguage?"Grammar: "+p.targetLanguage:p.skillFocus==="phonics"?"Phonics selected":"Optional targets",<>
-      <label className={label}>Grammar target<input className={field} value={p.targetLanguage??""} placeholder="e.g. Can you…?" onChange={e=>update("targetLanguage",e.target.value)}/></label>
-      {p.targetLanguage&&<>
-        <label className={label}>Confirmed example<input className={field} value={p.confirmedExample??""} onChange={e=>update("confirmedExample",e.target.value)}/></label>
+      {mode==="grammar"&&<label className={label}>Grammar target<input className={field} value={p.targetLanguage??""} placeholder="e.g. Can you…?" onChange={e=>update("targetLanguage",e.target.value)}/><span className="block text-xs font-normal">Enter the pattern students will practise.</span></label>}
+      {mode==="grammar"&&<>
+        <label className={label}>Complete example<input className={field} value={p.confirmedExample??""} onChange={e=>update("confirmedExample",e.target.value)}/></label>
         <label className={label}>Example with a word slot (optional)<input className={field} placeholder="Can you {word}?" value={p.substitutionModel??""} onChange={e=>update("substitutionModel",e.target.value)}/></label>
       </>}
       {p.skillFocus==="phonics"&&<label className={label}>Confirmed sound and spelling<input className={field} value={p.phonicsSound??""} onChange={e=>update("phonicsSound",e.target.value)}/></label>}

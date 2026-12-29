@@ -821,9 +821,9 @@ export function buildLessonPlanDraft(
     objective: preferences.project?.kind === "visit"
       ? "Learners will recommend a venue and support the choice with a supplied fact that fits the visitor constraint."
       : preferences.skillFocus === "phonics"
-      ? "Learners will independently segment and blend the confirmed words for " + preferences.phonicsSound + "."
+      ? "Students will independently segment and blend the confirmed words for " + preferences.phonicsSound + "."
       : preferences.targetLanguage
-      ? "Learners will independently use the confirmed model for " + preferences.targetLanguage + " in an exchange."
+      ? "Students will independently use the confirmed model for " + preferences.targetLanguage + " in an exchange."
       : preferences.skillFocus === "speaking" && ["secondary","adult"].includes(preferences.ageGroup) &&
         level!=="beginner" && Boolean(access?.printable) && !preferences.project && lesson.cards.filter(c=>!preferences.selectedCardIds || preferences.selectedCardIds.includes(c.id)).length>=2
       ? "Learners will describe a hidden card so a listener can identify it and ask for clarification."
@@ -838,7 +838,7 @@ export function buildLessonPlanDraft(
       ? "Learners will independently spell a selected word after hearing it."
       : preferences.skillFocus === "reading"
       ? "Learners will read a selected written word and identify its meaning without hearing it first."
-      : "Learners will identify the meaning of selected " + lesson.name + " words independently.",
+      : "Students will independently identify the meanings of the selected vocabulary.",
     materials: lessonMaterials(lesson,preferences,stages),
     schedule:stages.map(stageSummary).join("\n"),
     warmUp:stages[0].teacherAction,

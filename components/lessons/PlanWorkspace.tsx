@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronDown, Download, FileText, Gamepad2, Layers, Pencil, RefreshCw, School, Undo2, X } from "lucide-react";
 import type { LessonRecord } from "@/lib/lessons/types";
 import type { LessonPlanDraft, LessonPlanStage, LessonToolRecommendation } from "@/lib/lesson-plans/types";
+import { activityDisplayName } from "@/lib/lesson-plans/display";
 import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
 
 type EditKey = "title"|"teacherAction"|"studentAction"|"checkForUnderstanding"|"support"|"challenge";
@@ -36,10 +37,10 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,updateS
   },[modalOpen]);
   function close(){setEdit(null);setSectionEdit(null);}
   function startEdit(stage:LessonPlanStage){
-    setEdit({stage,values:Object.fromEntries(keys.map(k=>[k,stage[k]??""])) as Record<EditKey,string>});
+    setEdit({stage,values:Object.fromEntries(keys.map(k=>[k,k==="title"?activityDisplayName(stage):stage[k]??""])) as Record<EditKey,string>});
   }
   function save(){
-    if(edit) for(const key of keys) if((edit.stage[key]??"")!==edit.values[key]) updateStage(edit.stage.id,key,edit.values[key]);
+    if(edit) for(const key of keys) if((key==="title"?activityDisplayName(edit.stage):edit.stage[key]??"")!==edit.values[key]) updateStage(edit.stage.id,key,edit.values[key]);
     if(sectionEdit) update(sectionEdit.key,sectionEdit.value);
     close();
   }
@@ -82,7 +83,7 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,updateS
         {tab==="Lesson Plan"&&<>
           <div className={panel}>
             <div className="flex items-center justify-between"><h3 className="font-bold">Before class</h3><button className="text-xs font-semibold text-[#456c3b] underline" onClick={()=>setTab("Preparation")}>View preparation</button></div>
-            <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-[#52634b]">{draft.materials}</p>
+            <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-[#52634b]">{draft.materials.replace(/^Before class:\s*/i,"")}</p>
           </div>
           {(grammar||phonics)&&<div className={panel}><h3 className="font-bold">{phonics?"Phonics target":"Grammar target"}</h3>
             <p className="mt-1 text-sm">{phonics?draft.preferences.phonicsSound:grammar}</p>
@@ -98,7 +99,7 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,updateS
                 <div className="flex flex-wrap items-center gap-2 px-3 py-2">
                   <button className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-expanded={expanded.has(stage.id)} onClick={()=>toggle(stage.id)}>
                     <ChevronDown size={17} className={expanded.has(stage.id)?"rotate-180":""}/>
-                    <span><span className="block text-xs font-semibold text-[#60705d]">{stage.time}</span><span className="font-bold">{stage.title}{draft.stages.filter(s=>s.title===stage.title).length>1 ? ` · ${draft.stages.filter(s=>s.title===stage.title).findIndex(s=>s.id===stage.id)+1}` : ""}</span></span>
+                    <span><span className="block text-xs font-semibold text-[#60705d]">{stage.time}</span><span className="font-bold">{activityDisplayName(stage)}{draft.stages.filter(s=>activityDisplayName(s)===activityDisplayName(stage)).length>1 ? ` · ${draft.stages.filter(s=>activityDisplayName(s)===activityDisplayName(stage)).findIndex(s=>s.id===stage.id)+1}` : ""}</span></span>
                   </button>
                   <button className={small} onClick={()=>startEdit(stage)}><Pencil size={14}/>Edit</button>
                   <button className={small} onClick={()=>replaceActivity(stage.id)}><RefreshCw size={14}/>Replace</button>

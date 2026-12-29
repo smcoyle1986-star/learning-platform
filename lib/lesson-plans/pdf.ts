@@ -1,4 +1,5 @@
 import { LessonRecord } from "@/lib/lessons/types";
+import { activityDisplayName } from "@/lib/lesson-plans/display";
 import { launchPdfBrowser } from "@/lib/pdf/browser";
 import {
   DEFAULT_LESSON_PLAN_PREFERENCES,
@@ -189,7 +190,7 @@ function buildLessonPlanPdfHtml(lesson: LessonRecord, draft: LessonPlanDraft) {
       <div class="stage-top">
         <div>
           <div class="stage-time">${escapeHtml(stage.time)}</div>
-          <h2 class="stage-title">${escapeHtml(stage.title)}</h2>
+          <h2 class="stage-title">${escapeHtml(activityDisplayName(stage))}</h2>
         </div>
         ${
           stage.tool
@@ -762,7 +763,7 @@ function buildLessonPlanPdfHtml(lesson: LessonRecord, draft: LessonPlanDraft) {
                     (stage) => `
                       <div class="timeline-row">
                         <div class="timeline-time">${escapeHtml(stage.time)}</div>
-                        <div class="timeline-name">${escapeHtml(stage.title)}</div>
+                        <div class="timeline-name">${escapeHtml(activityDisplayName(stage))}</div>
                         <div class="timeline-purpose">${escapeHtml(clampText(stage.purpose || stage.teacherAction, 115))}</div>
                         <div class="timeline-tool">${escapeHtml(stage.tool?.label ?? "Teaching")}</div>
                       </div>
