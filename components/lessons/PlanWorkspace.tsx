@@ -10,7 +10,7 @@ import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageIma
 type EditKey = "title"|"teacherAction"|"studentAction"|"checkForUnderstanding"|"support"|"challenge";
 type DraftKey = "title"|"focus"|"objective"|"materials"|"assessment"|"notes";
 type Props = {
-  chooseVocabulary:()=>void; draft:LessonPlanDraft; lesson:LessonRecord|null; guest:boolean; summary:string;
+  chooseVocabulary:()=>void; startPlan:()=>void; draft:LessonPlanDraft; lesson:LessonRecord|null; guest:boolean; summary:string;
   update:<K extends DraftKey>(key:K,value:LessonPlanDraft[K])=>void;
   saveActivity:(id:string,values:Record<EditKey,string>)=>Promise<void>; replaceActivity:(id:string)=>void;
   guestActivity:()=>void; savePlan:()=>void; premium:boolean;
@@ -23,7 +23,7 @@ const keys:EditKey[]=["title","teacherAction","studentAction","checkForUnderstan
 const small="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d7e2d2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#40583d] hover:bg-[#edf5e8] focus-visible:outline-2 focus-visible:outline-[#648a55]";
 const panel="rounded-2xl border border-[#dce4d8] bg-white p-4 shadow-sm";
 
-export default function PlanWorkspace({chooseVocabulary,draft,lesson,guest,summary,update,saveActivity,replaceActivity,guestActivity,savePlan,premium,exportPdf,exporting,pdfError,undo,clear,openFlashcards,openClassroom,openPrintables,openResource}:Props) {
+export default function PlanWorkspace({chooseVocabulary,startPlan,draft,lesson,guest,summary,update,saveActivity,replaceActivity,guestActivity,savePlan,premium,exportPdf,exporting,pdfError,undo,clear,openFlashcards,openClassroom,openPrintables,openResource}:Props) {
   const [tab,setTab]=useState("Lesson Plan");
   const [expanded,setExpanded]=useState<Set<string>>(new Set());
   const [edit,setEdit]=useState<{stage:LessonPlanStage; values:Record<EditKey,string>}|null>(null);
@@ -87,7 +87,7 @@ export default function PlanWorkspace({chooseVocabulary,draft,lesson,guest,summa
     {!hasPlan?<div className={panel}><h3 className="font-bold">{draft.legacyNarrative ? "Previous draft" : "Start a lesson plan"}</h3>
       {draft.legacyNarrative ? <div className="space-y-2">{Object.entries(draft.legacyNarrative).map(([k,v])=><p key={k} className="whitespace-pre-wrap text-sm"><strong>{k}: </strong>{v}</p>)}
         {(["title","focus","objective","materials","assessment","notes"] as const).map(k=>draft[k]&&<div key={k}><button className={small} onClick={()=>editSection(k)}>Edit {k}</button><p className="whitespace-pre-wrap text-sm">{draft[k]}</p></div>)}</div>
-        : <><p className="mt-1 text-sm text-[#60705d]">Choose vocabulary to start your lesson.</p><button className="btn btn-primary mt-3" onClick={chooseVocabulary}><BookOpen size={16}/>Choose vocabulary</button></>}</div>:<>
+        : lesson ? <><p className="mt-1 text-sm text-[#60705d]">{lesson.name} · {lesson.cards.length} cards selected</p><div className="mt-3 flex flex-wrap gap-2"><button className="btn btn-primary" onClick={startPlan}>Generate Lesson Plan</button><button className="btn btn-secondary" onClick={chooseVocabulary}>Change vocabulary</button></div></> : <><p className="mt-1 text-sm text-[#60705d]">Choose vocabulary to start your lesson.</p><button className="btn btn-primary mt-3" onClick={chooseVocabulary}><BookOpen size={16}/>Choose vocabulary</button></>}</div>:<>
       <div className="flex flex-wrap gap-1 border-b border-[#d7e2d2]" role="tablist" aria-label="Lesson workspace">
         {["Lesson Plan","Preparation","Vocabulary","Teacher Notes"].map(t=><button key={t} role="tab" aria-selected={tab===t} onClick={()=>setTab(t)} className={`rounded-t-xl px-3 py-2 text-sm font-semibold ${tab===t?"border-b-2 border-[#527b43] bg-white text-[#40583d]":"text-[#60705d] hover:bg-[#edf5e8]"}`}>{t}</button>)}
       </div>

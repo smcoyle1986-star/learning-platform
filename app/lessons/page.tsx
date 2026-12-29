@@ -473,7 +473,7 @@ export default function LessonsPage() {
             {alternativeDurations.map(n=><button key={n} className="rounded-lg border border-amber-300 bg-white px-2 py-1 font-semibold" onClick={()=>{updatePreference("durationMinutes",n as LessonPlanPreferences["durationMinutes"]);setAlternativeDurations([]);}}>{n} min</button>)}
           </div>}
         </div>}
-        <PlanWorkspace chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
+        <PlanWorkspace startPlan={()=>{if(settings.targetLanguage!==undefined && !settings.targetLanguage.trim()){setSettingsOpen(true);return;}generatePlan();}} chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
           saveActivity={saveActivity} replaceActivity={id=>void replaceActivity(id)}
           guestActivity={()=>setGuestPrompt(true)} premium={Boolean(billing.access?.isPremium)}
           savePlan={()=>{setSaveNotice("");setSaveMode(draft.savedPlan?"update":"new");}} summary={planSummary(draft.preferences,draft.level)}
