@@ -16,6 +16,7 @@ export type LessonSupportLevel = "high" | "standard" | "challenge";
 
 export type LessonPlanPreferences = {
   studentCount?: number;
+  stressContrastConfirmed?: boolean;
   /** Literal {word} slot in the teacher's complete model. */
   substitutionModel?: string;
   selectedCardIds?: string[];

@@ -211,9 +211,10 @@ export default function LessonsPage() {
       setDraft(current => ({ ...current, preferences: nextPreferences }));
       return;
     }
-    if (key === "targetLanguage" || key === "confirmedExample" || key === "confirmedWords" || key === "phonicsSound" || key === "studentCount" || key === "substitutionModel" || key === "selectedCardIds" || key === "project" || key === "activityInputs" || key === "preferredActivityId") {
+    if (key === "targetLanguage" || key === "confirmedExample" || key === "confirmedWords" || key === "phonicsSound" || key === "studentCount" || key === "substitutionModel" || key === "selectedCardIds" || key === "project" || key === "activityInputs" || key === "preferredActivityId" || key === "stressContrastConfirmed") {
       setDraft(current => ({ ...current, preferences: {
         ...nextPreferences,
+        ...(key === "selectedCardIds" || key === "preferredActivityId" ? {stressContrastConfirmed:false} : {}),
         ...(key === "targetLanguage" || key === "confirmedExample" || key === "phonicsSound" || key === "substitutionModel" ? {confirmedWords: []} : {})
       } }));
       return;
@@ -720,6 +721,10 @@ export default function LessonsPage() {
                       </select>
                     </label>
                     <p>Provide only the inputs required by the chosen activity. Games and worksheets also require a requested count and access.</p>
+                    {draft.preferences.preferredActivityId==="C07" && <label className="block mt-2">
+                      <input type="checkbox" checked={Boolean(draft.preferences.stressContrastConfirmed)} onChange={e=>updatePreference("stressContrastConfirmed",e.target.checked)} />
+                      {" "}I confirm the selected words have contrasting stress patterns.
+                    </label>}
                     {draft.preferences.preferredActivityId && activityRegistry.get(draft.preferences.preferredActivityId)?.requirements
                       .filter((r): r is keyof NonNullable<LessonPlanPreferences["activityInputs"]> =>
                         ["question","categories","contrast","descriptions","statements","context","labels","sequence","clues"].includes(r))

@@ -3,7 +3,7 @@ import type { LessonLevel } from "./types";
 // These prompts extend the original procedure at the point of response.
 export const responseDemands:Record<string,readonly [string,string,string]> = {
  C01:["Offer two pictures after saying the word.","Say the word before learners search independently.","Hide the labels and ask learners to identify the picture without a second cue."],
- C02:["Echo the teacher's pronunciation once.","Listen to the repeated word, then say it without the model.","Compare two spoken attempts and correct stress if needed."],
+ C02:["Echo the teacher's pronunciation once.","Listen to the repeated word, then say it without the model.","Compare two spoken attempts and correct unclear pronunciation if needed."],
  C03:["Use clearly different spoken alternatives.","Pause before revealing the label; ask which alternative matched.","Ask learners to explain which sound distinguished the alternatives."],
  C04:["Offer the first sound after a pause.","Wait for recall before offering a cue.","Ask learners to recall and explain the word without a cue."],
  C05:["Offer two possible meanings orally.","Ask for the meaning before revealing the picture.","Ask learners to explain the meaning in their own words before checking."],

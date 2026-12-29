@@ -1,3 +1,4 @@
+import { lessonMaterials } from "./materials";
 import { assembleStages, type ResourceAccess } from "./engine";
 import { LessonRecord } from "@/lib/lessons/types";
 import {
@@ -823,7 +824,8 @@ export function buildLessonPlanDraft(
       : preferences.targetLanguage
       ? "Learners will independently use the confirmed model for " + preferences.targetLanguage + " in an exchange."
       : preferences.skillFocus === "speaking"
-      ? level==="beginner" ? "Learners will answer a card question aloud so a listener can identify the word."
+      ? level==="beginner" && preferences.ageGroup==="adult" ? "Learners will request a card and respond to a partner's request."
+        : level==="beginner" ? "Learners will answer a card question aloud so a listener can identify the word."
         : level==="middle" ? "Learners will explain a selected word so a listener can identify it."
         : "Learners will paraphrase a selected word and clarify its meaning when a listener asks."
       : preferences.skillFocus === "listening"
@@ -833,7 +835,7 @@ export function buildLessonPlanDraft(
       : preferences.skillFocus === "reading"
       ? "Learners will read a selected written word and identify its meaning without hearing it first."
       : "Learners will identify the meaning of selected " + lesson.name + " words independently.",
-    materials: "Classendo lesson tray and Classroom display. Prepare requested worksheets and writing materials before class.",
+    materials: lessonMaterials(lesson,preferences,stages),
     schedule:stages.map(stageSummary).join("\n"),
     warmUp:stages[0].teacherAction,
     guidedPractice:stages[1]?.teacherAction ?? "",

@@ -22,7 +22,7 @@ const contracts: Record<string, Contract> = {
  C10:["move",["listen","recognise"],["image"]],
  C11:["sort",["apply","speak"],["categories"]],
  C12:["speak",["speak","apply"],["image","adjective","contrast"]],
- C13:["speak",["speak","grammar","read"],["question"]],
+ C13:["speak",["speak","grammar","read","model"],["question"]],
  C14:["speak",["speak","apply"],["private","clues"]],
  C15:["speak",["grammar","model"],["target"]],
  C16:["listen",["listen","assess"],["image","statements"]],
@@ -108,43 +108,43 @@ export function checkRequirements(d:ActivityDefinition,cards:LessonCard[],p:Less
 export function renderActivity(d:ActivityDefinition,cards:LessonCard[],p:LessonPlanPreferences,level:LessonLevel):{
  teacherAction:string; studentAction:string; checkForUnderstanding:string; support:string; challenge:string;
 } {
- const labels=cards.map(c=>c.word).join(", ");
  const inputs=p.activityInputs ?? {};
  const supplied=Object.entries(inputs).filter(([k,v])=>d.requirements.includes(k as Requirement) && typeof v==="string" && v.trim()).map(([k,v])=>k+": "+v).join(" · ");
  // The original procedure is always the first instruction. Adaptations never replace it.
- const procedure=d.id==="C19" && ["writing","listening"].includes(p.skillFocus)
+ const procedure=p.ageGroup==="early-years" && d.id==="C02"
+   ? "Cover the label. Show the picture, say the word naturally and ask children to echo and point."
+   : d.id==="C19" && ["writing","listening"].includes(p.skillFocus)
    ? "Use a small sample one card at a time. Keep the labels hidden, say the word and record each learner's response before revealing."
    : d.catalogue.steps;
- const question = inputs.question || (p.targetLanguage && p.confirmedExample ? "Use the question in this complete model: "+p.confirmedExample : "") || (level==="beginner"
+ const question = (p.ageGroup==="early-years" ? "What is it? Show the picture and accept a spoken word." : "") || inputs.question || (p.targetLanguage && p.confirmedExample ? "Use the question in the language reference in Materials." : "") || (p.ageGroup==="adult" && level==="beginner" ? "Which card do you need? Ask the learner to point and say ‘This one, please.’" : level==="beginner"
    ? "What word is on the card?"
    : level==="middle" ? "Can you describe the word so your partner can identify it?"
    : "How can you explain the word without naming it, and what detail helped you identify it?");
  const demand=p.ageGroup==="early-years" && ["C13","C21"].includes(d.id)
    ? "Model a short spoken turn, then invite a spoken or pointing response."
+   : p.ageGroup==="adult" && level==="beginner" && d.id==="C13"
+   ? "Model ‘Which card do you need?’ and ‘This one, please’ while pointing. Swap roles."
    : responseDemand(d.id,level);
- const waiting:Record<Mode,string>={
-  observe:"Watch the board and track the matched pair.",
-  listen:"Listen to every cue before signalling a response.",
-  point:"Point or signal a choice before the active learner reveals it.",
-  recall:"Recall the answer silently before the active learner responds.",
-  read:"Read the displayed text before the active learner answers.",
-  speak:"Listen for the answer and identify the card before the next turn.",
-  write:"Write an individual response before the label is revealed.",
-  sort:"Decide on a placement before the active learner places the card.",
-  move:"Use a seated gesture or signal while the active learner demonstrates."
- };
  const format=p.classFormat==="individual"
    ? (d.mode==="speak" || d.requirements.includes("private") ? "The teacher takes the other role." : "")
    : p.classFormat==="small-group"
-   ? "Rotate the active role after each turn."
-   : waiting[d.mode];
+   ? (d.mode==="speak" || d.mode==="sort" ? "Swap the active role after each turn." : "")
+   : d.mode==="speak" ? "Have listeners report the answer before the next speaker."
+   : d.mode==="write" ? "Collect an individual response from everyone."
+   : d.mode==="point" || d.mode==="move" ? "Take a signal from everyone before revealing."
+   : "";
  const age=p.ageGroup==="early-years" ? "Keep responses oral, by pointing or by gesture." : "";
- const check=d.catalogue.assessment;
+ const check=d.id==="C02" ? "Check that learners hear and say the intended word." : d.catalogue.assessment;
+ const support=d.id==="C02" ? "Say the word slowly once, then naturally." : d.catalogue.support;
+ const challenge=d.id==="C02" ? "Hide the label and ask learners to repeat the word after a pause."
+   : d.id==="C13" || d.id==="C21" ? (p.ageGroup==="adult" && level==="beginner" ? "Swap roles and request a different card." : "Swap questioner and respondent; check that the reply answers the question.")
+   : d.catalogue.challenge;
  return {
-  teacherAction:procedure+(d.id==="G15" ? " Use Vocabulary mode." : "")+(demand ? " "+demand : "")+" Cards: "+labels+"."+(["C13","C21"].includes(d.id) ? " Use this question: "+question : "")+(supplied ? " Teacher-provided context: "+supplied+"." : "")+(d.requirements.includes("target") ? " Confirmed model: "+p.confirmedExample+"." : ""),
+  teacherAction:procedure+(d.id==="G15" ? " Use Vocabulary mode." : "")+(demand ? " "+demand : "")+(["C13","C21"].includes(d.id) ? (p.targetLanguage ? " Use the question in Materials." : " Use this prompt: "+question) : "")+(supplied ? " Teacher-provided context: "+supplied+"." : "")+(d.requirements.includes("target") ? " Use the language reference in Materials." : ""),
   studentAction:(d.catalogue.participation+" "+format).trim(),
   checkForUnderstanding:check,
-  support:d.catalogue.support+(age ? " "+age : ""),
-  challenge:p.ageGroup==="early-years" ? "Invite a spoken or gestural response without the model." : d.catalogue.challenge,
+  support:support+(p.supportLevel==="high" && d.mode!=="write" ? " Demonstrate the first turn together." : "")+(age ? " "+age : ""),
+  challenge:p.ageGroup==="early-years" ? "Invite a spoken or gestural response without the model." : p.supportLevel==="challenge" && ["read","write","speak","recall"].includes(d.mode)
+     ? "Repeat the task without the model and check the response." : challenge,
  };
 }

@@ -24,8 +24,8 @@ export function buildProject(p:LessonPlanPreferences,cards:LessonCard[]):Bounded
   if (cards.length<2 || !p.confirmedExample?.trim() || !p.substitutionModel?.includes("{word}") ||
       !p.confirmedWords?.length) throw new Error("An action interview needs a confirmed model, literal slot and at least two confirmed items.");
   return {name:"Action interview",min:15,max:25,materials:"Classroom cards and the confirmed question model",product:"A short interview and accurate report",steps:[
-   {minutes:3,action:"Display the complete confirmed model: "+p.confirmedExample+". Model both turns.",response:"Listen and identify the question and answer.",check:"Check that the answer addresses the question."},
-   {minutes:4,action:"Display the confirmed slot model "+p.substitutionModel+". Rehearse two approved substitutions.",response:"Ask and answer with the approved words.",check:"Check literal substitutions against the model."},
+   {minutes:3,action:"Display the complete model from Materials. Model both turns.",response:"Listen and identify the question and answer.",check:"Check that the answer addresses the question."},
+   {minutes:4,action:"Use the slot model and approved examples in Materials. Rehearse two substitutions.",response:"Ask and answer with the approved words.",check:"Check literal substitutions against the model."},
    {minutes:5,action:"Assign interviewer and respondent; take one role in individual teaching. Swap roles after two questions.",response:"Record the answers and switch roles.",check:"Check that each answer matches its question."},
    {minutes:5,action:"Ask learners to report one answer to a listener. Check the report with the respondent.",response:"Report the answer and correct any mismatch.",check:"Record whether the report matches the interview."}
   ]};

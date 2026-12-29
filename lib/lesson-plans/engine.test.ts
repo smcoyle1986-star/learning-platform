@@ -15,7 +15,7 @@ test("all 63 procedures survive rendering and retain their checks",()=>{
  for(const d of activityRegistry.values()) {
   const r=renderActivity(d,lesson.cards,{...grammar,activityInputs:inputs,phonicsSound:"short a"}, "middle");
   assert(r.teacherAction.startsWith(d.catalogue.steps),d.id);
-  assert.equal(r.checkForUnderstanding,d.catalogue.assessment,d.id);
+  assert.equal(r.checkForUnderstanding,d.id==="C02" ? "Check that learners hear and say the intended word." : d.catalogue.assessment,d.id);
   assert(r.studentAction.includes(d.catalogue.participation),d.id);
  }
  for(const [a,b] of [["C03","C04"],["C05","C17"],["C17","C13"],["C13","C21"],["C15","C21"]]) {
@@ -35,9 +35,12 @@ test("essential inputs, age and entitlement are enforced",()=>{
 test("literal grammar slots never infer inflections or markup",()=>{
  const special={...lesson,cards:[{...lesson.cards[0],word:"<read>"},lesson.cards[1]]};
  const p={...grammar,confirmedExample:"Can you <read>? Yes, I can.",confirmedWords:["<read>","write"]};
- const stages=assembleStages(special,"middle",0,p,access);
- assert(stages.some(s=>s.teacherAction.includes("Can you write? Yes, I can.")));
- assert(stages.some(s=>s.teacherAction.includes("Can you <read>? Yes, I can.")));
+ const stages=assembleStages(special,"middle",0,{...p,durationMinutes:30},access);
+ assert(stages.some(s=>s.teacherAction.includes("language reference")));
+ const {lessonMaterials}=require("./materials");
+ const materials=lessonMaterials(special,p,stages);
+ assert(materials.includes("Can you write? Yes, I can."));
+ assert(materials.includes("Can you <read>? Yes, I can."));
  assert.throws(()=>assembleStages(lesson,"middle",0,{...grammar,substitutionModel:undefined},access),LessonSelectionError);
  assert.throws(()=>assembleStages(lesson,"middle",0,{...grammar,substitutionModel:"Can you {word}ed?"},access),LessonSelectionError);
 });
@@ -84,7 +87,7 @@ test("age, proficiency and format change actual responses",()=>{
  assert.match(a.teacherAction,/first sound/);
  assert.match(b.teacherAction,/explain/);
  assert.match(a.studentAction,/Name or pass/);
- assert.match(b.studentAction,/Recall the answer/);
+ assert.match(b.studentAction,/Name or pass/);
  assert.throws(()=>assembleStages(lesson,"beginner",0,{...defaults,ageGroup:"early-years",skillFocus:"writing"},access));
 });
 
@@ -101,7 +104,8 @@ test("manageable groups cover every selected card and disclose exclusions",()=>{
   } catch(error) {assert(error instanceof LessonSelectionError);}
   const selected=cards.slice(0,4).map(c=>c.id);
   const stages=assembleStages(l,"middle",0,{...defaults,selectedCardIds:selected},access);
-  assert.match(stages[0].teacherAction,/Confirmed teaching subset excludes/);
+  const {lessonMaterials}=require("./materials");
+  assert.match(lessonMaterials(l,{...defaults,selectedCardIds:selected},stages),/Teaching subset excludes/);
  }
 });
 test("real billing predicates constrain requested resources",async()=>{
@@ -123,17 +127,18 @@ test("real billing predicates constrain requested resources",async()=>{
  }
 });
 test("fixed seeds preserve procedure and variants do not invent language",()=>{
- const baseline=assembleStages(lesson,"middle",0,defaults,access);
+ const prefs={...defaults,durationMinutes:40 as const};
+ const baseline=assembleStages(lesson,"middle",0,prefs,access);
  const signatures=new Set<string>();
  for(let variant=0;variant<20;variant++) {
-  const stages=assembleStages(lesson,"middle",variant,defaults,access);
+  const stages=assembleStages(lesson,"middle",variant,prefs,access);
   signatures.add(stages.map(s=>s.patternId).join(","));
   for(const s of stages.filter(s=>s.patternId)) {
    assert(s.teacherAction.startsWith(activityRegistry.get(s.patternId!)!.catalogue.steps));
    assert(!s.teacherAction.includes("I choose read because"));
   }
  }
- assert.deepEqual(baseline,assembleStages(lesson,"middle",0,defaults,access));
+ assert.deepEqual(baseline,assembleStages(lesson,"middle",0,prefs,access));
  assert(signatures.size>1);
 });
 
@@ -145,4 +150,33 @@ test("requested activity uses its own procedure and rejects missing preparation"
  assert(stage?.teacherAction.startsWith(d.catalogue.steps));
  assert(stage?.teacherAction.includes("School activities"));
  assert.throws(()=>assembleStages(lesson,"middle",0,{...defaults,preferredActivityId:"G01"},access));
+});
+
+test("stress comparison needs explicit contrasting-stress confirmation",()=>{
+ const d=activityRegistry.get("C07")!;
+ const mono={...lesson,cards:["cat","dog"].map((word,i)=>({id:String(i),word,image:"/x",type:"noun"}))};
+ assert.match(eligibilityReason(d,mono.cards,defaults,"middle",access)!,/stress/);
+ assert.throws(()=>assembleStages(mono,"middle",0,{...defaults,preferredActivityId:"C07"},access),LessonSelectionError);
+});
+test("scheduling suggestions are feasible with the original set and counts",()=>{
+ const p={...defaults,ageGroup:"adult" as const,skillFocus:"reading" as const,durationMinutes:120 as const};
+ try {assembleStages(lesson,"middle",0,p,access);assert.fail("Expected a scheduling constraint");}
+ catch(error) {
+  assert(error instanceof LessonSelectionError);
+  assert.equal(error.category,"scheduling");
+  const match=error.message.match(/Feasible with the same cards and resources: ([0-9, ]+) minutes/);
+  assert(match);
+  for(const n of match[1].split(",").map(Number))
+   assert(assembleStages(lesson,"middle",0,{...p,durationMinutes:n as typeof p.durationMinutes},access).length);
+ }
+});
+test("age and proficiency change actual spoken demands",()=>{
+ const p={...defaults,durationMinutes:30 as const,skillFocus:"speaking" as const};
+ const young=assembleStages(lesson,"beginner",0,{...p,ageGroup:"early-years"},access);
+ const adult=assembleStages(lesson,"beginner",0,{...p,ageGroup:"adult"},access);
+ const high=assembleStages(lesson,"high",0,{...p,ageGroup:"adult"},access);
+ assert(young.some(s=>s.teacherAction.includes("What is it?")));
+ assert(adult.some(s=>s.teacherAction.includes("Which card do you need?")));
+ assert(adult.at(-1)!.teacherAction.includes("request a card"));
+ assert(high.at(-1)!.teacherAction.includes("paraphrase"));
 });
