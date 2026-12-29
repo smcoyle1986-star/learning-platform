@@ -93,6 +93,8 @@ export type LessonProvenance = {
 };
 
 export type LessonPlanDraft = {
+  savedPlan?: { id: string; revision: number; name: string };
+  sourceSnapshot?: LessonRecord;
   pendingPreferences?: LessonPlanPreferences;
   pendingLevel?: LessonLevel;
   pendingLessonId?: string;

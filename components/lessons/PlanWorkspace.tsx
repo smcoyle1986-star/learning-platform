@@ -12,7 +12,8 @@ type DraftKey = "title"|"focus"|"objective"|"materials"|"assessment"|"notes";
 type Props = {
   draft:LessonPlanDraft; lesson:LessonRecord|null; guest:boolean; summary:string;
   update:<K extends DraftKey>(key:K,value:LessonPlanDraft[K])=>void;
-  updateStage:(id:string,key:EditKey,value:string)=>void; replaceActivity:(id:string)=>void;
+  saveActivity:(id:string,values:Record<EditKey,string>)=>Promise<void>; replaceActivity:(id:string)=>void;
+  guestActivity:()=>void; savePlan:()=>void; premium:boolean;
   exportPdf:()=>void; exporting:boolean; pdfError:string; undo?:()=>void; clear:()=>void;
   openResource:(tool:LessonToolRecommendation)=>void;
   openFlashcards:()=>void; openClassroom:()=>void; openPrintables:()=>void;
@@ -22,10 +23,12 @@ const keys:EditKey[]=["title","teacherAction","studentAction","checkForUnderstan
 const small="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d7e2d2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#40583d] hover:bg-[#edf5e8] focus-visible:outline-2 focus-visible:outline-[#648a55]";
 const panel="rounded-2xl border border-[#dce4d8] bg-white p-4 shadow-sm";
 
-export default function PlanWorkspace({draft,lesson,guest,summary,update,updateStage,replaceActivity,exportPdf,exporting,pdfError,undo,clear,openFlashcards,openClassroom,openPrintables,openResource}:Props) {
+export default function PlanWorkspace({draft,lesson,guest,summary,update,saveActivity,replaceActivity,guestActivity,savePlan,premium,exportPdf,exporting,pdfError,undo,clear,openFlashcards,openClassroom,openPrintables,openResource}:Props) {
   const [tab,setTab]=useState("Lesson Plan");
   const [expanded,setExpanded]=useState<Set<string>>(new Set());
   const [edit,setEdit]=useState<{stage:LessonPlanStage; values:Record<EditKey,string>}|null>(null);
+  const [saveError,setSaveError]=useState("");
+  const [saving,setSaving]=useState(false);
   const [sectionEdit,setSectionEdit]=useState<{key:DraftKey; value:string}|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const lastFocus=useRef<HTMLElement|null>(null);
@@ -37,12 +40,19 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,updateS
   },[modalOpen]);
   function close(){setEdit(null);setSectionEdit(null);}
   function startEdit(stage:LessonPlanStage){
+    if(guest){guestActivity();return;}
+    setSaveError("");
     setEdit({stage,values:Object.fromEntries(keys.map(k=>[k,k==="title"?activityDisplayName(stage):stage[k]??""])) as Record<EditKey,string>});
   }
-  function save(){
-    if(edit) for(const key of keys) if((key==="title"?activityDisplayName(edit.stage):edit.stage[key]??"")!==edit.values[key]) updateStage(edit.stage.id,key,edit.values[key]);
-    if(sectionEdit) update(sectionEdit.key,sectionEdit.value);
-    close();
+  async function save(){
+    if(saving) return;
+    setSaving(true);setSaveError("");
+    try {
+      if(edit) await saveActivity(edit.stage.id,edit.values);
+      if(sectionEdit) update(sectionEdit.key,sectionEdit.value);
+      close();
+    } catch(e){setSaveError(e instanceof Error?e.message:"Could not save changes.");}
+    finally{setSaving(false);}
   }
   function toggle(id:string){setExpanded(old=>{const next=new Set(old);if(next.has(id))next.delete(id);else next.add(id);return next;});}
   function editSection(key:DraftKey){setSectionEdit({key,value:draft[key]});}
@@ -57,10 +67,12 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,updateS
           {hasPlan&&<p className="mt-1 text-xs text-[#60705d]">{summary}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
+          {hasPlan&&<button className={small} onClick={savePlan}>{draft.savedPlan&&premium?"Save changes":"Save plan"}</button>}
           {undo&&<button className={small} onClick={undo}><Undo2 size={15}/>Undo</button>}
           <button className="btn btn-primary" disabled={!hasPlan||!lesson||exporting} onClick={exportPdf}><Download size={16}/>{exporting?"Downloading…":"Download PDF"}</button>
         </div>
       </div>
+      {draft.savedPlan&&!premium&&<p className="mt-2 text-sm">Your saved plans are safe. View and download them anytime. Upgrade to save new plans or save changes to existing plans.</p>}
       {pdfError&&<p role="alert" className="mt-2 text-sm text-red-700">{pdfError}</p>}
       {hasPlan&&<>
         <div className="mt-3 rounded-xl bg-[#f0f6eb] px-3 py-2 text-sm"><span className="font-bold">Learning objective </span>{draft.objective} <button className="ml-1 text-xs font-semibold text-[#456c3b] underline" onClick={()=>editSection("objective")}>Edit</button></div>
@@ -102,7 +114,7 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,updateS
                     <span><span className="block text-xs font-semibold text-[#60705d]">{stage.time}</span><span className="font-bold">{activityDisplayName(stage)}{draft.stages.filter(s=>activityDisplayName(s)===activityDisplayName(stage)).length>1 ? ` · ${draft.stages.filter(s=>activityDisplayName(s)===activityDisplayName(stage)).findIndex(s=>s.id===stage.id)+1}` : ""}</span></span>
                   </button>
                   <button className={small} onClick={()=>startEdit(stage)}><Pencil size={14}/>Edit</button>
-                  <button className={small} onClick={()=>replaceActivity(stage.id)}><RefreshCw size={14}/>Replace</button>
+                  <button className={small} onClick={()=>guest?guestActivity():replaceActivity(stage.id)}><RefreshCw size={14}/>Replace</button>
                 </div>
                 {expanded.has(stage.id)&&<div className="space-y-3 border-t border-[#dce4d8] px-4 py-3 text-sm leading-6">
                   <p className="text-[#60705d]">{stage.purpose}</p>
@@ -132,7 +144,8 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,updateS
           <textarea rows={3} className="mt-1 w-full rounded-lg border border-[#cddac7] p-2 font-normal" value={edit.values[k]} onChange={e=>setEdit({...edit,values:{...edit.values,[k]:e.target.value}})}/>}</label>)}
         {sectionEdit&&<textarea aria-label="Section text" rows={6} className="w-full rounded-lg border p-2" value={sectionEdit.value} onChange={e=>setSectionEdit({...sectionEdit,value:e.target.value})}/>}
       </div>
-      <div className="sticky bottom-0 mt-3 flex justify-end gap-2 border-t bg-white py-3"><button className={small} onClick={close}>Cancel</button><button className="btn btn-primary" onClick={save}>Save changes</button></div>
+      {saveError&&<p role="alert" className="text-sm text-red-700">{saveError}</p>}
+      <div className="sticky bottom-0 mt-3 flex justify-end gap-2 border-t bg-white py-3"><button className={small} onClick={close}>Cancel</button><button className="btn btn-primary" disabled={saving} onClick={()=>void save()}>{saving?"Saving…":"Save changes"}</button></div>
     </dialog>
   </>;
 }

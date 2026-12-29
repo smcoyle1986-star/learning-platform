@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ComponentProps } from "react";
-import { Clock, BookOpen, Library, GraduationCap, FileText, Star, Folder, ChevronDown, Plus, Menu, X, Archive, Pencil, Trash2 } from "lucide-react";
+import { Clock, BookOpen, ClipboardList, Library, GraduationCap, FileText, Star, Folder, ChevronDown, Plus, Menu, X, Archive, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { assignFolder, changeFolder, FOLDERS_CHANGED, getFolders, type FolderSummary, type LessonFolder } from "@/lib/lessons/folders-client";
 import ActionMenu from "./ActionMenu";
@@ -24,6 +24,7 @@ function CollectionLink({ href, onClick, ...props }: ComponentProps<typeof Link>
 const nav = [
   { label: "Recently Used", href: "/dashboard?view=recent", icon: Clock },
   { label: "My Lessons", href: "/dashboard?view=lessons", icon: BookOpen },
+  { label: "Lesson Plans", href: "/dashboard?view=lesson-plans", icon: ClipboardList },
   { label: "My Resources", href: "/dashboard/resources", icon: Library },
   { label: "My Classes", href: "/dashboard/classes", icon: GraduationCap },
   { label: "Worksheets", href: "/dashboard?view=worksheets", icon: FileText },

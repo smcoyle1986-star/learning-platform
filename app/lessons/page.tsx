@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { customGameUrl } from "@/lib/games/topics";
 import type { LessonToolRecommendation } from "@/lib/lesson-plans/types";
@@ -23,7 +23,22 @@ import { lessonPlanStorageKey, parseLessonPlanDraft, stageSchedule } from "@/lib
 import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
 import { lessonMaterials } from "@/lib/lesson-plans/materials";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
-import { LessonSelectionError, suggestActivityReplacement } from "@/lib/lesson-plans/engine";
+import { LessonSelectionError } from "@/lib/lesson-plans/engine";
+import { activityDisplayName } from "@/lib/lesson-plans/display";
+import { planRequest } from "@/lib/lesson-plans/client";
+import { HANDOFF_KEY, makePlanSnapshot, openPlanSnapshot, readHandoff, type PlanSnapshot, type SavedPlan } from "@/lib/lesson-plans/saved";
+import type { LessonPlanStage } from "@/lib/lesson-plans/types";
+import { hydrateCreatorLessonCards } from "@/lib/creator/client";
+import PlanSaveDialog from "@/components/lessons/PlanSaveDialog";
+import GuestActivityPrompt from "@/components/lessons/GuestActivityPrompt";
+
+function readRecovery(raw:string|null):LessonPlanDraft[] {
+  if(!raw) return [];
+  try {
+    const parsed=JSON.parse(raw);
+    return (Array.isArray(parsed)?parsed:[parsed]).map(value=>parseLessonPlanDraft(JSON.stringify(value)));
+  } catch {return [];}
+}
 
 function guestLessonId(cards: LessonCard[]) {
   const signature = cards.map((card) => `${card.id}:${card.word}:${card.image ?? ""}`).join("|");
@@ -49,6 +64,16 @@ export default function LessonsPage() {
   const [generationError, setGenerationError] = useState("");
   const [alternativeDurations, setAlternativeDurations] = useState<readonly number[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guestPrompt,setGuestPrompt]=useState(false);
+  const [saveMode,setSaveMode]=useState<"new"|"update"|"copy"|null>(null);
+  const [saveNotice,setSaveNotice]=useState("");
+  const [incoming,setIncoming]=useState<{kind:"guest"|"saved";snapshot:PlanSnapshot;plan?:SavedPlan}|null>(null);
+  const [recoveryAvailable,setRecoveryAvailable]=useState(false);
+  const handled=useRef("");
+  const incomingOwner=useRef<string|null>(null);
+  const currentOwner=useRef<string|null>(null);
+  currentOwner.current=user?.id??null;
+  const [actionError,setActionError]=useState("");
   const billing = useBillingAccess();
 
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
@@ -126,9 +151,76 @@ export default function LessonsPage() {
   }, [authLoading, draft, draftHydrated, storageKey, user?.id]);
 
   const selectedLesson = useMemo(
-    () => lessons.find((lesson) => lesson.id === draft.selectedLessonId) ?? null,
-    [lessons, draft.selectedLessonId]
+    () => draft.sourceSnapshot?.id===draft.selectedLessonId ? draft.sourceSnapshot : lessons.find((lesson) => lesson.id === draft.selectedLessonId) ?? null,
+    [lessons, draft.selectedLessonId,draft.sourceSnapshot]
   );
+
+  useEffect(()=>{
+    const source=draft.sourceSnapshot;
+    if(!user || !source?.cards.some(c=>c.creator_image_id && !c.image)) return;
+    let active=true;
+    void hydrateCreatorLessonCards(source.cards).then(cards=>{
+      if(active && cards.some((c,i)=>c.image!==source.cards[i].image))
+        setDraft(current=>current.sourceSnapshot===source?{...current,sourceSnapshot:{...source,cards}}:current);
+    }).catch(()=>{/* Unavailable images remain as text references. */});
+    return ()=>{active=false;};
+  },[draft.sourceSnapshot,user]);
+
+  const recoveryKey=user?.id?`classendo-lesson-plan-recovery:v1:${user.id}`:"";
+  useEffect(()=>{
+    const owner=user?.id??null;
+    if(incomingOwner.current!==owner) {
+      incomingOwner.current=owner;handled.current="";setIncoming(null);setSaveMode(null);setGuestPrompt(false);
+    }
+    if(!user) return;
+    if(!draftHydrated || loading) return;
+    setRecoveryAvailable(Boolean(localStorage.getItem(recoveryKey)));
+    const url=new URL(window.location.href),id=url.searchParams.get("savedPlan");
+    const key=user.id+":"+(id??"handoff");
+    if(handled.current===key) return;
+    handled.current=key;
+    let active=true;
+    if(id) {
+      void planRequest<SavedPlan>(`saves/${encodeURIComponent(id)}`).then(plan=>{
+        if(active && handled.current===key) {
+          openPlanSnapshot(plan); // Reject unsupported versions without regenerating.
+          setIncoming({kind:"saved",snapshot:plan.snapshot,plan});
+        }
+      }).catch(e=>{if(active)setActionError(e instanceof Error?e.message:"Could not open plan.");});
+    } else {
+      const snapshot=readHandoff(sessionStorage.getItem(HANDOFF_KEY));
+      if(snapshot) setIncoming({kind:"guest",snapshot});
+      else sessionStorage.removeItem(HANDOFF_KEY);
+    }
+    return ()=>{active=false; if(handled.current===key) handled.current="";};
+  },[user,draftHydrated,loading,recoveryKey]);
+
+  function finishIncoming(accept:boolean) {
+    if(!incoming) return;
+    if(accept) {
+      if(draft.stages.length) {
+        try{
+          const previous=readRecovery(localStorage.getItem(recoveryKey));
+          localStorage.setItem(recoveryKey,JSON.stringify([draft,...previous]));setRecoveryAvailable(true);
+        }
+        catch{setActionError("Could not preserve your current draft. Please try again.");return;}
+      }
+      setUndoDraft(draft);
+      setDraft(incoming.plan?openPlanSnapshot(incoming.plan):{...incoming.snapshot.draft,sourceSnapshot:incoming.snapshot.lesson});
+    }
+    if(incoming.kind==="guest") sessionStorage.removeItem(HANDOFF_KEY);
+    const url=new URL(window.location.href);url.searchParams.delete("savedPlan");
+    window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
+    setIncoming(null);
+  }
+  function restorePrevious() {
+    if(!window.confirm("Restore the previous draft? Your current draft will be kept as the recovery copy.")) return;
+    try {
+      const [old,...rest]=readRecovery(localStorage.getItem(recoveryKey));
+      if(!old) return;
+      localStorage.setItem(recoveryKey,JSON.stringify([draft,...rest]));setUndoDraft(draft);setDraft(old);
+    } catch {setActionError("Could not restore the previous draft.");}
+  }
 
   function replaceDraft(next: LessonPlanDraft, confirmGeneration = false) {
     if ((draft.manuallyEdited || (confirmGeneration && draft.stages.length > 0)) &&
@@ -140,7 +232,7 @@ export default function LessonsPage() {
   }
 
   function generatePlan() {
-    const lesson = lessons.find(l => l.id === settingsLessonId);
+    const lesson = draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId);
     if (!lesson) return;
     setGenerationError("");
     setAlternativeDurations([]);
@@ -157,7 +249,7 @@ export default function LessonsPage() {
       setAlternativeDurations(error.alternativeDurations);
       return;
     }
-    replaceDraft({ ...next, manuallyEdited: false }, true);
+    replaceDraft({ ...next, manuallyEdited: false, savedPlan:draft.savedPlan, sourceSnapshot:draft.sourceSnapshot?.id===lesson.id ? draft.sourceSnapshot : undefined }, true);
   }
 
   function changeLesson(id: string) {
@@ -191,39 +283,43 @@ export default function LessonsPage() {
     });
   }
 
-  function updateStage(id: string, key: "title" | "teacherAction" | "studentAction" | "checkForUnderstanding" | "support" | "challenge", value: string) {
-    setDraft(current => {
-      const next = { ...current, manuallyEdited: true, stages: current.stages.map(stage => stage.id === id ? { ...stage, [key]: value } : stage) };
-      return { ...next, schedule: stageSchedule(next) };
+  async function saveActivity(id:string,values:Record<"title"|"teacherAction"|"studentAction"|"checkForUnderstanding"|"support"|"challenge",string>) {
+    if(!user){setGuestPrompt(true);throw Error("Sign in to edit activities.");}
+    if(!selectedLesson) throw Error("Choose a lesson first.");
+    const stage=draft.stages.find(s=>s.id===id);
+    if(!stage) throw Error("Activity not found.");
+    const changes={...values,title:values.title===activityDisplayName(stage)?stage.title:values.title};
+    const result=await planRequest<{stage:LessonPlanStage}>("activity","POST",{
+      action:"edit",stageId:id,values:changes,snapshot:makePlanSnapshot(selectedLesson,draft)
+    });
+    if(currentOwner.current!==user.id) throw Error("Account changed. Please try again.");
+    setDraft(current=>{
+      const next={...current,manuallyEdited:true,stages:current.stages.map(s=>s.id===id?result.stage:s)};
+      return {...next,schedule:stageSchedule(next)};
     });
   }
 
-  function replaceActivity(id: string) {
-    if (!selectedLesson) return;
-    const old = draft.stages.find(stage => stage.id === id);
-    if (!old) return;
-    const candidate = suggestActivityReplacement(selectedLesson, draft.level, draft.variant, draft.preferences, {
-      game: id => Boolean(user && billing.canAccessGame(id)),
-      worksheet: id => Boolean(user && billing.canAccessWorksheetType(id as Parameters<typeof billing.canAccessWorksheetType>[0])),
-      printable: Boolean(billing.access),
-    }, old);
-    if (candidate) {
-      if (!window.confirm(`Replace this activity with “${candidate.title}”? You can undo.`)) return;
+  async function replaceActivity(id:string) {
+    if(!user){setGuestPrompt(true);return;}
+    if(!selectedLesson) return;
+    setActionError("");
+    try {
+      const {stage:candidate}=await planRequest<{stage:LessonPlanStage|null}>("activity","POST",{
+        action:"replace",stageId:id,snapshot:makePlanSnapshot(selectedLesson,draft)
+      });
+      if(currentOwner.current!==user?.id) return;
+      if(!candidate){setActionError("No compatible alternative is available for this activity.");return;}
+      if(!window.confirm(`Replace this activity with “${candidate.title}”? You can undo.`)) return;
       setUndoDraft(draft);
-      const next = { ...draft, manuallyEdited: true, stages: draft.stages.map(stage => stage.id === id ? { ...candidate, id: stage.id, time: stage.time } : stage) };
-      const oldRequired = new Set(lessonMaterials(selectedLesson, draft.preferences, draft.stages).split("\n"));
-      const newRequired = lessonMaterials(selectedLesson, draft.preferences, next.stages).split("\n");
-      const kept = draft.materials.split("\n").filter(line => line && !oldRequired.has(line));
-      const required = [...new Set([...newRequired, ...kept])];
-      const tools = next.stages.flatMap(stage => stage.tool ? [stage.tool] : []);
-      setDraft({ ...next, materials: required.join("\n"),
-        recommendedTools: tools,
-        recommendedGames: tools.filter(tool => tool.kind === "game").map(tool => tool.label).join(" · "),
-        recommendedWorksheets: tools.filter(tool => tool.kind === "worksheet").map(tool => tool.label).join(" · "),
-        schedule: stageSchedule(next) });
-      return;
-    }
-    window.alert("No alternative is available for this activity with the current settings.");
+      const next={...draft,manuallyEdited:true,stages:draft.stages.map(s=>s.id===id?{...candidate,id:s.id,time:s.time}:s)};
+      const oldRequired=new Set(lessonMaterials(selectedLesson,draft.preferences,draft.stages).split("\n"));
+      const required=lessonMaterials(selectedLesson,draft.preferences,next.stages).split("\n");
+      const kept=draft.materials.split("\n").filter(line=>line&&!oldRequired.has(line));
+      const tools=next.stages.flatMap(s=>s.tool?[s.tool]:[]);
+      setDraft({...next,materials:[...new Set([...required,...kept])].join("\n"),recommendedTools:tools,
+        recommendedGames:tools.filter(t=>t.kind==="game").map(t=>t.label).join(" · "),
+        recommendedWorksheets:tools.filter(t=>t.kind==="worksheet").map(t=>t.label).join(" · "),schedule:stageSchedule(next)});
+    } catch(e){setActionError(e instanceof Error?e.message:"Could not replace activity.");}
   }
 
   function clearDraft() {
@@ -235,21 +331,21 @@ export default function LessonsPage() {
   function openLessonInPrintables() {
     if (!selectedLesson) return;
     writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
-    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
+    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); if(!draft.sourceSnapshot) setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     router.push("/printables?from=lessons");
   }
 
   function openLessonInFlashcards() {
     if (!selectedLesson) return;
     writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
-    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
+    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); if(!draft.sourceSnapshot) setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     router.push(isGuest ? "/flashcards" : `/flashcards?lesson_set_id=${selectedLesson.id}`);
   }
 
   function openLessonInClassroom() {
     if (!selectedLesson) return;
     writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
-    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
+    if (!isGuest) { writeLastSavedTray(selectedLesson.cards); if(!draft.sourceSnapshot) setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     router.push("/flashcards/classroom?from=lessons");
   }
 
@@ -264,7 +360,7 @@ export default function LessonsPage() {
     writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
     if (user) {
       writeLastSavedTray(selectedLesson.cards);
-      setEditingLessonSetId(selectedLesson.id);
+      if(!draft.sourceSnapshot) setEditingLessonSetId(selectedLesson.id);
       setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null);
     }
     if (tool.kind === "game") router.push(customGameUrl(tool.id));
@@ -333,7 +429,7 @@ export default function LessonsPage() {
           <button type="button" className="rounded-lg border border-[#c5d8bd] bg-white px-3 py-2 text-sm font-semibold lg:hidden" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(!settingsOpen)}>{settingsOpen?"Close":"Open settings"}</button>
         </div>
         <div className={settingsOpen?"block":"hidden lg:block"}>
-        <PlanSettings lessons={lessons} lessonId={settingsLessonId} onLesson={changeLesson}
+        <PlanSettings lessons={draft.sourceSnapshot && !lessons.some(l=>l.id===draft.sourceSnapshot?.id) ? [...lessons,draft.sourceSnapshot] : lessons} lessonId={settingsLessonId} onLesson={changeLesson}
           settings={settings} level={settingsLevel} onLevel={changeLevel} update={updatePreference}
           generate={()=>{generatePlan();}} loading={loading} canGenerate={!!settingsLessonId && !loading} guest={isGuest}/>
         </div>
@@ -353,12 +449,37 @@ export default function LessonsPage() {
           </div>}
         </div>}
         <PlanWorkspace draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
-          updateStage={updateStage} replaceActivity={replaceActivity} summary={planSummary(draft.preferences,draft.level)}
+          saveActivity={saveActivity} replaceActivity={id=>void replaceActivity(id)}
+          guestActivity={()=>setGuestPrompt(true)} premium={Boolean(billing.access?.isPremium)}
+          savePlan={()=>{setSaveNotice("");setSaveMode(draft.savedPlan?"update":"new");}} summary={planSummary(draft.preferences,draft.level)}
           exportPdf={exportLessonPlanPdf} exporting={isPdfExporting} pdfError={pdfError}
           undo={undoDraft ? () => {setDraft(undoDraft);setUndoDraft(null);setGenerationError("");} : undefined}
           openFlashcards={openLessonInFlashcards} openClassroom={openLessonInClassroom} openPrintables={openLessonInPrintables} openResource={openResource}
           clear={clearDraft}/>
+        {actionError&&<p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">{actionError} <button className="underline" onClick={()=>setActionError("")}>Dismiss</button></p>}
+        {saveNotice&&<p role="status" className="text-sm">{saveNotice}</p>}
+        {recoveryAvailable&&user&&<button className="text-sm font-semibold underline" onClick={restorePrevious}>Restore previous draft</button>}
+        {draft.savedPlan&&billing.access?.isPremium&&selectedLesson&&<button className="btn btn-secondary" onClick={()=>setSaveMode("copy")}>Save a copy</button>}
       </section>
     </main>
+    {guestPrompt&&<GuestActivityPrompt lesson={selectedLesson} draft={draft} onClose={()=>setGuestPrompt(false)}/>}
+    {saveMode&&selectedLesson&&(billing.access?.isPremium?
+      <PlanSaveDialog mode={saveMode==="update"&&draft.savedPlan?"update":saveMode==="copy"?"copy":"new"} lesson={selectedLesson} draft={draft}
+        onClose={()=>setSaveMode(null)} onSaved={plan=>{if(currentOwner.current!==user?.id) return;setDraft(current=>({...current,savedPlan:{id:plan.id,revision:plan.revision,name:plan.name}}));setSaveNotice("Lesson plan saved.");}}/>:
+      <dialog open className="fixed inset-0 z-50 m-auto w-[min(92vw,440px)] rounded-2xl border bg-white p-6 shadow-xl">
+       <h2 className="text-xl font-bold">Save with Premium</h2><p className="mt-2 text-sm">Temporary drafts and PDF downloads remain available. Permanent saving requires Premium.</p>
+       <div className="mt-4 flex gap-3"><button className="btn btn-secondary" onClick={()=>setSaveMode(null)}>Close</button><a className="btn btn-primary" href="/pricing">View Premium options</a></div>
+      </dialog>)}
+    {incoming&&<IncomingDialog kind={incoming.kind} onChoice={finishIncoming}/>}
   </div>;
+}
+
+function IncomingDialog({kind,onChoice}:{kind:"guest"|"saved";onChoice:(accept:boolean)=>void}) {
+ const ref=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{ref.current?.showModal();},[]);
+ return <dialog ref={ref} onCancel={e=>{e.preventDefault();onChoice(false);}} className="m-auto w-[min(92vw,440px)] rounded-2xl border border-[#d4e1ce] bg-white p-6 text-[#304332] shadow-xl backdrop:bg-black/40">
+  <h2 className="text-xl font-bold">{kind==="guest"?"Open your guest lesson?":"Open saved plan?"}</h2>
+  <p className="mt-2 text-sm">Your current draft will be kept as a recovery copy if you open this lesson.</p>
+  <div className="mt-4 flex flex-wrap justify-end gap-2"><button className="btn btn-secondary" onClick={()=>onChoice(false)}>Keep current draft</button><button className="btn btn-primary" onClick={()=>onChoice(true)}>Open lesson</button></div>
+ </dialog>;
 }

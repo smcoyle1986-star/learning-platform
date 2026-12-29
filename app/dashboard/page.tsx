@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase/client";
 import { findTopicForCards } from "@/lib/games/topics";
 import { useDashboardFolders } from "@/components/dashboard/workspace/DashboardWorkspace";
+import PlanCollection from "@/components/dashboard/PlanCollection";
 import DashboardLessonCard from "@/components/dashboard/DashboardLessonCard";
 import ActivationChecklist from "@/components/dashboard/ActivationChecklist";
 import SuggestedLessonPacks from "@/components/dashboard/SuggestedLessonPacks";
@@ -63,6 +64,7 @@ export default function DashboardPage() {
   const folderId = view.startsWith("folder:") ? view.slice(7) : null;
 
   const showWorksheets = view === "worksheets";
+  const showPlans = view === "lesson-plans";
   const { folders } = useDashboardFolders();
   const heading = folderId ? (folders.find(folder => folder.id === folderId)?.name ?? "Personal folder") : ({recent:"Recently Used",lessons:"My Lessons",favorites:"Favorites",worksheets:"Worksheets",all:"All Lessons",archive:"Archived Lessons"} as Record<string,string>)[view] ?? "My Lessons";
   const { access } = useBillingAccess();
@@ -222,12 +224,12 @@ export default function DashboardPage() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!user?.id || showWorksheets) return;
+    if (!user?.id || showWorksheets || showPlans) return;
     const timer = window.setTimeout(() => {
       void refreshLessons().catch((error) => console.error("Could not load saved lessons:", error));
     }, searchQuery ? 250 : 0);
     return () => window.clearTimeout(timer);
-  }, [refreshLessons, user?.id, searchQuery, showWorksheets]);
+  }, [refreshLessons, user?.id, searchQuery, showWorksheets, showPlans]);
 
   useEffect(() => {
     if (!user?.id || !showWorksheets) return;
@@ -240,11 +242,11 @@ export default function DashboardPage() {
     setCurrentPage(1); setSearchQuery("");
   }, [view]);
   useEffect(() => {
-    if (!user?.id || showWorksheets) return;
+    if (!user?.id || showWorksheets || showPlans) return;
     const refresh = () => { void refreshLessons().catch(console.error); };
     window.addEventListener(FOLDERS_CHANGED, refresh);
     return () => window.removeEventListener(FOLDERS_CHANGED, refresh);
-  }, [refreshLessons, user?.id, showWorksheets]);
+  }, [refreshLessons, user?.id, showWorksheets, showPlans]);
   const totalPages = Math.max(1, Math.ceil(lessonTotal / pageSize));
   const pagedLessons = lessons;
   const worksheetTotalPages = Math.max(1, Math.ceil(worksheetTotal / worksheetPageSize));
@@ -643,6 +645,8 @@ export default function DashboardPage() {
      Render
   -----------------------------------*/
   if (!user) return <SignedInFeatureGate featureName="My Page" nextPath="/dashboard" description="Save, organise and reuse your lesson sets from one place.">{null}</SignedInFeatureGate>;
+
+  if(showPlans) return <main className="min-w-0 pb-12"><PlanCollection key={user.id}/></main>;
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
