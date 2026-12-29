@@ -2,7 +2,8 @@ import { chromium } from "playwright";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { signInStagingTestAccount } from "./helpers/staging-test-account.mjs";
-const base="https://classendo-staging-8icvqvy7c-classendo.vercel.app";
+const base=process.env.CLASSENDO_STAGING_URL ?? "https://classendo-staging-73n3kj76w-classendo.vercel.app";
+if(!/^https:\/\/classendo-staging-[a-z0-9]+-classendo\.vercel\.app$/.test(base)) throw Error("Verified staging deployment URL required.");
 const cookie=(await readFile(process.env.CLASSENDO_STAGING_COOKIE_FILE,"utf8")).match(/^set-cookie: _vercel_jwt=([^;\r\n]+)/im)?.[1];assert(cookie);
 const out="/Users/Sean/.codex/visualizations/2026/12/29/01a2c078-d8ca-7e41-a711-d30d99b93b1e/phase-4c";
 const browser=await chromium.launch();
@@ -21,6 +22,7 @@ try {
   const menu=p.getByRole("button",{name:"My Page menu"});
   if(viewport.width>1000) {
    assert.equal(await menu.isVisible(),false);
+   await p.screenshot({path:out+"/my-page-desktop.png"});
    for(const name of ["My Resources","My Classes","Worksheets","My Lessons","Favorites","Archive"])
     assert(await p.getByRole("link",{name,exact:false}).first().isVisible(),name);
   } else {

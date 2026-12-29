@@ -3,7 +3,8 @@ import { readFile, mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { stagingTestCredentials, signInStagingTestAccount } from "./helpers/staging-test-account.mjs";
 
-const base="https://classendo-staging-8icvqvy7c-classendo.vercel.app";
+const base=process.env.CLASSENDO_STAGING_URL ?? "https://classendo-staging-73n3kj76w-classendo.vercel.app";
+if(!/^https:\/\/classendo-staging-[a-z0-9]+-classendo\.vercel\.app$/.test(base)) throw Error("Verified staging deployment URL required.");
 const cookieFile=process.env.CLASSENDO_STAGING_COOKIE_FILE;
 if(!cookieFile) throw Error("Supply the authorised staging session cookie file.");
 const headers=await readFile(cookieFile,"utf8");
