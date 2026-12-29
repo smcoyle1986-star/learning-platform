@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { customGameUrl } from "@/lib/games/topics";
+import { customGameUrl, GAME_NAMES } from "@/lib/games/topics";
+import { WORKSHEET_TYPES } from "@/lib/worksheets/types";
 import type { LessonToolRecommendation } from "@/lib/lesson-plans/types";
 import PageHeader from "@/components/navigation/PageHeader";
 import PlanSettings, { planSummary } from "@/components/lessons/PlanSettings";
@@ -351,6 +352,12 @@ export default function LessonsPage() {
 
   function openResource(tool: LessonToolRecommendation) {
     if (!selectedLesson) return;
+    if ((tool.kind==="game" && !Object.hasOwn(GAME_NAMES,tool.id)) ||
+        (tool.kind==="worksheet" && !WORKSHEET_TYPES.some(t=>t.id===tool.id && t.available))) {
+      setGenerationError("This resource is no longer available. Your lesson instructions are still here.");
+      setAlternativeDurations([]);
+      return;
+    }
     if (tool.kind === "game" && (!user || !billing.canAccessGame(tool.id)) ||
         tool.kind === "worksheet" && (!user || !billing.canAccessWorksheetType(tool.id as Parameters<typeof billing.canAccessWorksheetType>[0]))) {
       setGenerationError("This resource is not available with your current access. Review your account options or generate a plan with available resources.");

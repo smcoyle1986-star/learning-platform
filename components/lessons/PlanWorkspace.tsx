@@ -130,7 +130,7 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,saveAct
         </>}
         {tab==="Preparation"&&<>{section("materials","Preparation")}{draft.recommendedTools.map((t,i)=><div key={i} className={panel}><strong>{t.label}</strong><p className="text-sm">{t.reason}</p></div>)}</>}
         {tab==="Vocabulary"&&<div className={panel}><h3 className="font-bold">Lesson vocabulary</h3><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-          {lesson?.cards.map(c=><div key={c.id} className="overflow-hidden rounded-xl border border-[#dce4d8] bg-[#f6f8f3]">{c.image&&<ResponsiveStorageImage src={c.image} alt="" sizes="160px" widths={[160,320]} className="aspect-[4/3] w-full object-contain"/>}<p className="p-2 text-center text-sm font-semibold">{c.word}</p></div>)}
+          {lesson?.cards.map(c=><div key={c.id} className="overflow-hidden rounded-xl border border-[#dce4d8] bg-[#f6f8f3]"><VocabularyImage src={c.image}/><p className="p-2 text-center text-sm font-semibold">{c.word}</p></div>)}
         </div></div>}
         {tab==="Teacher Notes"&&<>{section("title","Plan title")}{section("focus","Lesson focus")}{section("objective","Learning objective")}{section("assessment","Assessment")}{section("notes","Teacher notes")}</>}
       </div>
@@ -148,4 +148,10 @@ export default function PlanWorkspace({draft,lesson,guest,summary,update,saveAct
       <div className="sticky bottom-0 mt-3 flex justify-end gap-2 border-t bg-white py-3"><button className={small} onClick={close}>Cancel</button><button className="btn btn-primary" disabled={saving} onClick={()=>void save()}>{saving?"Saving…":"Save changes"}</button></div>
     </dialog>
   </>;
+}
+
+function VocabularyImage({src}:{src?:string|null}) {
+ const [failed,setFailed]=useState<string|null>(null);
+ if(!src || failed===src) return <div className="flex aspect-[4/3] items-center justify-center bg-[#edf2e9] text-xs text-[#60705d]">Image unavailable</div>;
+ return <ResponsiveStorageImage src={src} alt="" sizes="160px" widths={[160,320]} className="aspect-[4/3] w-full object-contain" onError={()=>setFailed(src)}/>;
 }
