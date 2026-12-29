@@ -36,3 +36,20 @@ test("variants and targets do not invent grammar",()=>{
   assert.notDeepEqual(a.map(s=>s.patternId),b.map(s=>s.patternId));
   assert(!eligiblePatterns(lesson,{...defaults,targetLanguage:"Can you ...?"},"middle",access).some(p=>p.pattern.id==="C15"));
 });
+
+test("confirmed phonics and grammar close with aligned assessment",()=>{
+  const phonics={...lesson,cards:lesson.cards.slice(0,3).map((c,i)=>({...c,word:["cat","hat","bat"][i],type:"phonic"}))};
+  assert.throws(()=>assembleStages(phonics,"beginner",0,{...defaults,skillFocus:"phonics"},access),LessonSelectionError);
+  const sound=assembleStages(phonics,"beginner",0,{...defaults,skillFocus:"phonics",phonicsSound:"/æ/ spelled a",confirmedWords:["cat","hat","bat"]},access);
+  assert(sound.some(s=>s.teacherAction.includes("blend")));
+  assert.equal(sound.at(-1)?.patternId,"C19");
+  const grammar=assembleStages(lesson,"middle",0,{...defaults,targetLanguage:"Can you ...?",confirmedExample:"Can you read? Yes, I can.",confirmedWords:["read","write","draw","sing"]},access);
+  assert(grammar.some(s=>s.teacherAction.includes("Can you write?")));
+  assert.equal(grammar.at(-1)?.patternId,"C19");
+  assert(grammar.at(-1)?.checkForUnderstanding.includes("confirmed"));
+});
+
+test("long lessons reject insufficient vocabulary and unconfirmed targets",()=>{
+  assert.throws(()=>assembleStages({...lesson,cards:lesson.cards.slice(0,1)},"beginner",0,{...defaults,durationMinutes:120},access),LessonSelectionError);
+  assert.throws(()=>assembleStages(lesson,"middle",0,{...defaults,targetLanguage:"Can you ...?"},access),LessonSelectionError);
+});

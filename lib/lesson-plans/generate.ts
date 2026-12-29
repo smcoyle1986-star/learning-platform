@@ -816,7 +816,12 @@ export function buildLessonPlanDraft(
   return { ...base, preferences, stages, recommendedTools:tools,
     recommendedGames:tools.filter(t=>t.kind==="game").map(t=>t.label).join(" · "),
     recommendedWorksheets:tools.filter(t=>t.kind==="worksheet").map(t=>t.label).join(" · "),
-    objective: "Learners will demonstrate " + (preferences.skillFocus === "balanced" ? "understanding and use" : preferences.skillFocus + " skills") + " with selected " + lesson.name + " vocabulary.",
+    objective: preferences.skillFocus === "phonics"
+      ? "Learners will independently segment and blend the confirmed words for " + preferences.phonicsSound + "."
+      : preferences.targetLanguage && preferences.confirmedWords?.length
+      ? "Learners will use the confirmed target " + preferences.targetLanguage + " with " + preferences.confirmedWords.slice(0,3).join(", ") + " in an individual exchange."
+      : "Learners will independently " + (preferences.skillFocus === "writing" ? "write" : preferences.skillFocus === "reading" ? "read and identify" : "identify and name")
+        + " selected " + lesson.name + " cards, including " + lesson.cards.slice(0,3).map(c=>c.word).join(", ") + ".",
     materials: "Classendo lesson tray and Classroom display. Prepare requested worksheets and writing materials before class.",
     schedule:stages.map(stageSummary).join("\n"),
     warmUp:stages[0].teacherAction,

@@ -206,8 +206,15 @@ export default function LessonsPage() {
   ) {
     const nextPreferences = { ...draft.preferences, [key]: value };
     setGenerationError("");
-    if (key === "targetLanguage" || key === "confirmedExample" || key === "studentCount") {
+    if (key === "skillFocus" && value === "phonics") {
       setDraft(current => ({ ...current, preferences: nextPreferences }));
+      return;
+    }
+    if (key === "targetLanguage" || key === "confirmedExample" || key === "confirmedWords" || key === "phonicsSound" || key === "studentCount") {
+      setDraft(current => ({ ...current, preferences: {
+        ...nextPreferences,
+        ...(key === "targetLanguage" || key === "confirmedExample" || key === "phonicsSound" ? {confirmedWords: []} : {})
+      } }));
       return;
     }
     if (selectedLesson) {
@@ -243,7 +250,8 @@ export default function LessonsPage() {
       const duration = old?.tool?.durationMinutes;
       if (!duration || !candidate.patternId) continue;
       const bounds = activityBounds(candidate.patternId);
-      if (!bounds || duration < bounds.min || duration > bounds.max) continue;
+      const original = old?.patternId ? activityBounds(old.patternId) : undefined;
+      if (!bounds || !original || bounds.purpose !== original.purpose || !bounds.skills.some(skill=>original.skills.includes(skill)) || duration < bounds.min || duration > bounds.max) continue;
       if (candidate.tool?.kind !== old?.tool?.kind) continue;
       if (!window.confirm("Replace this activity with the suggested alternative? You can undo.")) return;
       setUndoDraft(draft);
@@ -681,6 +689,16 @@ export default function LessonsPage() {
                   {draft.preferences.targetLanguage && <label className="mt-3 block text-sm font-semibold">Confirmed example for the target
                     <input value={draft.preferences.confirmedExample ?? ""} onChange={e => updatePreference("confirmedExample", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
                   </label>}
+                  {(draft.preferences.targetLanguage || draft.preferences.skillFocus === "phonics") && <>
+                    <label className="mt-3 block text-sm">
+                      <input type="checkbox" checked={Boolean(selectedLesson?.cards.length && draft.preferences.confirmedWords?.length === selectedLesson.cards.length)}
+                        onChange={e => updatePreference("confirmedWords", e.target.checked ? (selectedLesson?.cards.map(c=>c.word) ?? []) : [])} />
+                      {" "}I confirm all selected words fit this target or sound pattern.
+                    </label>
+                    {draft.preferences.skillFocus === "phonics" && <label className="mt-3 block text-sm">Confirmed sound and spelling
+                      <input value={draft.preferences.phonicsSound ?? ""} onChange={e=>updatePreference("phonicsSound",e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                    </label>}
+                  </>}
                   {generationError && <p role="alert" className="mt-3 text-sm text-red-700">{generationError}</p>}
                   {isGuest ? (
                     <p className="mt-3 rounded-xl bg-[#f2f7ee] px-3 py-2 text-xs leading-5 text-[#63705f]">

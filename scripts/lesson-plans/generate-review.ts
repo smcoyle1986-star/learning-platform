@@ -20,12 +20,38 @@ const cases: Array<{name:string; words:string[]; type:string; level:LessonLevel;
   {name:"Ability questions",words:["swim","dance","sing","draw"],type:"verb",level:"middle",prefs:{ageGroup:"upper-primary",durationMinutes:60,gameCount:1,worksheetCount:1,targetLanguage:"Can you ...?",confirmedExample:"Can you swim? Yes, I can."},access:"premium"},
   {name:"Objects matching",words:["pencil","ruler","book","bag"],type:"noun",level:"beginner",prefs:{ageGroup:"lower-primary",durationMinutes:40,worksheetCount:1},access:"free"},
 ];
-console.log("# Phase 2B generated review lessons\n\nSynthetic fixture vocabulary and simulated entitlement snapshots. These plans are direct engine output. Weekly Free access is simulated for the indicated resource.\n");
+cases.push(
+  {name:"Animals comparison adult",words:["cat","dog","bird"],type:"noun",level:"beginner",prefs:{ageGroup:"adult",classFormat:"individual",durationMinutes:30},access:"guest"},
+  {name:"Animals comparison review",words:["cat","dog","bird"],type:"noun",level:"beginner",prefs:{ageGroup:"early-years",purpose:"review",durationMinutes:30},access:"guest"},
+  {name:"Animals comparison reading",words:["cat","dog","bird"],type:"noun",level:"middle",prefs:{ageGroup:"upper-primary",skillFocus:"reading",durationMinutes:30},access:"guest"},
+  {name:"Actions comparison speaking",words:["read","write","draw","sing"],type:"verb",level:"high",prefs:{ageGroup:"secondary",skillFocus:"speaking",purpose:"practice",durationMinutes:40},access:"premium"},
+  {name:"Actions comparison writing",words:["read","write","draw","sing"],type:"verb",level:"middle",prefs:{ageGroup:"secondary",skillFocus:"writing",purpose:"practice",durationMinutes:40},access:"premium"},
+  {name:"Travel text only",words:["ticket","platform","fare"],type:"noun",level:"middle",prefs:{ageGroup:"adult",classFormat:"individual",durationMinutes:30,skillFocus:"reading"},access:"guest"},
+  {name:"Ability questions small group",words:["swim","dance","sing","draw"],type:"verb",level:"middle",prefs:{ageGroup:"upper-primary",durationMinutes:50,targetLanguage:"Can you ...?",confirmedExample:"Can you swim? Yes, I can.",classFormat:"small-group"},access:"premium"},
+  {name:"Mixed event planning",words:["park","music","food","walk"],type:"mixed",level:"high",prefs:{ageGroup:"adult",durationMinutes:90,purpose:"practice",classFormat:"small-group",skillFocus:"speaking"},access:"premium"}
+);
+console.log("# Phase 2D generated review lessons\n\nSynthetic fixture vocabulary and simulated entitlement snapshots. These plans are direct engine output. Weekly Free access is simulated for the indicated resource.\n");
 for (const [i,c] of cases.entries()) {
- const lesson:LessonRecord={id:"review-"+i,name:c.name,cards:c.words.map((word,j)=>({id:String(j),word,type:c.type,image:i===8?null:"/fixture/"+j+".png"}))};
+ const lesson:LessonRecord={id:"review-"+i,name:c.name,cards:c.words.map((word,j)=>({id:String(j),word,type:c.type,image:(i===8 || i===20)?null:"/fixture/"+j+".png"}))};
  const access={game:(id:string)=>c.access==="premium" || (c.access==="free" && id==="image-reveal"),worksheet:(id:string)=>c.access==="premium" || (c.access==="free" && id==="matching"),printable:true};
  // The free game scenario explicitly models an available weekly game.
- const plan=buildLessonPlanDraft(lesson,c.level,i,{...defaults,...c.prefs},access);
+ const plan=buildLessonPlanDraft(lesson,c.level,i,{...defaults,...c.prefs,
+   ...(c.prefs.targetLanguage ? {confirmedWords:c.words} : {}),
+   ...(c.prefs.skillFocus === "phonics" ? {confirmedWords:c.words,phonicsSound:"/æ/ spelled a"} : {})
+ },access);
  console.log("## "+(i+1)+". "+c.name+"\n\n"+JSON.stringify({level:c.level,access:c.access,preferences:plan.preferences})+"\n\n"+plan.objective+"\n");
  for(const s of plan.stages) console.log(("- **"+s.time+" · "+s.title+"** "+s.teacherAction+" Students: "+s.studentAction+" Check: "+s.checkForUnderstanding+" Support: "+(s.support??"")+" Challenge: "+(s.challenge??"")+"\n").trimEnd());
+}
+
+for (const [name,prefs] of [
+  ["Unconfirmed phonics",{skillFocus:"phonics" as const}],
+  ["Guest requested game",{gameCount:1 as const}],
+] as const) {
+ try {
+  buildLessonPlanDraft({id:"invalid",name,cards:[{id:"1",word:"cat",type:"phonics",image:"/fixture/cat.png"}]},"beginner",0,{...defaults,...prefs});
+  throw new Error("Expected incompatible selection");
+ } catch (error) {
+  if (!(error instanceof Error) || error.message === "Expected incompatible selection") throw error;
+  console.log("\n## Rejected: "+name+"\n\n"+error.message+"\n");
+ }
 }

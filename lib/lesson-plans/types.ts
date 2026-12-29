@@ -17,6 +17,8 @@ export type LessonPlanPreferences = {
   studentCount?: number;
   targetLanguage?: string;
   confirmedExample?: string;
+  confirmedWords?: string[];
+  phonicsSound?: string;
   durationMinutes: LessonDurationMinutes;
   purpose: LessonPurpose;
   classFormat: LessonClassFormat;
