@@ -13,7 +13,7 @@ const ageName=(age:LessonPlanPreferences["ageGroup"])=>age==="primary" || age===
 const nameOf=(resource:string)=>resource.replace(/ (game|worksheet)\.$/,"");
 export function activityBounds(id:string) { return activityRegistry.get(id)?.catalogue; }
 export class LessonSelectionError extends Error {
- constructor(message:string, public readonly category:"prerequisite"|"resource"|"scheduling"|"selection"="selection") { super(message); }
+ constructor(message:string, public readonly category:"prerequisite"|"resource"|"scheduling"|"selection"="selection", public readonly alternativeDurations: readonly number[] = []) { super(message); }
 }
 const hasImage=(c:LessonCard)=>Boolean(c.image || c.image_id || c.creator_image_id);
 export function eligibilityReason(d:ActivityDefinition, cards:LessonCard[], p:LessonPlanPreferences, level:LessonLevel, access?:ResourceAccess):string|undefined {
@@ -69,7 +69,7 @@ function toolFor(d:ActivityDefinition,minutes:number):LessonToolRecommendation {
   settings:kind==="classroom" ? {displayMode:a.resource.includes("image+text") ? "image+text" : a.resource.includes("text") ? "text" : "image"} : undefined};
 }
 
-export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:number,p:LessonPlanPreferences,access?:ResourceAccess, suggest=true, forced?:readonly string[], searching=false):LessonPlanStage[] {
+export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:number,p:LessonPlanPreferences,access?:ResourceAccess, suggest=true, forced?:readonly string[], searching=false, replacement?:{index:number; candidateId:string}):LessonPlanStage[] {
  if (!lesson.cards.length) throw new LessonSelectionError("Select vocabulary before generating a plan.");
  const phonics=p.skillFocus==="phonics", grammar=Boolean(p.targetLanguage?.trim());
  const confirmed=confirmedCards(lesson,p);
@@ -259,10 +259,24 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
    try {assembleStages(lesson,level,variant,{...p,durationMinutes},access,false); alternatives.push(durationMinutes);} catch { /* infeasible */ }
   }
   alternatives.sort((a,b)=>Math.abs(a-p.durationMinutes)-Math.abs(b-p.durationMinutes));
-  throw new LessonSelectionError(reason+(alternatives.length ? " Feasible with the same cards and resources: "+alternatives.join(", ")+" minutes." : " No available duration fits these settings. Supply suitable project inputs or revise the objective or resource counts."),"scheduling");
+  throw new LessonSelectionError(reason+(alternatives.length ? " Feasible with the same cards and resources: "+alternatives.join(", ")+" minutes." : " No available duration fits these settings. Supply suitable project inputs or revise the objective or resource counts."),"scheduling",alternatives);
  }
  let extra=available-min;
  while(extra>0) for(const [i,t] of chosen.entries()) if(extra && t.minutes<caps[i]) {t.minutes++;extra--;}
+ // A replacement is rendered through the same instructional rules as the plan.
+ // Keep the allocated time, role and resource type, and recheck access.
+ if(replacement) {
+  const original=chosen[replacement.index], candidate=get(replacement.candidateId);
+  if(!original || !candidate || !candidate.functions.includes(original.role) ||
+     candidate.resourceKind!==original.d.resourceKind ||
+     chosen.some(t=>t.d.id===candidate.id) ||
+     !candidate.catalogue.skills.some(s=>original.d.catalogue.skills.includes(s)) ||
+     original.minutes<candidate.catalogue.min || original.minutes>candidate.catalogue.max ||
+     (["game","worksheet"].includes(candidate.resourceKind) &&
+      (!resourceFits(candidate) || chosen.some(t=>t!==original && t.d.resourceKind===candidate.resourceKind && t.d.resourceId===candidate.resourceId))))
+   throw new LessonSelectionError("This activity cannot be replaced with that choice.");
+  original.d=candidate;
+ }
  let cursor=3;
  const stages:LessonPlanStage[]=[{id:"setup",time:"0–3 min",title:"Orient learners",purpose:"Orientation",
   teacherAction:(p.ageGroup==="early-years" ? "Show two cards and demonstrate the response signal." : "Open Classroom and demonstrate the response expected in the first task."),
@@ -368,4 +382,23 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
  }
  if(cursor!==p.durationMinutes || stages.at(-1)?.purpose!=="assess") throw new LessonSelectionError("The lesson schedule could not be validated.");
  return stages;
+}
+
+export function suggestActivityReplacement(lesson:LessonRecord, level:LessonLevel, variant:number,
+ p:LessonPlanPreferences, access:ResourceAccess, stage:LessonPlanStage):LessonPlanStage|undefined {
+ if(!stage.patternId || !stage.tool?.durationMinutes || !/^activity-\d+$/.test(stage.id)) return undefined;
+ const index=Number(stage.id.slice("activity-".length));
+ const original=activityRegistry.get(stage.patternId);
+ if(!original) return undefined;
+ for(const candidate of activityRegistry.values()) {
+  if(candidate.id===original.id || candidate.resourceKind!==original.resourceKind ||
+     !candidate.catalogue.skills.some(s=>original.catalogue.skills.includes(s))) continue;
+  try {
+   const stages=assembleStages(lesson,level,variant,p,access,true,undefined,false,
+    {index,candidateId:candidate.id});
+   const result=stages.find(s=>s.patternId===candidate.id && s.purpose===stage.purpose);
+   if(result && result.tool?.durationMinutes===stage.tool.durationMinutes) return result;
+  } catch(error) { if(!(error instanceof LessonSelectionError)) throw error; }
+ }
+ return undefined;
 }

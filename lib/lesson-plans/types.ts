@@ -94,6 +94,8 @@ export type LessonProvenance = {
 
 export type LessonPlanDraft = {
   pendingPreferences?: LessonPlanPreferences;
+  pendingLevel?: LessonLevel;
+  pendingLessonId?: string;
   provenance?: LessonProvenance;
   manuallyEdited?: boolean;
   legacyNarrative?: Partial<Record<LessonPlanSectionKey, string>>;
@@ -122,6 +124,7 @@ export const LESSON_PLAN_DRAFT_KEY = "classendo-lesson-plan-draft";
 export const GUEST_LESSON_PLAN_DRAFT_KEY = "classendo-guest-lesson-plan-draft";
 
 export const EMPTY_LESSON_PLAN_DRAFT: LessonPlanDraft = {
+  manuallyEdited: false,
   selectedLessonId: null,
   level: "beginner",
   variant: 0,

@@ -18,7 +18,7 @@ export function parseLessonPlanDraft(raw: string | null): LessonPlanDraft {
     if (!parsed.legacyNarrative && parsed.manuallyEdited === undefined) {
       const fields = ["warmUp", "guidedPractice", "independentPractice", "wrapUp"] as const;
       draft.legacyNarrative = Object.fromEntries(fields.filter(k => typeof parsed[k] === "string" && parsed[k].trim()).map(k => [k, parsed[k]]));
-      draft.manuallyEdited = true;
+      draft.manuallyEdited = Boolean(Object.keys(draft.legacyNarrative).length || parsed.title || parsed.objective || parsed.notes || parsed.stages?.length);
     }
     return draft;
   } catch { return { ...EMPTY_LESSON_PLAN_DRAFT }; }

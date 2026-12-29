@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assembleStages, eligibilityReason, LessonSelectionError, activityBounds } from "./engine";
+import { assembleStages, eligibilityReason, LessonSelectionError, activityBounds, suggestActivityReplacement } from "./engine";
 import { activityRegistry, renderActivity } from "./activity-registry";
 import { buildProject } from "./projects";
 import { lessonMaterials } from "./materials";
@@ -164,9 +164,11 @@ test("scheduling suggestions are feasible with the original set and counts",()=>
  catch(error) {
   assert(error instanceof LessonSelectionError);
   assert.equal(error.category,"scheduling");
+  assert(error.alternativeDurations.length > 0);
   const match=error.message.match(/Feasible with the same cards and resources: ([0-9, ]+) minutes/);
   assert(match);
-  for(const n of match[1].split(",").map(Number))
+  assert.deepEqual(error.alternativeDurations,match[1].split(",").map(Number));
+  for(const n of error.alternativeDurations)
    assert(assembleStages(lesson,"middle",0,{...p,durationMinutes:n as typeof p.durationMinutes},access).length);
  }
 });
@@ -223,4 +225,17 @@ test("whole lessons include teaching groups, preparation and protect resource ac
  const mixed={...l,cards:cards.map((c,i)=>i===0?{...c,image:undefined}:c)};
  assert.throws(()=>assembleStages(mixed,"beginner",0,{...defaults,ageGroup:"early-years"},access),LessonSelectionError);
  assert.throws(()=>buildLessonPlanDraft(l,"middle",0,{...prefs,gameCount:1},{...access,game:()=>false}),LessonSelectionError);
+});
+
+test("replacement uses the same role, time, access and instructional rules",()=>{
+ const p={...defaults,ageGroup:"upper-primary" as const};
+ const draft=buildLessonPlanDraft(lesson,"middle",1,p,access);
+ const candidates=draft.stages.map(stage=>({stage, replacement:suggestActivityReplacement(lesson,"middle",1,p,access,stage)}));
+ const pair=candidates.find(x=>x.replacement);
+ assert(pair?.replacement);
+ assert.notEqual(pair.stage.patternId,pair.replacement.patternId);
+ assert.equal(pair.stage.purpose,pair.replacement.purpose);
+ assert.equal(pair.stage.tool?.kind,pair.replacement.tool?.kind);
+ assert.equal(pair.stage.tool?.durationMinutes,pair.replacement.tool?.durationMinutes);
+ assert(pair.replacement.teacherAction);
 });
