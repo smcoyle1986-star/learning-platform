@@ -13,3 +13,15 @@ Before any future migration-runner use, verify the target project and compare `s
 ## Outstanding checks
 
 Staging PDF downloads remain blocked by the existing browser egress isolation guard. Live welcome-trial signup and UI verification remain outstanding. Keep both checks for the appropriate later phases. Persistent vocabulary learning remains disabled.
+
+## Guarded staging verification
+
+- Application source `ef29babe80426204f63ad0a10c810bf93b14b837`, deployed to isolated `classendo-staging` as `dpl_7RDyjw9FnRjcL1uo5RwFgwu7y98d`. The protected preview is https://classendo-staging-1nqkv2wwq-classendo.vercel.app/lessons . The deployment returned READY.
+- The guarded release suite, TypeScript and targeted lint passed. Persistent vocabulary learning remains disabled. No production deployment or database change was made.
+- On the final preview, an empty-tray generation attempt opened the picker. Selecting Food loaded six cards, exposed the generation action and generated a timeline. The Flashcards handoff and browser back preserved the plan. Desktop, 834px tablet and 390px mobile layouts were checked.
+- On the preceding preview with the same picker, real Free and Premium staging sessions showed Games topics and account-scoped saved lessons. Premium selected a topic and generated without launching a game. Free generated from its existing shared tray. A Free topic replacement confirmation could not be completed reliably in the browser automation session, so that specific confirmation remains for owner review. Guest custom selection and return with pending settings were exercised on the preceding preview.
+- Staging currently serves its existing fixture artwork for several flashcards. The picker resolves the same image sources as the existing tools. Some Games topics use the staging placeholder defined by the existing topic data. Production artwork was not substituted.
+- The final one-line change after the responsive review routes topic vocabulary to Flashcards through the shared tray instead of passing a topic identifier as a saved-lesson ID. The guarded release checks were rerun for that commit.
+- Screenshots are in the owner review directory `phase-4d` under the current Codex visualizations session. Final-build screenshots use the `final-` prefix, with `final-loaded-picker.jpg` showing loaded artwork. The earlier custom-selection and authenticated screenshots are from the preceding preview.
+
+The Phase 4C PDF isolation and live welcome-trial checks remain outstanding. Broader private-vocabulary and cross-tool interaction checks should be revisited during owner review. No production baseline was advanced.
