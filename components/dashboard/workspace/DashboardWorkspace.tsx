@@ -107,7 +107,7 @@ export default function DashboardWorkspace({ children, resourcesEnabled }: { chi
     <div className="mx-auto flex max-w-[1600px] items-start gap-6 px-4 pb-16 md:px-6">
       <aside className="sticky top-[calc(var(--workspace-header-height,120px)+12px)] hidden max-h-[calc(100dvh-var(--workspace-header-height,120px)-24px)] w-56 shrink-0 overflow-y-auto rounded-xl border border-[#d4e1ce] bg-[#f0f6eb] p-3 lg:block">{sidebar}</aside>
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={() => setDrawer(true)} className="btn btn-secondary mb-4 lg:hidden"><Menu size={18}/>My Page menu</button>
+        <div className="mb-4 lg:hidden"><button type="button" onClick={() => setDrawer(true)} className="btn btn-secondary"><Menu size={18}/>My Page menu</button></div>
         <FolderContext.Provider value={summary}>{children}</FolderContext.Provider>
       </div>
     </div>

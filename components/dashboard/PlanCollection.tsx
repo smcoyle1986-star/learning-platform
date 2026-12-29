@@ -5,7 +5,8 @@ import { Copy, Pencil, Trash2 } from "lucide-react";
 import ActionMenu from "@/components/dashboard/workspace/ActionMenu";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
 import { planRequest } from "@/lib/lesson-plans/client";
-import type { SavedPlan, SavedPlanSummary } from "@/lib/lesson-plans/saved";
+import { ageNames, levelNames } from "@/components/lessons/PlanSettings";
+import type { SavedPlan, SavedPlanSummary, SavedPlanCard } from "@/lib/lesson-plans/saved";
 
 export async function downloadSavedPlan(plan:SavedPlan) {
  const response=await fetch("/api/lesson-plans/export-pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lesson:plan.snapshot.lesson,draft:plan.snapshot.draft})});
@@ -16,7 +17,7 @@ export async function downloadSavedPlan(plan:SavedPlan) {
 }
 export default function PlanCollection() {
  const {access,loading:accessLoading}=useBillingAccess();
- const [items,setItems]=useState<SavedPlanSummary[]>([]),[query,setQuery]=useState(""),[offset,setOffset]=useState(0);
+ const [items,setItems]=useState<SavedPlanCard[]>([]),[query,setQuery]=useState(""),[offset,setOffset]=useState(0);
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[more,setMore]=useState(false);
  const [action,setAction]=useState<{kind:"rename"|"copy"|"delete";plan:SavedPlanSummary}|null>(null);
  const [name,setName]=useState(""),[busy,setBusy]=useState(false);
@@ -25,7 +26,7 @@ export default function PlanCollection() {
  const load=useCallback(async()=>{
   setLoading(true);setError("");
   try {
-   const result=await planRequest<{items:SavedPlanSummary[]}>(`saves?q=${encodeURIComponent(query)}&offset=${offset}`);
+   const result=await planRequest<{items:SavedPlanCard[]}>(`saves?q=${encodeURIComponent(query)}&offset=${offset}`);
    setItems(result.items);setMore(result.items.length===24);
   } catch(e){setError(e instanceof Error?e.message:"Could not load plans.");setItems([]);}
   finally{setLoading(false);}
@@ -65,6 +66,7 @@ export default function PlanCollection() {
     ...(premium?[{label:"Rename",icon:Pencil,onSelect:()=>begin("rename",p)},{label:"Save a copy",icon:Copy,onSelect:()=>begin("copy",p)}]:[]),
     {label:"Delete plan",icon:Trash2,destructive:true,onSelect:()=>begin("delete",p)}
    ]}/></div>
+   <p className="mt-2 text-sm text-[#52634b]">{p.skill_focus==="phonics"?"Phonics":p.target_language?"Grammar":"Vocabulary"} · {p.duration} min · {ageNames[p.age_group as keyof typeof ageNames]??p.age_group} · {levelNames[p.level]??p.level}</p>
    <p className="mt-2 text-xs text-[var(--color-text-muted)]">Updated {new Date(p.updated_at).toLocaleDateString()}</p>
    <div className="mt-4 flex flex-wrap gap-2"><Link className="btn btn-primary" href={`/lessons?savedPlan=${p.id}`}>Open plan</Link><button className="btn btn-secondary" onClick={()=>void pdf(p.id)}>PDF</button></div>
   </article>)}</div>}

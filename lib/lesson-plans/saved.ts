@@ -7,6 +7,10 @@ export type SavedPlan = {
  created_at:string; updated_at:string; snapshot:PlanSnapshot;
 };
 export type SavedPlanSummary = Omit<SavedPlan,"snapshot">;
+export type SavedPlanCard = SavedPlanSummary & {
+ level: LessonPlanDraft["level"]; purpose: string; skill_focus: string;
+ target_language: string|null; duration: string; age_group: string;
+};
 
 export function makePlanSnapshot(lesson:LessonRecord, draft:LessonPlanDraft):PlanSnapshot {
  const {pendingPreferences: _p,pendingLevel: _l,pendingLessonId: _i,savedPlan: _s,sourceSnapshot: _v,...applied}=draft;
