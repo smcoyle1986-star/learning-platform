@@ -71,6 +71,8 @@ export type LessonPlanSectionKey =
   | "notes";
 
 export type LessonPlanDraft = {
+  manuallyEdited?: boolean;
+  legacyNarrative?: Partial<Record<LessonPlanSectionKey, string>>;
   selectedLessonId: string | null;
   level: LessonLevel;
   variant: number;

@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 type LessonPlanSectionProps = {
   label: string;
   value: string;
@@ -15,12 +17,14 @@ export default function LessonPlanSection({
   rows = 4,
   onChange,
 }: LessonPlanSectionProps) {
+  const id = useId();
   return (
     <div className="bg-white rounded-2xl border shadow-sm p-4">
-      <label className="block text-sm font-semibold text-[var(--color-text-main)] mb-2">
+      <label htmlFor={id} className="block text-sm font-semibold text-[var(--color-text-main)] mb-2">
         {label}
       </label>
       <textarea
+        id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}

@@ -212,6 +212,8 @@ function buildLessonPlanPdfHtml(lesson: LessonRecord, draft: LessonPlanDraft) {
         <span>Check:</span>
         ${escapeHtml(stage.checkForUnderstanding || "Confirm understanding before continuing.")}
       </div>
+      ${stage.support ? `<p>Support: ${escapeHtml(stage.support)}</p>` : ""}
+      ${stage.challenge ? `<p>Extension: ${escapeHtml(stage.challenge)}</p>` : ""}
     </article>
   `;
 
@@ -836,6 +838,8 @@ function buildLessonPlanPdfHtml(lesson: LessonRecord, draft: LessonPlanDraft) {
         </section>
 
         ${stagePages}
+        ${draft.notes || Object.values(draft.legacyNarrative ?? {}).some(Boolean) ? `<section style="break-before:page;padding:0.4in;font-size:12pt;white-space:pre-wrap;overflow-wrap:anywhere"><h2>Teacher notes and previous draft text</h2><p>${escapeHtml(draft.notes || "")}</p>${Object.entries(draft.legacyNarrative ?? {}).map(([key,value]) => `<h3>${escapeHtml(key)}</h3><p>${escapeHtml(value || "")}</p>`).join("")}</section>` : ""}
+
       </body>
     </html>
   `;

@@ -13,8 +13,6 @@ import { subscribeToLessonTray, writeLessonTray, writeLastSavedTray, setEditingL
 import {
   DEFAULT_LESSON_PLAN_PREFERENCES,
   EMPTY_LESSON_PLAN_DRAFT,
-  GUEST_LESSON_PLAN_DRAFT_KEY,
-  LESSON_PLAN_DRAFT_KEY,
   LessonAgeGroup,
   LessonClassFormat,
   LessonDurationMinutes,
@@ -25,47 +23,8 @@ import {
   LessonSkillFocus,
   LessonSupportLevel,
 } from "@/lib/lesson-plans/types";
+import { carryEditedContent, lessonPlanStorageKey, parseLessonPlanDraft, stageSchedule } from "@/lib/lesson-plans/draft-storage";
 import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
-
-type LessonPlanStorageScope = "account" | "guest";
-
-function storageForScope(scope: LessonPlanStorageScope) {
-  return scope === "guest" ? window.sessionStorage : window.localStorage;
-}
-
-function draftKeyForScope(scope: LessonPlanStorageScope) {
-  return scope === "guest" ? GUEST_LESSON_PLAN_DRAFT_KEY : LESSON_PLAN_DRAFT_KEY;
-}
-
-function emptyDraftForScope(scope: LessonPlanStorageScope): LessonPlanDraft {
-  return scope === "guest"
-    ? {
-        ...EMPTY_LESSON_PLAN_DRAFT,
-        preferences: { ...DEFAULT_LESSON_PLAN_PREFERENCES },
-      }
-    : EMPTY_LESSON_PLAN_DRAFT;
-}
-
-function readDraft(scope: LessonPlanStorageScope): LessonPlanDraft {
-  try {
-    const raw = storageForScope(scope).getItem(draftKeyForScope(scope));
-    if (!raw) return emptyDraftForScope(scope);
-    const parsed = JSON.parse(raw);
-    const preferences = {
-      ...DEFAULT_LESSON_PLAN_PREFERENCES,
-      ...(parsed.preferences ?? {}),
-    };
-    return {
-      ...EMPTY_LESSON_PLAN_DRAFT,
-      ...parsed,
-      preferences,
-      stages: Array.isArray(parsed.stages) ? parsed.stages : [],
-      recommendedTools: Array.isArray(parsed.recommendedTools) ? parsed.recommendedTools : [],
-    };
-  } catch {
-    return emptyDraftForScope(scope);
-  }
-}
 
 function guestLessonId(cards: LessonCard[]) {
   const signature = cards.map((card) => `${card.id}:${card.word}:${card.image ?? ""}`).join("|");
@@ -90,17 +49,24 @@ export default function LessonsPage() {
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<LessonPlanDraft>(EMPTY_LESSON_PLAN_DRAFT);
-  const [draftHydrated, setDraftHydrated] = useState(false);
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
+  const [undoDraft, setUndoDraft] = useState<LessonPlanDraft | null>(null);
   const [isPdfExporting, setIsPdfExporting] = useState(false);
+  const [pdfError, setPdfError] = useState("");
   const isGuest = !authLoading && !user;
-  const storageScope: LessonPlanStorageScope = user ? "account" : "guest";
+  const storageKey = lessonPlanStorageKey(user?.id ?? null);
+  const draftHydrated = hydratedKey === storageKey && !authLoading;
 
   useEffect(() => {
     if (authLoading) return;
-    setDraftHydrated(false);
-    setDraft(readDraft(user ? "account" : "guest"));
-    setDraftHydrated(true);
-  }, [authLoading, user]);
+    const storage = user?.id ? window.localStorage : window.sessionStorage;
+    let next = EMPTY_LESSON_PLAN_DRAFT;
+    try { next = parseLessonPlanDraft(storage.getItem(storageKey)); } catch { /* storage unavailable */ }
+    setDraft(next);
+    setUndoDraft(null);
+    setPdfError("");
+    setHydratedKey(storageKey);
+  }, [authLoading, storageKey, user?.id]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -148,6 +114,7 @@ export default function LessonsPage() {
       if (resumingEdit && current.stages.length > 0) {
         return { ...current, selectedLessonId: guestLesson.id };
       }
+      if (current.manuallyEdited && current.selectedLessonId) return current;
       return buildLessonPlanDraft(
         guestLesson,
         current.level,
@@ -164,16 +131,24 @@ export default function LessonsPage() {
 
   useEffect(() => {
     if (!draftHydrated || authLoading) return;
-    storageForScope(storageScope).setItem(draftKeyForScope(storageScope), JSON.stringify(draft));
-  }, [authLoading, draft, draftHydrated, storageScope]);
+    try {
+      (user?.id ? window.localStorage : window.sessionStorage).setItem(storageKey, JSON.stringify(draft));
+    } catch { /* storage may be disabled */ }
+  }, [authLoading, draft, draftHydrated, storageKey, user?.id]);
 
   const selectedLesson = useMemo(
     () => lessons.find((lesson) => lesson.id === draft.selectedLessonId) ?? null,
     [lessons, draft.selectedLessonId]
   );
 
+  function replaceDraft(next: LessonPlanDraft) {
+    if (draft.manuallyEdited && !window.confirm("Replace your edited lesson content? You can undo this replacement.")) return;
+    setUndoDraft(draft);
+    setDraft(next);
+  }
+
   function applyLesson(lesson: LessonRecord) {
-    setDraft(
+    replaceDraft(
       buildLessonPlanDraft(
         lesson,
         draft.level,
@@ -192,7 +167,7 @@ export default function LessonsPage() {
       }));
       return;
     }
-    setDraft(
+    replaceDraft(
       buildLessonPlanDraft(
         selectedLesson,
         nextLevel,
@@ -203,7 +178,7 @@ export default function LessonsPage() {
   }
 
   function updateDraft<K extends keyof LessonPlanDraft>(key: K, value: LessonPlanDraft[K]) {
-    setDraft((current) => ({ ...current, [key]: value }));
+    setDraft((current) => ({ ...current, [key]: value, manuallyEdited: true }));
   }
 
   function updatePreference<K extends keyof LessonPlanPreferences>(
@@ -212,14 +187,14 @@ export default function LessonsPage() {
   ) {
     const nextPreferences = { ...draft.preferences, [key]: value };
     if (selectedLesson) {
-      setDraft(
-        buildLessonPlanDraft(
-          selectedLesson,
-          draft.level,
-          draft.variant + 1,
-          nextPreferences,
-        ),
-      );
+      const previous = buildLessonPlanDraft(selectedLesson, draft.level, draft.variant, draft.preferences);
+      const next = buildLessonPlanDraft(selectedLesson, draft.level, draft.variant, nextPreferences);
+      const merged = carryEditedContent(draft, previous, next);
+      if (merged.incompatible) {
+        if (!window.confirm("This setting changes an edited activity. Replace incompatible content? You can undo.")) return;
+        setUndoDraft(draft);
+      }
+      setDraft(merged.draft);
       return;
     }
     setDraft((current) => ({
@@ -228,24 +203,42 @@ export default function LessonsPage() {
     }));
   }
 
-  function clearDraft() {
-    setDraft({
-      ...EMPTY_LESSON_PLAN_DRAFT,
-      preferences: DEFAULT_LESSON_PLAN_PREFERENCES,
+  function updateStage(id: string, key: "title" | "teacherAction" | "studentAction" | "checkForUnderstanding" | "support" | "challenge", value: string) {
+    setDraft(current => {
+      const next = { ...current, manuallyEdited: true, stages: current.stages.map(stage => stage.id === id ? { ...stage, [key]: value } : stage) };
+      return { ...next, schedule: stageSchedule(next) };
     });
-    storageForScope(storageScope).removeItem(draftKeyForScope(storageScope));
+  }
+
+  function replaceActivity(id: string) {
+    if (!selectedLesson) return;
+    const old = draft.stages.find(stage => stage.id === id);
+    for (let offset = 1; offset <= 16; offset++) {
+      const candidate = buildLessonPlanDraft(selectedLesson, draft.level, draft.variant + offset, draft.preferences).stages.find(stage => stage.id === id);
+      if (!candidate || candidate.tool?.id === old?.tool?.id) continue;
+      if (!window.confirm("Replace this activity with the suggested alternative? You can undo.")) return;
+      setUndoDraft(draft);
+      const next = { ...draft, manuallyEdited: true, stages: draft.stages.map(stage => stage.id === id ? { ...candidate, time: stage.time, tool: candidate.tool ? { ...candidate.tool, durationMinutes: stage.tool?.durationMinutes } : undefined } : stage) };
+      setDraft({ ...next, schedule: stageSchedule(next) });
+      return;
+    }
+    window.alert("No alternative is available for this activity with the current settings.");
+  }
+
+  function clearDraft() {
+    replaceDraft({ ...EMPTY_LESSON_PLAN_DRAFT, preferences: DEFAULT_LESSON_PLAN_PREFERENCES });
   }
 
   function openLessonInPrintables() {
     if (!selectedLesson) return;
-    writeLessonTray(selectedLesson.cards, storageScope);
+    writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
     if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     window.location.href = "/printables?from=lessons";
   }
 
   function openLessonInFlashcards() {
     if (!selectedLesson) return;
-    writeLessonTray(selectedLesson.cards, storageScope);
+    writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
     if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     window.location.href = isGuest
       ? "/flashcards"
@@ -254,7 +247,7 @@ export default function LessonsPage() {
 
   function openLessonInClassroom() {
     if (!selectedLesson) return;
-    writeLessonTray(selectedLesson.cards, storageScope);
+    writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
     if (!isGuest) { writeLastSavedTray(selectedLesson.cards); setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
     window.location.href = "/flashcards/classroom?from=lessons";
   }
@@ -262,6 +255,7 @@ export default function LessonsPage() {
   async function exportLessonPlanPdf() {
     if (!selectedLesson || !draft.selectedLessonId) return;
 
+    setPdfError("");
     setIsPdfExporting(true);
     try {
       const response = await fetch("/api/lesson-plans/export-pdf", {
@@ -293,11 +287,14 @@ export default function LessonsPage() {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (error) {
+      setPdfError("The PDF could not be downloaded. Your draft is preserved. Please try again.");
       console.error("Failed to export lesson plan PDF:", error);
     } finally {
       setIsPdfExporting(false);
     }
   }
+
+  if (!draftHydrated) return <p role="status">Loading lesson draft…</p>;
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-main)] text-[var(--color-text-main)]">
@@ -408,6 +405,8 @@ export default function LessonsPage() {
               {isPdfExporting ? "Generating PDF…" : "Export Lesson Plan PDF"}
             </button>
 
+            {pdfError && <p role="alert" className="text-sm text-red-700">{pdfError} <button className="underline" onClick={exportLessonPlanPdf}>Retry PDF download</button></p>}
+            {undoDraft && <button className="btn btn-secondary w-full" onClick={() => { setDraft(undoDraft); setUndoDraft(null); }}>Undo replacement</button>}
             <button onClick={clearDraft} className="btn btn-secondary w-full">
               Clear Draft
             </button>
@@ -418,8 +417,9 @@ export default function LessonsPage() {
           <div className="bg-white rounded-2xl border shadow-sm p-5">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
               <div className="flex-1">
-                <label className="block text-sm font-semibold mb-2">Lesson Plan Title</label>
+                <label htmlFor="lesson-plan-title" className="block text-sm font-semibold mb-2">Lesson Plan Title</label>
                 <input
+                  id="lesson-plan-title"
                   value={draft.title}
                   onChange={(event) => updateDraft("title", event.target.value)}
                   placeholder="Example: Clothing Review Lesson Plan"
@@ -455,6 +455,7 @@ export default function LessonsPage() {
                         <button
                           key={level}
                           onClick={() => regeneratePlan(level)}
+                          aria-pressed={active}
                           className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                             active
                               ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white shadow-sm"
@@ -492,6 +493,7 @@ export default function LessonsPage() {
                       {([30, 40, 50, 60, 90, 120] as LessonDurationMinutes[]).map((duration) => (
                         <button
                           key={duration}
+                          aria-pressed={draft.preferences.durationMinutes === duration}
                           type="button"
                           onClick={() => updatePreference("durationMinutes", duration)}
                           className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
@@ -698,6 +700,15 @@ export default function LessonsPage() {
                               </div>
                             </div>
 
+                            <details className="mt-3">
+                              <summary className="cursor-pointer font-semibold">Edit activity</summary>
+                              <button className="underline text-sm" onClick={() => replaceActivity(stage.id)}>Replace this activity</button>
+                              {(["title", "teacherAction", "studentAction", "checkForUnderstanding", "support", "challenge"] as const).map(key => (
+                                <label key={key} className="mt-2 block text-sm">{({title:"Activity title",teacherAction:"Teacher instructions",studentAction:"Student instructions",checkForUnderstanding:"Check understanding",support:"Support",challenge:"Extension"})[key]}
+                                  <textarea className="w-full rounded border p-2" value={stage[key] ?? ""} onChange={e => updateStage(stage.id, key, e.target.value)} />
+                                </label>
+                              ))}
+                            </details>
                             <div className="mt-2 rounded-xl border border-dashed border-[#a9bb9e] bg-white/70 px-3 py-2 text-sm leading-6 text-[var(--color-text-muted)]">
                               <span className="font-semibold text-[var(--color-text-main)]">Check:</span>{" "}
                               {stage.checkForUnderstanding}
@@ -816,34 +827,9 @@ export default function LessonsPage() {
             />
           </div>
 
-          <LessonPlanSection
-            label="Warm-Up"
-            value={draft.warmUp}
-            placeholder="Describe the opening activity that activates prior knowledge."
-            rows={5}
-            onChange={(value) => updateDraft("warmUp", value)}
-          />
-          <LessonPlanSection
-            label="Guided Practice"
-            value={draft.guidedPractice}
-            placeholder="Describe teacher-led modeling, checking, and supported practice."
-            rows={6}
-            onChange={(value) => updateDraft("guidedPractice", value)}
-          />
-          <LessonPlanSection
-            label="Independent Practice"
-            value={draft.independentPractice}
-            placeholder="Describe the task students complete more independently."
-            rows={6}
-            onChange={(value) => updateDraft("independentPractice", value)}
-          />
-          <LessonPlanSection
-            label="Wrap-Up / Exit Task"
-            value={draft.wrapUp}
-            placeholder="How will you close the lesson and reinforce the key learning?"
-            rows={4}
-            onChange={(value) => updateDraft("wrapUp", value)}
-          />
+          {draft.legacyNarrative && Object.entries(draft.legacyNarrative).map(([key, value]) => (
+            <LessonPlanSection key={key} label={`Previous draft notes · ${key}`} value={value ?? ""} placeholder="Previous draft text" onChange={text => updateDraft("legacyNarrative", { ...draft.legacyNarrative, [key]: text })} />
+          ))}
           <LessonPlanSection
             label="Teacher Notes"
             value={draft.notes}
