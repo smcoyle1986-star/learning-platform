@@ -16,6 +16,12 @@ export type LessonSupportLevel = "high" | "standard" | "challenge";
 
 export type LessonPlanPreferences = {
   studentCount?: number;
+  /** Literal {word} slot in the teacher's complete model. */
+  substitutionModel?: string;
+  selectedCardIds?: string[];
+  preferredActivityId?: string;
+  activityInputs?: Partial<Record<"question" | "categories" | "contrast" | "descriptions" | "statements" | "context" | "labels" | "sequence" | "clues", string>>;
+  project?: { kind: "visit" | "interview" | "sound"; scenario?: string; facts?: string; confirmed?: boolean };
   targetLanguage?: string;
   confirmedExample?: string;
   confirmedWords?: string[];

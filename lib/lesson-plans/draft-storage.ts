@@ -35,24 +35,29 @@ export function carryEditedContent(current: LessonPlanDraft, previous: LessonPla
   for (const key of ["title", "focus", "objective", "materials", "assessment", "notes"] as const) {
     if (current[key] !== previous[key]) result[key] = current[key];
   }
+  const fields = ["title", "teacherAction", "studentAction", "checkForUnderstanding", "support", "challenge"] as const;
+  const claimed = new Set<string>();
   result.stages = next.stages.map(stage => {
-    const old = current.stages.find(s => s.id === stage.id);
-    const baseline = previous.stages.find(s => s.id === stage.id);
-    if (!old || !baseline) return stage;
-    const fields = ["title", "teacherAction", "studentAction", "checkForUnderstanding", "support", "challenge"] as const;
-    if (old.tool?.id !== stage.tool?.id && fields.some(k => old[k] !== baseline[k])) {
-      incompatible = true;
-      return stage;
-    }
+    // Stage positions can move when a duration changes. Match the same
+    // instructional identity and tool before applying teacher edits.
+    const same = (old: typeof stage) => stage.patternId
+      ? old.patternId === stage.patternId && old.purpose === stage.purpose && old.tool?.id === stage.tool?.id && old.tool?.kind === stage.tool?.kind
+      : !old.patternId && old.id === stage.id;
+    const old = current.stages.find(s => !claimed.has(s.id) && same(s));
+    if (!old) return stage;
+    claimed.add(old.id);
+    const baseline = previous.stages.find(s => s.id === old.id);
+    if (!baseline) return stage;
     const merged = { ...stage };
-    for (const key of fields) if (old[key] !== baseline[key]) if (key === "support" || key === "challenge") merged[key] = old[key];
+    for (const key of fields) if (old[key] !== baseline[key]) {
+      if (key === "support" || key === "challenge") merged[key] = old[key];
       else merged[key] = old[key] ?? "";
+    }
     return merged;
   });
   for (const old of current.stages) {
     const baseline = previous.stages.find(s => s.id === old.id);
-    if (baseline && !next.stages.some(s => s.id === old.id) &&
-      JSON.stringify(old) !== JSON.stringify(baseline)) incompatible = true;
+    if (baseline && !claimed.has(old.id) && fields.some(k => old[k] !== baseline[k])) incompatible = true;
   }
   result.schedule = stageSchedule(result);
   return { draft: result, incompatible };

@@ -26,6 +26,7 @@ import {
 import { carryEditedContent, lessonPlanStorageKey, parseLessonPlanDraft, stageSchedule } from "@/lib/lesson-plans/draft-storage";
 import { buildLessonPlanDraft } from "@/lib/lesson-plans/generate";
 import { useBillingAccess } from "@/lib/billing/useBillingAccess";
+import { activityRegistry } from "@/lib/lesson-plans/activity-registry";
 import { LessonSelectionError, activityBounds } from "@/lib/lesson-plans/engine";
 
 function guestLessonId(cards: LessonCard[]) {
@@ -210,10 +211,10 @@ export default function LessonsPage() {
       setDraft(current => ({ ...current, preferences: nextPreferences }));
       return;
     }
-    if (key === "targetLanguage" || key === "confirmedExample" || key === "confirmedWords" || key === "phonicsSound" || key === "studentCount") {
+    if (key === "targetLanguage" || key === "confirmedExample" || key === "confirmedWords" || key === "phonicsSound" || key === "studentCount" || key === "substitutionModel" || key === "selectedCardIds" || key === "project" || key === "activityInputs" || key === "preferredActivityId") {
       setDraft(current => ({ ...current, preferences: {
         ...nextPreferences,
-        ...(key === "targetLanguage" || key === "confirmedExample" || key === "phonicsSound" ? {confirmedWords: []} : {})
+        ...(key === "targetLanguage" || key === "confirmedExample" || key === "phonicsSound" || key === "substitutionModel" ? {confirmedWords: []} : {})
       } }));
       return;
     }
@@ -245,17 +246,20 @@ export default function LessonsPage() {
     if (!selectedLesson) return;
     const old = draft.stages.find(stage => stage.id === id);
     for (let offset = 1; offset <= 16; offset++) {
-      const candidate = generateChecked(selectedLesson, draft.level, draft.variant + offset, draft.preferences).stages.find(stage => stage.id === id);
+      const generated = generateChecked(selectedLesson, draft.level, draft.variant + offset, draft.preferences);
+      const candidate = generated.stages.find(stage => stage.purpose === old?.purpose && stage.patternId &&
+        stage.tool?.kind === old?.tool?.kind && stage.tool?.id !== old?.tool?.id &&
+        !draft.stages.some(other => other.id !== id && other.patternId === stage.patternId));
       if (!candidate || candidate.tool?.id === old?.tool?.id) continue;
       const duration = old?.tool?.durationMinutes;
       if (!duration || !candidate.patternId) continue;
       const bounds = activityBounds(candidate.patternId);
       const original = old?.patternId ? activityBounds(old.patternId) : undefined;
-      if (!bounds || !original || bounds.purpose !== original.purpose || !bounds.skills.some(skill=>original.skills.includes(skill)) || duration < bounds.min || duration > bounds.max) continue;
+      if (!bounds || !original || !bounds.skills.some(skill=>original.skills.includes(skill)) || duration < bounds.min || duration > bounds.max) continue;
       if (candidate.tool?.kind !== old?.tool?.kind) continue;
       if (!window.confirm("Replace this activity with the suggested alternative? You can undo.")) return;
       setUndoDraft(draft);
-      const next = { ...draft, manuallyEdited: true, stages: draft.stages.map(stage => stage.id === id ? { ...candidate, time: stage.time, tool: candidate.tool ? { ...candidate.tool, durationMinutes: stage.tool?.durationMinutes } : undefined } : stage) };
+      const next = { ...draft, manuallyEdited: true, stages: draft.stages.map(stage => stage.id === id ? { ...candidate, id: stage.id, time: stage.time, tool: candidate.tool ? { ...candidate.tool, durationMinutes: stage.tool?.durationMinutes } : undefined } : stage) };
       setDraft({ ...next, schedule: stageSchedule(next) });
       return;
     }
@@ -690,12 +694,70 @@ export default function LessonsPage() {
                   {draft.preferences.targetLanguage && <label className="mt-3 block text-sm font-semibold">Confirmed example for the target
                     <input value={draft.preferences.confirmedExample ?? ""} onChange={e => updatePreference("confirmedExample", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
                   </label>}
+                  {draft.preferences.targetLanguage && <label className="mt-3 block text-sm font-semibold">Optional literal substitution model
+                    <input placeholder="Can you {word}? Yes, I can." value={draft.preferences.substitutionModel ?? ""} onChange={e => updatePreference("substitutionModel", e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
+                    <span className="block text-xs font-normal">Use one { "{word}" } slot. Only confirmed words are substituted literally.</span>
+                  </label>}
+                  {selectedLesson && <details className="mt-3 text-sm">
+                    <summary>Teaching card subset (optional)</summary>
+                    <p>All cards are included by default. Confirm a smaller set if the duration requires it.</p>
+                    {selectedLesson.cards.map(card => <label key={card.id} className="mr-3 inline-flex gap-1">
+                      <input type="checkbox" checked={!draft.preferences.selectedCardIds || draft.preferences.selectedCardIds.includes(card.id)}
+                        onChange={e => {
+                          const ids = new Set(draft.preferences.selectedCardIds ?? selectedLesson.cards.map(c => c.id));
+                          if (e.target.checked) ids.add(card.id); else ids.delete(card.id);
+                          updatePreference("selectedCardIds", [...ids]);
+                        }} />{card.word}
+                    </label>)}
+                    <button type="button" className="underline" onClick={() => updatePreference("selectedCardIds", undefined)}>Use all cards</button>
+                  </details>}
+                  <details className="mt-3 text-sm">
+                    <summary>Optional activity and preparation</summary>
+                    <label className="block">Preferred activity
+                      <select className="mt-1 block w-full rounded border p-2" value={draft.preferences.preferredActivityId ?? ""} onChange={e=>updatePreference("preferredActivityId",e.target.value || undefined)}>
+                        <option value="">Automatic selection</option>
+                        {[...activityRegistry.values()].map(d=><option key={d.id} value={d.id}>{d.catalogue.name} · {d.catalogue.resource}</option>)}
+                      </select>
+                    </label>
+                    <p>Provide only the inputs required by the chosen activity. Games and worksheets also require a requested count and access.</p>
+                    {draft.preferences.preferredActivityId && activityRegistry.get(draft.preferences.preferredActivityId)?.requirements
+                      .filter((r): r is keyof NonNullable<LessonPlanPreferences["activityInputs"]> =>
+                        ["question","categories","contrast","descriptions","statements","context","labels","sequence","clues"].includes(r))
+                      .map(r=><label key={r} className="mt-2 block capitalize">{r}
+                        <textarea className="block w-full rounded border p-2" value={draft.preferences.activityInputs?.[r] ?? ""}
+                          onChange={e=>updatePreference("activityInputs",{...draft.preferences.activityInputs,[r]:e.target.value})} />
+                      </label>)}
+                  </details>
+                  <details className="mt-3 text-sm">
+                    <summary>Optional bounded project</summary>
+                    <label className="block">Project
+                      <select value={draft.preferences.project?.kind ?? ""} onChange={e => updatePreference("project", e.target.value ? {kind:e.target.value as "visit" | "interview" | "sound"} : undefined)} className="ml-2 rounded border p-1">
+                        <option value="">None</option><option value="visit">Plan a class visit</option><option value="interview">Action interview</option><option value="sound">Sound and spelling record</option>
+                      </select>
+                    </label>
+                    {draft.preferences.project?.kind === "visit" && <>
+                      <label className="block">Visitor constraint<input className="block w-full border" value={draft.preferences.project.scenario ?? ""} onChange={e => updatePreference("project", {...draft.preferences.project!, scenario:e.target.value, confirmed:false})} /></label>
+                      <label className="block">Facts for both venues<input className="block w-full border" value={draft.preferences.project.facts ?? ""} onChange={e => updatePreference("project", {...draft.preferences.project!, facts:e.target.value, confirmed:false})} /></label>
+                    </>}
+                    {draft.preferences.project && <label><input type="checkbox" checked={Boolean(draft.preferences.project.confirmed)} onChange={e => updatePreference("project", {...draft.preferences.project!, confirmed:e.target.checked})} /> I confirm the required project inputs and card suitability.</label>}
+                  </details>
                   {(draft.preferences.targetLanguage || draft.preferences.skillFocus === "phonics") && <>
                     <label className="mt-3 block text-sm">
                       <input type="checkbox" checked={Boolean(selectedLesson?.cards.length && draft.preferences.confirmedWords?.length === selectedLesson.cards.length)}
                         onChange={e => updatePreference("confirmedWords", e.target.checked ? (selectedLesson?.cards.map(c=>c.word) ?? []) : [])} />
                       {" "}I confirm all selected words fit this target or sound pattern.
                     </label>
+                    {selectedLesson && <details className="mt-2 text-sm">
+                      <summary>Confirm individual compatible words</summary>
+                      {selectedLesson.cards.map(card => <label key={card.id} className="mr-3 inline-flex gap-1">
+                        <input type="checkbox" checked={draft.preferences.confirmedWords?.includes(card.word) ?? false}
+                          onChange={e => {
+                            const words = new Set(draft.preferences.confirmedWords ?? []);
+                            if (e.target.checked) words.add(card.word); else words.delete(card.word);
+                            updatePreference("confirmedWords", [...words]);
+                          }} />{card.word}
+                      </label>)}
+                    </details>}
                     {draft.preferences.skillFocus === "phonics" && <label className="mt-3 block text-sm">Confirmed sound and spelling
                       <input value={draft.preferences.phonicsSound ?? ""} onChange={e=>updatePreference("phonicsSound",e.target.value)} className="mt-2 w-full rounded-xl border p-2" />
                     </label>}

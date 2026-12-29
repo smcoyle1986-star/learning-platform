@@ -816,17 +816,23 @@ export function buildLessonPlanDraft(
   return { ...base, preferences, stages, recommendedTools:tools,
     recommendedGames:tools.filter(t=>t.kind==="game").map(t=>t.label).join(" · "),
     recommendedWorksheets:tools.filter(t=>t.kind==="worksheet").map(t=>t.label).join(" · "),
-    objective: preferences.skillFocus === "phonics"
-      ? "Learners will segment and blend the confirmed words for " + preferences.phonicsSound + " independently."
-      : preferences.targetLanguage && preferences.confirmedWords?.length
-      ? "Learners will use the confirmed target " + preferences.targetLanguage + " in an independent exchange."
+    objective: preferences.project?.kind === "visit"
+      ? "Learners will recommend a venue and support the choice with a supplied fact that fits the visitor constraint."
+      : preferences.skillFocus === "phonics"
+      ? "Learners will independently segment and blend the confirmed words for " + preferences.phonicsSound + "."
+      : preferences.targetLanguage
+      ? "Learners will independently use the confirmed model for " + preferences.targetLanguage + " in an exchange."
       : preferences.skillFocus === "speaking"
-      ? "Learners will recommend an item from " + lesson.name + " and give a reason that a listener can report."
+      ? level==="beginner" ? "Learners will answer a card question aloud so a listener can identify the word."
+        : level==="middle" ? "Learners will explain a selected word so a listener can identify it."
+        : "Learners will paraphrase a selected word and clarify its meaning when a listener asks."
+      : preferences.skillFocus === "listening"
+      ? "Learners will identify the matching card after hearing a selected word without a visual cue."
       : preferences.skillFocus === "writing"
-      ? "Learners will write selected " + lesson.name + " words independently with the taught spelling."
+      ? "Learners will independently spell a selected word after hearing it."
       : preferences.skillFocus === "reading"
-      ? "Learners will read selected " + lesson.name + " words and identify their meanings independently."
-      : "Learners will identify selected " + lesson.name + " words independently.",
+      ? "Learners will read a selected written word and identify its meaning without hearing it first."
+      : "Learners will identify the meaning of selected " + lesson.name + " words independently.",
     materials: "Classendo lesson tray and Classroom display. Prepare requested worksheets and writing materials before class.",
     schedule:stages.map(stageSummary).join("\n"),
     warmUp:stages[0].teacherAction,

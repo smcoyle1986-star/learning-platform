@@ -38,17 +38,21 @@ cases.push(
   {name:"Short a extended",words:["cat", "hat", "bat", "mat", "sat", "rat", "pat", "fat"],type:"phonic",level:"beginner",prefs:{"ageGroup": "lower-primary", "skillFocus": "phonics", "durationMinutes": 40},access:"premium"},
   {name:"Event planning extended",words:["park", "hall", "music", "food", "walk", "games", "library", "museum", "tickets", "transport", "seating", "entrance", "schedule", "budget", "access", "weather"],type:"mixed",level:"high",prefs:{"ageGroup": "adult", "skillFocus": "speaking", "durationMinutes": 120, "classFormat": "small-group"},access:"premium"},
 );
-console.log("# Phase 2E generated review lessons\n\nSynthetic fixture vocabulary and simulated entitlement snapshots. These plans are direct engine output. Weekly Free access is simulated for the indicated resource.\n");
+console.log("# Phase 2G generated review lessons\n\nSynthetic fixture vocabulary and simulated entitlement snapshots. These plans are direct engine output. Weekly Free access is simulated for the indicated resource.\n");
 for (const [i,c] of cases.entries()) {
- const lesson:LessonRecord={id:"review-"+i,name:c.name,cards:c.words.map((word,j)=>({id:String(j),word,type:c.type,image:(i===8 || i===20)?null:"/fixture/"+j+".png"}))};
+ const lesson:LessonRecord={id:"review-"+i,name:c.name,cards:c.words.map((word,j)=>({id:String(j),word,type:c.type==="phonic" ? "phonics" : c.type,image:(i===8 || i===20)?null:"/fixture/"+j+".png"}))};
  const access={game:(id:string)=>c.access==="premium" || (c.access==="free" && id==="image-reveal"),worksheet:(id:string)=>c.access==="premium" || (c.access==="free" && id==="matching"),printable:true};
  // The free game scenario explicitly models an available weekly game.
+ try {
  const plan=buildLessonPlanDraft(lesson,c.level,i,{...defaults,...c.prefs,
-   ...(c.prefs.targetLanguage ? {confirmedWords:c.words} : {}),
+   ...(c.prefs.targetLanguage ? {confirmedWords:c.words,substitutionModel:"Can you {word}? Yes, I can."} : {}),
    ...(c.prefs.skillFocus === "phonics" ? {confirmedWords:c.words,phonicsSound:"/æ/ spelled a"} : {})
  },access);
  console.log("## "+(i+1)+". "+c.name+"\n\n"+JSON.stringify({level:c.level,access:c.access,preferences:plan.preferences})+"\n\n"+plan.objective+"\n");
  for(const s of plan.stages) console.log(("- **"+s.time+" · "+s.title+"** "+s.teacherAction+" Students: "+s.studentAction+" Check: "+s.checkForUnderstanding+" Support: "+(s.support??"")+" Challenge: "+(s.challenge??"")+"\n").trimEnd());
+ } catch(error) {
+  console.log("## "+(i+1)+". "+c.name+" · rejected\n\n"+(error as Error).message+"\n");
+ }
 }
 
 for (const [name,prefs] of [
@@ -62,4 +66,45 @@ for (const [name,prefs] of [
   if (!(error instanceof Error) || error.message === "Expected incompatible selection") throw error;
   console.log("\n## Rejected: "+name+"\n\n"+error.message+"\n");
  }
+}
+
+const sets=[
+ {name:"Kitchen tools",type:"noun",words:["cup","plate","spoon","fork","knife","bowl","pan","pot","glass","tray","jug","mug"]},
+ {name:"Movement",type:"verb",words:["swim","dance","sing","draw","read","run","jump","walk","paint","clap","skip","hop"]},
+ {name:"Travel words",type:"noun",words:["ticket","platform","fare","station","route","delay","transfer","pass","seat","destination","bus","train","stop","map","line","gate"]},
+ {name:"Describing words",type:"adjective",words:["bright","dark","warm","cold","soft","hard","heavy","light","quiet","loud","wide","narrow","smooth","rough","clean","wet","dry","fast","slow","small"]},
+];
+console.log("# Additional controlled comparisons\n");
+for(const set of sets) for(const [i,settings] of [
+ {ageGroup:"early-years",level:"beginner",purpose:"teach",skillFocus:"balanced",classFormat:"whole-class",durationMinutes:40},
+ {ageGroup:"lower-primary",level:"beginner",purpose:"practice",skillFocus:"listening",classFormat:"small-group",durationMinutes:50},
+ {ageGroup:"upper-primary",level:"middle",purpose:"review",skillFocus:"reading",classFormat:"individual",durationMinutes:50},
+ {ageGroup:"secondary",level:"middle",purpose:"teach",skillFocus:"writing",classFormat:"whole-class",durationMinutes:60},
+ {ageGroup:"adult",level:"high",purpose:"practice",skillFocus:"speaking",classFormat:"small-group",durationMinutes:60},
+].entries()) {
+ const {level,...prefs}=settings;
+ const lesson:LessonRecord={id:"comparison-"+set.name,name:set.name,cards:set.words.map((word,j)=>({id:String(j),word,type:set.type,...(set.name==="Describing words" && j%4===3 ? {} : {image:"/fixture/"+j+".png"})}))};
+ console.log("## "+set.name+" · "+i+"\n\n"+JSON.stringify(settings)+"\n");
+ try {
+  // The mixed fixture deliberately exposes missing-image constraints.
+  const plan=buildLessonPlanDraft(lesson,level as LessonLevel,0,{...defaults,...prefs} as LessonPlanPreferences,{game:()=>true,worksheet:()=>true,printable:true});
+  console.log(plan.objective+"\n");
+  for(const s of plan.stages) console.log("- **"+s.time+" · "+s.title+"** "+s.teacherAction+" Students: "+s.studentAction+" Check: "+s.checkForUnderstanding+"\n");
+ } catch(error) { console.log("Rejected: "+(error as Error).message+"\n"); }
+}
+
+console.log("# Bounded project examples\n");
+for(const scenario of [
+ {name:"Visit choices",words:["park","museum"],type:"noun",prefs:{ageGroup:"adult",classFormat:"small-group",skillFocus:"speaking",durationMinutes:60,project:{kind:"visit",scenario:"The visitors need an indoor place",facts:"Park: outside. Museum: inside.",confirmed:true}}},
+ {name:"Ability interview",words:["swim","dance","sing","draw"],type:"verb",prefs:{ageGroup:"upper-primary",classFormat:"small-group",durationMinutes:60,targetLanguage:"Can you ...?",confirmedExample:"Can you swim? Yes, I can.",substitutionModel:"Can you {word}? Yes, I can.",project:{kind:"interview",confirmed:true}}},
+ {name:"Sound record",words:["cat","hat","bat","mat"],type:"phonics",prefs:{ageGroup:"lower-primary",skillFocus:"phonics",durationMinutes:50,phonicsSound:"/æ/ spelled a",project:{kind:"sound",confirmed:true}}},
+] as const) {
+ const lesson:LessonRecord={id:scenario.name,name:scenario.name,cards:scenario.words.map((word,i)=>({id:String(i),word,type:scenario.type,image:"/fixture/"+i+".png"}))};
+ console.log("## "+scenario.name+"\n");
+ try {
+  const prefs={...defaults,...scenario.prefs,confirmedWords:[...scenario.words]} as LessonPlanPreferences;
+  const plan=buildLessonPlanDraft(lesson,"middle",0,prefs,{game:()=>true,worksheet:()=>true,printable:true});
+  console.log(plan.objective+"\n");
+  for(const s of plan.stages) console.log("- **"+s.time+" · "+s.title+"** "+s.teacherAction+" Students: "+s.studentAction+" Check: "+s.checkForUnderstanding+"\n");
+ } catch(error) {console.log("Rejected: "+(error as Error).message+"\n");}
 }
