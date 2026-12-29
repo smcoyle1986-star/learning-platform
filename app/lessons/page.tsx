@@ -357,7 +357,7 @@ export default function LessonsPage() {
     if (!selectedLesson) return;
     writeLessonTray(selectedLesson.cards, isGuest ? "guest" : "account");
     if (!isGuest) { writeLastSavedTray(selectedLesson.cards); if(!draft.sourceSnapshot) setEditingLessonSetId(selectedLesson.id); setLessonSourceTopic(findTopicForCards(selectedLesson.cards)?.id ?? null); }
-    router.push(isGuest ? "/flashcards" : `/flashcards?lesson_set_id=${selectedLesson.id}`);
+    router.push(isGuest || draft.sourceSnapshot ? "/flashcards" : `/flashcards?lesson_set_id=${selectedLesson.id}`);
   }
 
   function openLessonInClassroom() {
