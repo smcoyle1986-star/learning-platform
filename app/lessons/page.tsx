@@ -616,6 +616,7 @@ export default function LessonsPage() {
                       >
                         <option value="balanced">Balanced</option>
                         <option value="speaking">Speaking</option>
+                        <option value="listening">Listening</option>
                         <option value="reading">Reading</option>
                         <option value="writing">Writing</option>
                         <option value="phonics">Phonics</option>

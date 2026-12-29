@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assembleStages, eligiblePatterns, LessonSelectionError } from "./engine";
+import { assembleStages, eligiblePatterns, LessonSelectionError, activityBounds } from "./engine";
 import { DEFAULT_LESSON_PLAN_PREFERENCES as defaults } from "./types";
 import type { LessonRecord } from "../lessons/types";
 
@@ -52,4 +52,27 @@ test("confirmed phonics and grammar close with aligned assessment",()=>{
 test("long lessons reject insufficient vocabulary and unconfirmed targets",()=>{
   assert.throws(()=>assembleStages({...lesson,cards:lesson.cards.slice(0,1)},"beginner",0,{...defaults,durationMinutes:120},access),LessonSelectionError);
   assert.throws(()=>assembleStages(lesson,"middle",0,{...defaults,targetLanguage:"Can you ...?"},access),LessonSelectionError);
+});
+
+test("educational sequences have bounded distinct activities and a final aligned check",()=>{
+  for (const skillFocus of ["balanced","speaking","listening","reading","writing"] as const) {
+    for (const durationMinutes of [30,50,90,120] as const) {
+      const stages=assembleStages(lesson,"middle",1,{...defaults,skillFocus,durationMinutes},access);
+      const patterns=stages.filter(s=>s.patternId);
+      for (let i=1;i<patterns.length;i++) assert.notEqual(patterns[i].patternId,patterns[i-1].patternId);
+      assert.equal(stages.at(-1)?.patternId,"C19");
+      for (const stage of patterns) {
+        const bounds=activityBounds(stage.patternId!)!;
+        const minutes=stage.tool!.durationMinutes!;
+        assert(minutes>=bounds.min && minutes<=bounds.max);
+      }
+      if (skillFocus==="writing") assert(stages.at(-1)?.teacherAction.includes("write"));
+      if (skillFocus==="reading") assert(stages.at(-1)?.teacherAction.includes("read"));
+      if (skillFocus==="speaking") assert(stages.at(-1)?.teacherAction.includes("recommend"));
+    }
+  }
+});
+test("kindergarten excludes writing and inaccessible resource requests",()=>{
+  assert.throws(()=>assembleStages(lesson,"beginner",0,{...defaults,ageGroup:"early-years",skillFocus:"writing"},access),LessonSelectionError);
+  assert.throws(()=>assembleStages(lesson,"beginner",0,{...defaults,gameCount:1},{game:()=>false,worksheet:()=>false,printable:false}),LessonSelectionError);
 });

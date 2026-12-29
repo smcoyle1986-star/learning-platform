@@ -8,6 +8,7 @@ export type LessonAgeGroup = "early-years" | "primary" | "lower-primary" | "uppe
 export type LessonSkillFocus =
   | "balanced"
   | "speaking"
+  | "listening"
   | "reading"
   | "writing"
   | "phonics";

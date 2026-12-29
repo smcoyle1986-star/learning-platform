@@ -53,159 +53,179 @@ export function eligiblePatterns(lesson: LessonRecord, prefs: LessonPlanPreferen
   });
 }
 
+
 export class LessonSelectionError extends Error {}
 
-export function assembleStages(lesson: LessonRecord, level: LessonLevel, variant: number, prefs: LessonPlanPreferences, access?: ResourceAccess): LessonPlanStage[] {
+type Role = "model" | "recognise" | "read" | "write" | "speak" | "listen" | "decode" | "segment" | "grammar" | "apply" | "assess";
+type Slot = { ids: string[]; role: Role; minutes: number };
+type Task = { pattern: Pattern; cards: LessonCard[]; role: Role; minutes: number; instructions: string; check: string };
+
+const slot = (ids:string, role:Role, minutes:number):Slot => ({ids:ids.split(" "),role,minutes});
+// Each slot has a distinct instructional function. Minutes are planning budgets.
+const sequences: Record<string, Slot[]> = {
+  teach: [slot("C02 C01 C05","model",5),slot("C03 C10 C04","recognise",5)],
+  practice: [slot("C04 C05","recognise",5),slot("C08 C12 C07","model",5)],
+  review: [slot("C04 C05","recognise",5),slot("C02 C05","model",5)],
+  speaking: [slot("C02 C05","model",4),slot("C13 C21","speak",7)],
+  listening: [slot("C02 C05","model",4),slot("C03 C10","listen",6)],
+  reading: [slot("C05","read",6),slot("C17","read",7)],
+  writing: [slot("C05 C02","model",4),slot("C18","write",6)],
+  grammar: [slot("C15","grammar",6),slot("C13 C21","speak",7)],
+  phonics: [slot("C06","decode",7),slot("C18","segment",6)],
+};
+const roleChecks: Record<Role,string> = {
+  model:"Check that learners connect the word to its meaning.",
+  recognise:"Record independent choices before showing the answer.",
+  read:"Check the word or sentence actually read and the meaning identified.",
+  write:"Inspect the written response for meaning and the taught spelling or form.",
+  speak:"Check that the listener understands the message and the speaker uses the intended language.",
+  listen:"Record which spoken clues learners understood without seeing the answer.",
+  decode:"Listen for separate phonemes blended into the word.",
+  segment:"Check that the learner segments the sounds and represents the taught spelling.",
+  grammar:"Check the confirmed structure and the meaning of the response.",
+  apply:"Check the product against the stated task and record one next step.",
+  assess:"Collect one independent response from each learner against the objective.",
+};
+
+export function assembleStages(lesson:LessonRecord, level:LessonLevel, variant:number, prefs:LessonPlanPreferences, access?:ResourceAccess):LessonPlanStage[] {
   if (!lesson.cards.length) throw new LessonSelectionError("Select vocabulary before generating a plan.");
-  if (prefs.durationMinutes >= 90 && lesson.cards.length < 3)
-    throw new LessonSelectionError("A long lesson needs at least three suitable cards. Add vocabulary or shorten the lesson.");
-  const eligible = eligiblePatterns(lesson,prefs,level,access);
-  const seed = hash(lesson.id + JSON.stringify(prefs) + level + variant);
-  const used = new Set<string>();
-  const result: Array<{p:Pattern; cards:LessonCard[]}> = [];
-  const grammarWords = new Set((prefs.confirmedWords ?? []).map(w=>w.trim().toLowerCase()));
-  const grammarCards = lesson.cards.filter(c=>grammarWords.has(c.word.trim().toLowerCase()));
-  const phonics = prefs.skillFocus === "phonics";
-  if (phonics && (!prefs.phonicsSound?.trim() || !grammarCards.length || !grammarCards.every(c=>/phonic/i.test(c.type ?? ""))))
-    throw new LessonSelectionError("Confirm the sound and the vocabulary sharing its spelling before generating a phonics lesson.");
-  const grammar = Boolean(prefs.targetLanguage?.trim() && prefs.confirmedExample?.trim() && grammarCards.length);
-  if (prefs.targetLanguage?.trim() && !grammar)
-    throw new LessonSelectionError("Confirm the model and select the words that fit the target language.");
-  const young = ageName(prefs.ageGroup) === "kindergarten";
-  const adult = prefs.ageGroup === "adult";
-  const rank = (p:Pattern, purpose:string) => (p.purpose === purpose ? 30 : 0)
-    + (prefs.skillFocus !== "balanced" && p.skills.includes(prefs.skillFocus) ? 25 : 0)
-    - (used.has(p.id) ? 1000 : 0);
-  function add(id:string, cardsOverride?:LessonCard[]) {
-    const item=eligible.find(e=>e.pattern.id===id);
-    if (!item || used.has(id)) return false;
-    used.add(id); result.push({p:item.pattern,cards:cardsOverride ?? item.cards}); return true;
+  if (prefs.durationMinutes >= 90 && new Set(lesson.cards.map(c=>c.word.trim().toLowerCase())).size < 2)
+    throw new LessonSelectionError("A long comparison project needs at least two distinct items. Choose a shorter lesson or provide project material.");
+  const eligible=eligiblePatterns(lesson,prefs,level,access);
+  const words=new Set((prefs.confirmedWords ?? []).map(w=>w.trim().toLowerCase()));
+  const confirmed=lesson.cards.filter(c=>words.has(c.word.trim().toLowerCase()));
+  const phonics=prefs.skillFocus==="phonics";
+  const grammar=Boolean(prefs.targetLanguage?.trim());
+  if (phonics && (!prefs.phonicsSound?.trim() || !confirmed.length || confirmed.some(c=>!/phonic/i.test(c.type ?? ""))))
+    throw new LessonSelectionError("Confirm the sound and matching phonics words, or choose another skill.");
+  if (grammar && (!prefs.confirmedExample?.trim() || !confirmed.length))
+    throw new LessonSelectionError("Confirm the model and compatible words for the grammar target.");
+  if (grammar && phonics) throw new LessonSelectionError("Choose phonics or the grammar target as the primary task.");
+  const young=prefs.ageGroup==="early-years";
+  if (young && prefs.skillFocus==="writing")
+    throw new LessonSelectionError("Choose an oral or picture outcome for kindergarten, or select an appropriate literacy age group.");
+  const cards=grammar || phonics ? confirmed : lesson.cards.filter(c=>c.word.trim());
+  const skill=phonics ? "phonics" : grammar ? "grammar" : prefs.skillFocus==="balanced" ? prefs.purpose : prefs.skillFocus;
+  const sequence=sequences[skill] ?? sequences[prefs.purpose];
+  const tasks:Task[]=[];
+  const used=new Set<string>();
+  const seed=hash(lesson.id+JSON.stringify(prefs)+level+variant);
+  function make(s:Slot):Task {
+    const choices=s.ids.map(id=>eligible.find(e=>e.pattern.id===id)).filter((e):e is NonNullable<typeof e>=>Boolean(e))
+      .filter(e=>!used.has(e.pattern.id))
+      .sort((a,b)=>hash(seed+":"+a.pattern.id)-hash(seed+":"+b.pattern.id));
+    const item=choices[0];
+    if (!item) throw new LessonSelectionError("The selected cards cannot support the "+s.role+" stage. Add suitable cards or revise the skill.");
+    used.add(item.pattern.id);
+    return {pattern:item.pattern,cards:cards.filter(c=>item.cards.some(x=>x.id===c.id)),role:s.role,minutes:s.minutes,instructions:"",check:roleChecks[s.role]};
   }
-  function choose(prefix:string, purpose:string) {
-    const item=eligible.filter(e=>e.pattern.id.startsWith(prefix) && !used.has(e.pattern.id)
-      && e.pattern.purpose===purpose && !["C19","C20"].includes(e.pattern.id))
-      .sort((a,b)=>rank(b.pattern,purpose)-rank(a.pattern,purpose)
-        || hash(seed+":"+a.pattern.id)-hash(seed+":"+b.pattern.id))[0];
-    return item ? add(item.pattern.id) : false;
+  for (const s of sequence) tasks.push(make(s));
+  // Apply the learning in a different response mode before the final check.
+  if (skill!=="phonics") {
+    const application = skill==="reading" ? slot("C17 C13","read",6)
+      : skill==="writing" ? slot("C18 C13","write",5)
+      : skill==="listening" ? slot("C03 C10","listen",4)
+      : skill==="grammar" ? slot("C21 C13","speak",8)
+      : skill==="speaking" ? slot("C21 C13","speak",8)
+      : young ? slot("C04 C03","recognise",4) : slot("C13 C21","speak",5);
+    tasks.push(make(application));
   }
-  if (phonics) { add("C06",grammarCards); add("C18",grammarCards); }
-  else if (grammar) { add("C15",grammarCards); add("C13",grammarCards); }
-  else if (prefs.purpose === "review") { if (!add("C04")) add("C05"); }
-  else if (prefs.purpose === "practice") { if (!add("C04")) add("C05"); }
-  else if (young) { if (!add("C01")) add("C05"); add("C03"); }
-  else if (adult) { if (!add("C05")) add("C02"); add("C13"); }
-  else { if (!add("C02")) add("C05"); }
-  if (!result.length) throw new LessonSelectionError("No suitable display for these cards.");
-  const resourceStages: typeof result = [];
-  for (const [prefix,count] of [["G",prefs.gameCount],["W",prefs.worksheetCount]] as const) {
-    const chosenResources=new Set<string>();
+
+  // Resources serve the application stage. Require a specific usable resource and
+  // avoid activities needing unprovided questions, categories or authored texts.
+  const allowedGames=grammar ? ["G05","G06","G09","G10"] : ["G01","G03","G05","G09","G13"];
+  const allowedSheets=grammar ? ["W04","W05"] : ["W01","W02","W03","W09"];
+  for (const [prefix,count,allowed] of [["G",prefs.gameCount,allowedGames],["W",prefs.worksheetCount,allowedSheets]] as const) {
+    const selected=new Set<string>();
     for (let i=0;i<count;i++) {
-      const candidates=eligible.filter(e=>e.pattern.id.startsWith(prefix) && !chosenResources.has(e.pattern.resource)
-        && (!grammar || ["G05","G06","G09","G10","W04","W05","W10"].includes(e.pattern.id)))
-        .sort((a,b)=>rank(b.pattern,"practice")-rank(a.pattern,"practice")
-          || hash(seed+":"+a.pattern.id)-hash(seed+":"+b.pattern.id));
-      const item=candidates[0];
-      if (!item) throw new LessonSelectionError("Requested resources cannot support this lesson. Revise the counts or provide compatible content.");
-      chosenResources.add(item.pattern.resource);
-      used.add(item.pattern.id); resourceStages.push({p:item.pattern,cards:grammar ? grammarCards : item.cards});
+      const item=eligible.filter(e=>e.pattern.id.startsWith(prefix) && (allowed as readonly string[]).includes(e.pattern.id) && !selected.has(e.pattern.resource))
+        .sort((a,b)=>hash(seed+":"+a.pattern.id)-hash(seed+":"+b.pattern.id))[0];
+      if (!item) throw new LessonSelectionError("Requested resources cannot support this sequence. Revise the count or select compatible content.");
+      selected.add(item.pattern.resource);
+      tasks.push({pattern:item.pattern,cards:grammar ? confirmed : item.cards,role:"apply",minutes:5,instructions:"",check:roleChecks.apply});
     }
   }
-  if (!phonics && !grammar) {
-    if (young) add("C10");
-    else if (prefs.skillFocus==="reading") add("C17");
-    else if (prefs.skillFocus==="writing") add("C18");
-    else if (prefs.skillFocus==="speaking") add("C13");
-    else if (adult) add("C13");
-    else choose("C","practice");
+  if (!phonics && !grammar && !young && (skill==="speaking")) {
+    if (!used.has("C21")) tasks.push(make(slot("C21","speak",8)));
   }
-  result.push(...resourceStages);
-  // Select a final check only after all practice has been scheduled.
-  const exit=eligible.find(e=>e.pattern.id==="C19");
-  if (exit) { used.add("C19"); result.push({p:exit.pattern,cards:grammar || phonics ? grammarCards : exit.cards}); }
-  const final = exit ? result.pop() : undefined;
-  const reserve = prefs.durationMinutes >= 90 ? 10 : 0;
-  const setup = 3;
-  const available = prefs.durationMinutes - reserve - setup;
-  // Longer sessions revisit a skill with a new response demand.
-  const rounds = Math.max(0, Math.ceil((prefs.durationMinutes - 25) / 10));
-  for (let round=0; round<rounds; round++) {
-    if (result.reduce((n,r)=>n+r.p.min,0) + 3 >= prefs.durationMinutes - 13) break;
-    const id = grammar ? (round%2 ? "C13" : "C15") : phonics ? "C06"
-      : prefs.skillFocus === "reading" ? "C17" : prefs.skillFocus === "writing" ? "C18"
-      : prefs.skillFocus === "speaking" ? "C13" : (round+variant)%2 ? "C04" : "C16";
-    const item=eligible.find(e=>e.pattern.id===id);
-    if (item) result.push({p:item.pattern,cards:grammar || phonics ? grammarCards : item.cards});
-  }
-  const orderedFinal = final ? [final] : [];
-  const all = [...result,...orderedFinal];
-  let minutes = all.map(r=>r.p.min);
-  if (minutes.reduce((a,b)=>a+b,0)>available) throw new LessonSelectionError("Requested activities exceed the lesson duration.");
-  let remaining = available-minutes.reduce((a,b)=>a+b,0);
-  // Allocate short rounds for younger learners and more application time for adults.
-  const cap = young ? 7 : adult ? 15 : 12;
-  while (remaining > 0) {
-    let changed=false;
-    minutes=minutes.map((n,i)=> {
-      const max=Math.min(all[i].p.max,Math.max(all[i].p.min,cap));
-      if (remaining && n<max) { remaining--; changed=true; return n+1; }
-      return n;
-    });
-    if (!changed) break;
-  }
-  if (remaining > 0) {
-    for (let i=0;i<all.length && remaining;i++) {
-      const extra=Math.min(remaining,all[i].p.max-minutes[i]);
-      minutes[i]+=extra; remaining-=extra;
+  const setup=3, pause=prefs.durationMinutes>=90 ? 10 : 0;
+  const available=prefs.durationMinutes-setup-pause;
+  const final=make(slot("C19","assess",3));
+  tasks.push(final);
+  const minimum=tasks.reduce((n,t)=>n+t.pattern.min,0);
+  const maximum=tasks.reduce((n,t)=>n+t.pattern.max,0);
+  const projectMinutes=[0,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90].find(n =>
+    (n===0 || prefs.durationMinutes>=40) && available-n>=minimum && available-n<=maximum
+      && (prefs.durationMinutes<90 || n>=25));
+  if (projectMinutes===undefined)
+    throw new LessonSelectionError("This progression cannot fit the selected duration and resources. Choose another duration or revise the resource counts.");
+  const budget=available-projectMinutes;
+  for (const task of tasks) task.minutes=task.pattern.min;
+  let extra=budget-minimum;
+  // Distribute practice time within the selected stages' bounds.
+  while (extra>0) {
+    for (const task of tasks) {
+      if (extra && task.minutes<task.pattern.max) { task.minutes++; extra--; }
     }
   }
-  if (remaining > 0) throw new LessonSelectionError("The selected vocabulary and tasks cannot sustain this duration. Shorten the lesson or provide a larger suitable set.");
-  result.push(...orderedFinal);
-  minutes.unshift(setup);
-  // Setup is rendered separately below.
-  minutes.shift();
-  let cursor = setup;
-  const stages: LessonPlanStage[] = result.map(({p,cards},i) => {
-    const start=cursor; cursor+=minutes[i];
-    const kind = p.id[0] === "G" ? "game" : p.id[0] === "W" ? "worksheet" : p.id[0] === "P" ? "offline" : "classroom";
-    const label = nameOf(p.resource);
-    const tool: LessonToolRecommendation = {
-      kind, id: kind === "game" ? gameIds[label] : kind === "worksheet" ? worksheetIds[label] : kind === "offline" ? "printables" : p.id,
-      label:kind === "classroom" ? p.resource : kind === "offline" ? "Printables" : label, reason:p.name, durationMinutes:minutes[i],
-      settings:kind === "classroom" ? {displayMode: p.resource.includes("image+text") ? "image+text" : p.resource.includes("text") || !cards.some(c=>c.image || c.image_id || c.creator_image_id) ? "text" : "image"} : undefined,
-    };
-    const format = prefs.classFormat === "individual" ? "Teacher and learner take alternating roles." : prefs.classFormat === "small-group" ? "Rotate speaker and listener roles." : "Use simultaneous responses before sampling individuals.";
-    const targetCompatible = grammar && ["C13","C15","C19","C21","G05","G06","G09","G10","W04","W05","W10"].includes(p.id);
-    const substitutions = grammar && prefs.targetLanguage?.includes("...")
-      ? cards.filter(c=>grammarWords.has(c.word.trim().toLowerCase())).slice(0,6).map(c=>prefs.targetLanguage!.replace("...", c.word)).join(" | ") : "";
-    const target = targetCompatible && prefs.confirmedExample?.trim()
-      ? " Model: " + prefs.confirmedExample + (substitutions ? " Confirmed prompts: " + substitutions : "") + "." : "";
-    const repeated = result.slice(0,i).some(r=>r.p.id===p.id);
-    const adaptation = young ? " Use two or three cards per round and allow a pointing response."
-      : adult && prefs.classFormat === "individual" ? " The teacher takes the other role; use a relevant adult context and allow private rehearsal."
-      : prefs.classFormat === "individual" ? " The teacher takes the other role."
-      : prefs.classFormat === "small-group" ? " Rotate roles after each card." : " Have everyone respond before inviting a volunteer.";
-    const roundInstruction = repeated ? " Revisit only words missed earlier, then check them in a new order without the model." : "";
-    return {id:"activity-"+i,patternId:p.id,time:start+"–"+cursor+" min",title:p.name,purpose:p.purpose,
-      teacherAction:(p.id==="C01" && !grammar && !phonics ? "Show each picture in turn, say its word naturally, and ask learners to point or signal when the spoken word matches. Switch to Image + Text to confirm." :
-        phonics && p.id==="C06" ? "Say the confirmed sound "+prefs.phonicsSound+". Point to the confirmed spelling in each word. Say each phoneme separately, blend the sounds, then ask learners to segment and blend without the model." :
-        phonics && p.id==="C18" ? "Dictate the confirmed words one at a time. Learners segment the sounds, write the corresponding letters and blend to check." :
-        grammar && p.id==="C15" ? "Display the confirmed model: "+prefs.confirmedExample+". Point out the substitution slot. Model each confirmed word using the teacher-approved pattern." :
-        grammar && p.id==="C13" ? "Use the confirmed question and answer pattern: "+prefs.confirmedExample+". Alternate questioner and respondent with the confirmed words." :
-        p.id==="C19" && grammar ? "Ask each learner to use the confirmed pattern with a selected word without the model. Check meaning and the supplied form." :
-        p.id==="C19" && phonics ? "Show a confirmed word without saying it. Ask learners to sound out and blend independently." : grammar && ["G05","G06","G09","G10","W04","W05","W10"].includes(p.id)
-          ? p.steps + " Prepare the confirmed model for the task. Use the supplied question and answer to check the response where the tool permits; otherwise practise the model after the turn."
-          : p.steps) + roundInstruction + " Use these cards: " + cards.slice(0,6).map(c=>c.word).join(", ") + "." + target,
-      studentAction:p.participation + adaptation + " " + format + (prefs.studentCount && prefs.studentCount > 1 && prefs.classFormat !== "individual" ? " Organise " + prefs.studentCount + " learners so everyone responds." : ""),checkForUnderstanding:grammar && p.id==="C19" ? "Check that the learner asks or answers the confirmed question intelligibly without the model." : phonics && p.id==="C19" ? "Record independent sound blending and the letter causing difficulty." : p.assessment,support:p.support,challenge:p.challenge,tool};
-  });
-  stages.unshift({id:"setup",time:"0–"+setup+" min",title:"Prepare the lesson",purpose:"Prepare materials",teacherAction:"Open the selected tray and check display visibility. Distribute any prepared sheets or cards.",studentAction:"Prepare materials and listen to the task.",checkForUnderstanding:"Check everyone can access the materials."});
-  if (reserve) {
-    const mid = Math.floor(stages.length/2);
-    const start = Number(stages[mid]?.time.split("–")[0] ?? 0);
-    stages.splice(mid,0,{id:"break",time:start+"–"+(start+reserve)+" min",title:"Rest break",purpose:"Rest",teacherAction:"Pause for ten minutes.",studentAction:"Rest and prepare to resume.",checkForUnderstanding:"Resume when ready."});
-    for (let i=mid+1;i<stages.length;i++) {
-      const [a,b]=stages[i].time.split("–").map(x=>parseInt(x,10));
-      stages[i]={...stages[i],time:(a+reserve)+"–"+(b+reserve)+" min"};
+  const sample=cards.slice(0,6).map(c=>c.word).join(", ");
+  const target=grammar ? (prefs.confirmedExample ?? "") : "";
+  const prompts=grammar && prefs.targetLanguage?.includes("...") ? cards.slice(0,6).map(c=>prefs.targetLanguage!.replace("...",c.word)).join(" / ") : "";
+  let cursor=0;
+  const stages:LessonPlanStage[]=[{id:"setup",time:"0–3 min",title:"Prepare the lesson",purpose:"Preparation",teacherAction:"Open the tray and check visibility. Distribute any required materials.",studentAction:"Prepare materials.",checkForUnderstanding:"Check access to the display."}];
+  cursor=setup;
+  for (const [i,t] of tasks.entries()) {
+    if (t.role==="assess" && projectMinutes) {
+      const product=phonics ? "a decoded and spelled word list" : young ? "an oral choice with picture pointing" : grammar ? "a dialogue using the confirmed target" : skill==="writing" ? "a short written text" : skill==="reading" ? "a checked word and meaning record" : "a spoken recommendation";
+      stages.push({id:"project",time:cursor+"–"+(cursor+projectMinutes)+" min",title:"Apply learning to a project",purpose:"Apply the lesson outcome",
+        teacherAction:"Use these cards: "+cards.map(c=>c.word).join(", ")+". Set a fictional scenario in which learners choose and explain two relevant items. Learners prepare "+product+". Spend the first third choosing evidence, the next third drafting or rehearsing, and the final third checking the explanation and revising. Model the first choice using the confirmed target where applicable.",
+        studentAction:prefs.classFormat==="individual" ? "Discuss the draft with the teacher and revise it." : "Compare drafts with a partner and revise one part.",
+        checkForUnderstanding:"Check the product against the lesson objective and record a revision."});
+      cursor+=projectMinutes;
     }
+
+    if (pause && i===Math.floor(tasks.length/2)) {
+      stages.push({id:"break",time:cursor+"–"+(cursor+pause)+" min",title:"Break",purpose:"Rest",teacherAction:"Pause for ten minutes.",studentAction:"Rest.",checkForUnderstanding:"Check readiness to resume."});
+      cursor+=pause;
+    }
+    const p=t.pattern;
+    const labels=t.cards.slice(0,6).map(c=>c.word).join(", ") || sample;
+    const wordsList=t.cards.map(c=>c.word);
+    const kind=p.id[0]==="G" ? "game" : p.id[0]==="W" ? "worksheet" : "classroom";
+    const label=nameOf(p.resource);
+    const tool:LessonToolRecommendation={kind,id:kind==="game" ? gameIds[label] : kind==="worksheet" ? worksheetIds[label] : p.id,
+      label:kind==="classroom" ? p.resource : label,reason:p.name,durationMinutes:t.minutes,
+      settings:kind==="classroom" ? {displayMode:p.resource.includes("image+text") ? "image+text" : p.resource.includes("text") || !t.cards.some(c=>c.image || c.image_id || c.creator_image_id) ? "text" : "image"} : undefined};
+    const spoken=young ? "Children may point or speak." : prefs.classFormat==="individual" ? "The teacher takes the other role." : "Partners alternate roles.";
+    let instruction="";
+    if (phonics && t.role==="decode") instruction="Say "+prefs.phonicsSound+". Point to the confirmed spelling, segment each word into phonemes and blend it. Learners repeat, then decode without hearing the word.";
+    else if (phonics && t.role==="segment") instruction="Say each confirmed word without showing it. Learners segment the sounds, write the letters and blend to check.";
+    else if (phonics && t.role==="assess") instruction="Show one confirmed word without saying it. Ask the learner to segment and blend independently.";
+    else if (grammar && ["grammar","speak","assess"].includes(t.role)) instruction="Use the confirmed model "+target+". "+(prompts ? "Practise these confirmed prompts "+prompts+". " : "")+"Ask and answer using the model, then remove it for the final response.";
+    else if (t.instructions==="extended") instruction=t.role==="write" ? "Write a short text using the selected words. Reread it and revise one sentence for clarity." : t.role==="read" ? "Read the displayed words, group them by their printed type where available, and explain one choice. Reread without the labels." : t.role==="decode" ? "Decode the confirmed words in a new order, then write and check them." : "Choose a word for a fictional situation. Make a recommendation and give a reason. Listeners ask for clarification, then speakers revise their recommendation.";
+    else if (kind==="game") instruction=p.steps+" Use the revealed card to check the response before the next turn."+(grammar ? " Then practise the confirmed model "+target+" with the compatible card." : "");
+    else if (kind==="worksheet") instruction=p.steps+" Model the first item, then check individual answers."+(grammar ? " Prepare the confirmed model "+target+" before class." : "");
+    else if (t.role==="model") instruction="Display "+labels+". Say each word and establish meaning using the image or a teacher explanation. Check one example before removing labels.";
+    else if (t.role==="recognise" || t.role==="listen") instruction="Show the selected cards in Classroom. Say one word without pointing. Learners identify it, then check against the label.";
+    else if (t.role==="read") instruction="Show the words in text mode. Learners read each word silently and say it aloud. Match it to its picture if available, then check the label.";
+    else if (t.role==="write") instruction="Show a word and its label, then hide it. Learners write the word from memory and compare with the label. Repeat with the next selected word.";
+    else if (t.role==="speak") instruction=young ? "Show a card and model its name. Learners name or point to a matching card."
+      : "Use the cards to choose an item for a fictional situation. Model “I choose "+(t.cards[0]?.word ?? "this")+" because …” and give a reason. Learners explain a choice, answer “Why?” and switch roles.";
+    else if (t.role==="assess") instruction="Present the selected cards in a new order without a model. Ask for an independent "+(skill==="writing" ? "written word" : skill==="reading" ? "reading and meaning match" : skill==="speaking" ? "spoken recommendation with a reason" : "identification")+". Record responses.";
+    else instruction=p.steps;
+    if (t.role==="assess" && grammar) instruction="Hide the model. Ask each learner to use the confirmed structure with a selected word. Check the form and intended meaning. "+target+" "+prompts;
+    if (t.role==="assess" && !grammar && !phonics && skill==="listening") instruction="Hide the labels. Say a selected word without pointing and ask learners to identify the matching picture or written word.";
+    if (t.role==="assess" && !grammar && !phonics && skill==="writing") instruction="Say a selected word without showing it. Ask each learner to write it independently, then compare after collecting responses.";
+    if (t.role==="assess" && !grammar && !phonics && skill==="reading") instruction="Show a selected written word without saying it. Ask each learner to read it and identify its meaning.";
+    if (t.role==="assess" && !grammar && !phonics && skill==="speaking") instruction="Ask each learner to recommend an item for the fictional situation and give a reason. The listener reports the choice.";
+    const check=t.role==="assess" && grammar ? "Check the confirmed structure and meaning in the independent response."
+      : t.role==="assess" && phonics ? "Check independent segmentation and blending."
+      : t.role==="assess" && skill==="speaking" ? "Check that the listener understands the recommendation and reason."
+      : t.role==="assess" && skill==="writing" ? "Inspect the independently written words." : t.role==="assess" && skill==="reading" ? "Check the learner reads and identifies the word meaning." : t.check;
+    stages.push({id:"activity-"+i,patternId:p.id,time:cursor+"–"+(cursor+t.minutes)+" min",title:p.name,purpose:t.role,teacherAction:instruction+" Cards "+labels+".",
+      studentAction:spoken,checkForUnderstanding:check,support:young ? "Offer two pictures." : t.role==="assess" ? "Allow a second attempt after recording the independent response." : "Keep the model visible for the first attempt.",
+      challenge:young ? "Invite a spoken answer." : "Remove the model for an independent attempt.",tool});
+    cursor+=t.minutes;
   }
   return stages;
 }

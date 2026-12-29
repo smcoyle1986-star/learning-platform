@@ -30,7 +30,15 @@ cases.push(
   {name:"Ability questions small group",words:["swim","dance","sing","draw"],type:"verb",level:"middle",prefs:{ageGroup:"upper-primary",durationMinutes:50,targetLanguage:"Can you ...?",confirmedExample:"Can you swim? Yes, I can.",classFormat:"small-group"},access:"premium"},
   {name:"Mixed event planning",words:["park","music","food","walk"],type:"mixed",level:"high",prefs:{ageGroup:"adult",durationMinutes:90,purpose:"practice",classFormat:"small-group",skillFocus:"speaking"},access:"premium"}
 );
-console.log("# Phase 2D generated review lessons\n\nSynthetic fixture vocabulary and simulated entitlement snapshots. These plans are direct engine output. Weekly Free access is simulated for the indicated resource.\n");
+cases.push(
+  {name:"Kitchen objects",words:["cup", "plate", "spoon", "fork", "knife", "bowl", "pan", "pot", "glass", "tray"],type:"noun",level:"beginner",prefs:{"ageGroup": "lower-primary", "durationMinutes": 40},access:"guest"},
+  {name:"Travel services",words:["ticket", "platform", "fare", "station", "route", "delay", "transfer", "pass", "seat", "destination"],type:"noun",level:"high",prefs:{"ageGroup": "adult", "skillFocus": "speaking", "purpose": "practice", "durationMinutes": 60, "classFormat": "individual"},access:"guest"},
+  {name:"Community places",words:["park", "library", "hall", "museum", "station", "school", "hospital", "shop", "pool", "theatre", "market", "cafe", "hotel", "office", "bank", "gallery"],type:"noun",level:"middle",prefs:{"ageGroup": "secondary", "skillFocus": "reading", "durationMinutes": 90},access:"premium"},
+  {name:"Action questions",words:["swim", "dance", "sing", "draw", "read", "run", "jump", "walk"],type:"verb",level:"middle",prefs:{"ageGroup": "upper-primary", "targetLanguage": "Can you ...?", "confirmedExample": "Can you swim? Yes, I can.", "durationMinutes": 50},access:"premium"},
+  {name:"Short a extended",words:["cat", "hat", "bat", "mat", "sat", "rat", "pat", "fat"],type:"phonic",level:"beginner",prefs:{"ageGroup": "lower-primary", "skillFocus": "phonics", "durationMinutes": 40},access:"premium"},
+  {name:"Event planning extended",words:["park", "hall", "music", "food", "walk", "games", "library", "museum", "tickets", "transport", "seating", "entrance", "schedule", "budget", "access", "weather"],type:"mixed",level:"high",prefs:{"ageGroup": "adult", "skillFocus": "speaking", "durationMinutes": 120, "classFormat": "small-group"},access:"premium"},
+);
+console.log("# Phase 2E generated review lessons\n\nSynthetic fixture vocabulary and simulated entitlement snapshots. These plans are direct engine output. Weekly Free access is simulated for the indicated resource.\n");
 for (const [i,c] of cases.entries()) {
  const lesson:LessonRecord={id:"review-"+i,name:c.name,cards:c.words.map((word,j)=>({id:String(j),word,type:c.type,image:(i===8 || i===20)?null:"/fixture/"+j+".png"}))};
  const access={game:(id:string)=>c.access==="premium" || (c.access==="free" && id==="image-reveal"),worksheet:(id:string)=>c.access==="premium" || (c.access==="free" && id==="matching"),printable:true};
