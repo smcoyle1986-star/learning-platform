@@ -31,7 +31,8 @@ export function validatePlanFields(p:LessonPlanPreferences, cards:LessonCard[] |
   if(!p.phonicsSound?.trim()) errors.sound="Enter the sound and spelling.";
   const confirmed=selected.filter(c=>p.confirmedWords?.includes(c.word));
   if(cards?.length && (!confirmed.length || confirmed.some(c=>c.type!=="phonics")))
-   errors.phonicsCards="Select matching phonics cards.";
+   errors.phonicsCards=selected.some(c=>c.type==="phonics")
+    ? "Select matching phonics cards." : "Choose phonics vocabulary, then confirm matching words.";
  }
  if(p.preferredActivityId==="C07" && !p.stressContrastConfirmed)
   errors.stress="Confirm that the words have different stress patterns.";

@@ -242,11 +242,10 @@ export default function LessonsPage() {
   function generatePlan() {
     const lesson = draft.pendingSourceSnapshot?.id === settingsLessonId ? draft.pendingSourceSnapshot : draft.sourceSnapshot?.id === settingsLessonId ? draft.sourceSnapshot : lessons.find(l => l.id === settingsLessonId) ?? (legacyLesson?.id===settingsLessonId ? legacyLesson : null);
     setValidationAttempt(n=>n+1);
-    setSettingsOpen(true);
     setGenerationError("");
     setAlternativeDurations([]);
-    if (!lesson) {setPickerOpen(true);return;}
-    if (Object.keys(validatePlanFields(settings,lesson.cards)).length) return;
+    if (!lesson) {setSettingsOpen(true);setPickerOpen(true);return;}
+    if (Object.keys(validatePlanFields(settings,lesson.cards)).length) {setSettingsOpen(true);return;}
     let next: LessonPlanDraft;
     try {
       const prepared=prepareGrammarPreferences(settings,lesson.cards);
