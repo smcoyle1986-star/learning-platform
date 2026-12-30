@@ -5,6 +5,8 @@ export type GrammarInput = {
   question: string;
   answer: string;
   modelCardId?: string;
+  /** Teacher reviewed the displayed examples together. */
+  reviewed?: boolean;
   decisions: Record<string, "include" | "exclude">;
   /** Teacher-entered complete examples, keyed by card ID. */
   examples?: Record<string, string>;
@@ -40,7 +42,7 @@ export function grammarModelCards(input:GrammarInput,cards:LessonCard[]) {
 export function grammarPreview(input:GrammarInput,cards:LessonCard[]) {
   const pattern=patternText(input);
   if(pattern.blanks) {
-    const model=cards.find(c=>input.decisions[c.id]==="include") ?? cards[0];
+    const model=cards.find(c=>input.decisions[c.id]!=="exclude") ?? cards[0];
     return {models:[] as LessonCard[],model,slot:model?pattern.text:undefined,
       examples:model?cards.map(card=>({card,text:input.examples?.[card.id] ?? pattern.text.replaceAll("{word}",()=>card.word)})):[]};
   }
@@ -51,6 +53,11 @@ export function grammarPreview(input:GrammarInput,cards:LessonCard[]) {
   const at=occurrences(text,model.word)[0];
   const slot=text.slice(0,at)+"{word}"+text.slice(at+model.word.length);
   return {models,model,slot,examples:cards.map(card=>({card,text:input.examples?.[card.id] ?? slot.replaceAll("{word}",()=>card.word)}))};
+}
+
+/** Old drafts explicitly recorded a decision for every card. */
+export function grammarReviewed(input:GrammarInput,cards:LessonCard[]) {
+  return input.reviewed ?? cards.every(c=>Boolean(input.decisions[c.id]));
 }
 
 /** Existing drafts keep their original engine contract until a teacher edits the new fields. */
@@ -69,9 +76,9 @@ export function prepareGrammarPreferences(p:LessonPlanPreferences,cards:LessonCa
   const selected=cards.filter(c=>!p.selectedCardIds || p.selectedCardIds.includes(c.id));
   const preview=grammarPreview(input,selected);
   if(!preview.model) throw new Error("Use a vocabulary word exactly once in the question or answer, then choose the example card.");
-  if(selected.some(c=>!input.decisions[c.id])) throw new Error("For each card, confirm its sentence or choose Leave out.");
-  if(input.decisions[preview.model.id]!=="include") throw new Error("Include the example card, or choose another example card.");
-  const included=selected.filter(c=>input.decisions[c.id]==="include");
+  if(!grammarReviewed(input,selected)) throw new Error("Review the examples and confirm they are correct.");
+  if(input.decisions[preview.model.id]==="exclude") throw new Error("Include the example card, or choose another example card.");
+  const included=selected.filter(c=>input.decisions[c.id]!=="exclude");
   if(!included.length) throw new Error("Confirm at least one card for grammar practice.");
   if(included.some(c=>!preview.examples.find(e=>e.card.id===c.id)?.text.trim()))
     throw new Error("Enter a complete example for each included card.");

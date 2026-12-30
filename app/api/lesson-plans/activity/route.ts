@@ -27,7 +27,7 @@ export async function POST(request:Request) {
   if(body.action!=="replace") throw new PlanApiError(400,"Invalid action.");
   const access=await getBillingAccessForUser(getSupabaseAdmin(),owner);
   const candidate=suggestActivityReplacement(snapshot.lesson,snapshot.draft.level,snapshot.draft.variant,snapshot.draft.preferences,{
-   game:id=>canAccessGame(access,id),worksheet:id=>canAccessWorksheetType(access,id as WorksheetType),printable:true
+   game:id=>canAccessGame(access,id),worksheet:id=>canAccessWorksheetType(access,id as WorksheetType),printable:true,planning:true
   },stage);
   return NextResponse.json({stage:candidate??null});
  } catch(error){return planError(error);}

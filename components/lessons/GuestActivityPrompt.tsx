@@ -5,7 +5,7 @@ import type { LessonRecord } from "@/lib/lessons/types";
 import type { LessonPlanDraft } from "@/lib/lesson-plans/types";
 import { HANDOFF_KEY, makeHandoff } from "@/lib/lesson-plans/saved";
 
-export default function GuestActivityPrompt({lesson,draft,onClose}:{lesson:LessonRecord|null;draft:LessonPlanDraft;onClose:()=>void}) {
+export default function GuestActivityPrompt({lesson,draft,onClose,resource=false}:{lesson:LessonRecord|null;draft:LessonPlanDraft;onClose:()=>void;resource?:boolean}) {
  const ref=useRef<HTMLDialogElement>(null),router=useRouter();
  const [destination,setDestination]=useState<"login"|"signup"|null>(null);
  useEffect(()=>{ref.current?.showModal();},[]);
@@ -17,8 +17,8 @@ export default function GuestActivityPrompt({lesson,draft,onClose}:{lesson:Lesso
   onClose();router.push(`/${destination}?next=%2Flessons`);
  }
  return <dialog ref={ref} aria-labelledby="guest-activity-title" onCancel={onClose} className="m-auto w-[min(92vw,440px)] rounded-2xl border border-[#d4e1ce] bg-white p-6 text-[#304332] shadow-xl backdrop:bg-black/40">
-  <h2 id="guest-activity-title" className="text-xl font-bold">{destination?"Keep this guest lesson?":"Make this lesson your own"}</h2>
-  <p className="mt-2 text-sm text-[#60705d]">{destination?"Keep a temporary copy in this tab while you sign in. You can choose whether to open it after signing in.":"A free account unlocks lesson customisation, including activity editing and replacement."}</p>
+  <h2 id="guest-activity-title" className="text-xl font-bold">{destination?"Keep this guest lesson?":resource?"Access teaching resources":"Make this lesson your own"}</h2>
+  <p className="mt-2 text-sm text-[#60705d]">{destination?"Keep a temporary copy in this tab while you sign in. You can choose whether to open it after signing in.":resource?"Sign in to check your resource access. Some games and worksheets require Premium.":"A free account unlocks lesson customisation, including activity editing and replacement."}</p>
   <div className="mt-5 flex flex-wrap justify-end gap-2">
    <button className="btn btn-secondary" onClick={onClose}>Not now</button>
    {destination?<><button className="btn btn-secondary" onClick={()=>proceed(false)}>Continue without lesson</button><button className="btn btn-primary" onClick={()=>proceed(true)}>Keep and continue</button></>:<>

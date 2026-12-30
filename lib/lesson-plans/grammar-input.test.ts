@@ -23,8 +23,8 @@ test("sentence-only and literal matching do not infer inflections",()=>{
  assert.equal(prepareGrammarPreferences({...prefs,grammarInput:sentence},cards).substitutionModel,"I can {word}.");
  assert.equal(grammarPreview({...input,question:"Can you running?",answer:"Yes."},cards).model,undefined);
  assert.throws(()=>prepareGrammarPreferences({...prefs,grammarInput:{...input,answer:""}},cards),/target answer/);
- assert.throws(()=>prepareGrammarPreferences({...prefs,grammarInput:{...input,decisions:{"0":"include"}}},cards),/each card/);
- assert.throws(()=>prepareGrammarPreferences({...prefs,grammarInput:{...input,decisions:{"0":"exclude","1":"include","2":"exclude"}}},cards),/example card/);
+ assert.throws(()=>prepareGrammarPreferences({...prefs,grammarInput:{...input,decisions:{"0":"include"}}},cards),/Review the examples/);
+ assert.throws(()=>prepareGrammarPreferences({...prefs,grammarInput:{...input,decisions:{"0":"exclude","1":"include","2":"exclude"}}},cards),/Review the examples|example card/);
 });
 test("legacy and non-grammar settings are untouched",()=>{
  const legacy={...defaults,targetLanguage:"Can you?",confirmedExample:"Can you run? Yes, I can.",substitutionModel:"Can you {word}? Yes, I can.",confirmedWords:["run"]};

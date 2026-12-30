@@ -4,7 +4,7 @@ import { activityRegistry, checkRequirements, renderActivity, type ActivityDefin
 import { buildProject } from "./projects";
 import { grammarPreview } from "./grammar-input";
 
-export type ResourceAccess = { game:(id:string)=>boolean; worksheet:(id:string)=>boolean; printable:boolean };
+export type ResourceAccess = { game:(id:string)=>boolean; worksheet:(id:string)=>boolean; printable:boolean; planning?:boolean };
 export function hash(value:string) {
  let h=2166136261;
  for (const ch of value) h=Math.imul(h ^ ch.charCodeAt(0),16777619);
@@ -22,8 +22,8 @@ export function eligibilityReason(d:ActivityDefinition, cards:LessonCard[], p:Le
  if (!a.ages.includes(ageName(p.ageGroup))) return "Age group";
  if (level==="high" && !a.level.includes("independent")) return "Proficiency";
  if (level==="beginner" && !a.level.includes("beginner")) return "Proficiency";
- if (kind==="game" && !access?.game(d.resourceId)) return "Game access";
- if (kind==="worksheet" && !access?.worksheet(d.resourceId)) return "Worksheet access";
+ if (kind==="game" && !access?.planning && !access?.game(d.resourceId)) return "Game access";
+ if (kind==="worksheet" && !access?.planning && !access?.worksheet(d.resourceId)) return "Worksheet access";
  if ((kind==="offline" || d.requirements.includes("print")) && !access?.printable) return "Printable access";
  if (!cards.length) return "No cards";
  const missing=checkRequirements(d,cards,p);

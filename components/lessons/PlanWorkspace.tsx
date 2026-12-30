@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronDown, Download, FileText, Gamepad2, Layers, Pencil, RefreshCw, School, Undo2, X } from "lucide-react";
 import type { LessonRecord } from "@/lib/lessons/types";
 import type { LessonPlanDraft, LessonPlanStage, LessonToolRecommendation } from "@/lib/lesson-plans/types";
+import { resourceGuidance, type LaunchAccess } from "@/lib/lesson-plans/resource-guidance";
 import { activityDisplayName } from "@/lib/lesson-plans/display";
 import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
 
 type EditKey = "title"|"teacherAction"|"studentAction"|"checkForUnderstanding"|"support"|"challenge";
 type DraftKey = "title"|"focus"|"objective"|"materials"|"assessment"|"notes";
 type Props = {
-  chooseVocabulary:()=>void; startPlan:()=>void; draft:LessonPlanDraft; lesson:LessonRecord|null; guest:boolean; summary:string;
+  launchAccess:LaunchAccess; chooseVocabulary:()=>void; startPlan:()=>void; draft:LessonPlanDraft; lesson:LessonRecord|null; guest:boolean; summary:string;
   update:<K extends DraftKey>(key:K,value:LessonPlanDraft[K])=>void;
   saveActivity:(id:string,values:Record<EditKey,string>)=>Promise<void>; replaceActivity:(id:string)=>void;
   guestActivity:()=>void; savePlan:()=>void; premium:boolean;
@@ -23,7 +24,7 @@ const keys:EditKey[]=["title","teacherAction","studentAction","checkForUnderstan
 const small="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d7e2d2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#40583d] hover:bg-[#edf5e8] focus-visible:outline-2 focus-visible:outline-[#648a55]";
 const panel="rounded-2xl border border-[#dce4d8] bg-white p-4 shadow-sm";
 
-export default function PlanWorkspace({chooseVocabulary,startPlan,draft,lesson,guest,summary,update,saveActivity,replaceActivity,guestActivity,savePlan,premium,exportPdf,exporting,pdfError,undo,clear,openFlashcards,openClassroom,openPrintables,openResource}:Props) {
+export default function PlanWorkspace({launchAccess,chooseVocabulary,startPlan,draft,lesson,guest,summary,update,saveActivity,replaceActivity,guestActivity,savePlan,premium,exportPdf,exporting,pdfError,undo,clear,openFlashcards,openClassroom,openPrintables,openResource}:Props) {
   const [tab,setTab]=useState("Lesson Plan");
   const [expanded,setExpanded]=useState<Set<string>>(new Set());
   const [edit,setEdit]=useState<{stage:LessonPlanStage; values:Record<EditKey,string>}|null>(null);
@@ -74,13 +75,15 @@ export default function PlanWorkspace({chooseVocabulary,startPlan,draft,lesson,g
       </div>
       {draft.savedPlan&&!premium&&<p className="mt-2 text-sm">Your saved plans are safe. View and download them anytime. Upgrade to save new plans or save changes to existing plans.</p>}
       {pdfError&&<p role="alert" className="mt-2 text-sm text-red-700">{pdfError}</p>}
+      {hasPlan&&draft.recommendedTools.some(t=>resourceGuidance(t,launchAccess)&&!resourceGuidance(t,launchAccess)!.allowed)&&
+        <p className="mt-2 text-xs text-[#52634b]">Some planned resources require account access. Expand an activity for its access requirements and teacher-led alternative.</p>}
       {hasPlan&&<>
         <div className="mt-3 rounded-xl bg-[#f0f6eb] px-3 py-2 text-sm"><span className="font-bold">Learning objective </span>{draft.objective} <button className="ml-1 text-xs font-semibold text-[#456c3b] underline" onClick={()=>editSection("objective")}>Edit</button></div>
         <div className="mt-3 flex flex-wrap gap-2" aria-label="Teaching resources">
           <button className={small} onClick={openFlashcards} disabled={!lesson}><BookOpen size={15}/>Flashcards</button>
           <button className={small} onClick={openClassroom} disabled={!lesson}><School size={15}/>Classroom</button>
           <button className={small} onClick={openPrintables} disabled={!lesson}><Layers size={15}/>Printables</button>
-          {draft.recommendedTools.filter(t=>t.kind==="game"||t.kind==="worksheet").map((t,i)=><button key={i} className={small} onClick={()=>openResource(t)}>{t.kind==="game"?<Gamepad2 size={15}/>:<FileText size={15}/>} {t.label}{guest&&" · Account"}</button>)}
+          {draft.recommendedTools.filter(t=>t.kind==="game"||t.kind==="worksheet").map((t,i)=><button key={i} className={small} onClick={()=>openResource(t)}>{t.kind==="game"?<Gamepad2 size={15}/>:<FileText size={15}/>} {t.label}{!resourceGuidance(t,launchAccess)?.allowed&&" · Restricted"}</button>)}
         </div>
       </>}
     </div>
@@ -119,6 +122,10 @@ export default function PlanWorkspace({chooseVocabulary,startPlan,draft,lesson,g
                 {expanded.has(stage.id)&&<div className="space-y-3 border-t border-[#dce4d8] px-4 py-3 text-sm leading-6">
                   <p className="text-[#60705d]">{stage.purpose}</p>
                   {stage.tool&&<p className="font-semibold text-[#456c3b]">{stage.tool.label}</p>}
+                  {stage.tool&&resourceGuidance(stage.tool,launchAccess)&&<div className="rounded-lg bg-[#edf5e8] p-2 text-xs">
+                    <p>{resourceGuidance(stage.tool,launchAccess)!.requirement}</p>
+                    <p>{resourceGuidance(stage.tool,launchAccess)!.alternative}</p>
+                  </div>}
                   {keys.filter(k=>k!=="title"&&k!=="support"&&k!=="challenge").map(k=><div key={k}><strong>{editLabels[k]}</strong><p className="whitespace-pre-wrap">{stage[k]}</p></div>)}
                   {(stage.support||stage.challenge)&&<details><summary className="cursor-pointer font-semibold text-[#456c3b]">Support & challenge</summary>{(["support","challenge"] as const).map(k=>stage[k]&&<p key={k}><strong>{editLabels[k]}:</strong> {stage[k]}</p>)}</details>}
                 </div>}

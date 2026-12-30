@@ -34,6 +34,7 @@ import type { LessonPlanStage } from "@/lib/lesson-plans/types";
 import { hydrateCreatorLessonCards } from "@/lib/creator/client";
 import PlanSaveDialog from "@/components/lessons/PlanSaveDialog";
 import VocabularyPicker from "@/components/lessons/VocabularyPicker";
+import { resourceGuidance } from "@/lib/lesson-plans/resource-guidance";
 import GuestActivityPrompt from "@/components/lessons/GuestActivityPrompt";
 
 function readRecovery(raw:string|null):LessonPlanDraft[] {
@@ -62,6 +63,7 @@ export default function LessonsPage() {
   const [tray,setTray]=useState<LessonCard[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guestPrompt,setGuestPrompt]=useState(false);
+  const [resourcePrompt,setResourcePrompt]=useState(false);
   const [saveMode,setSaveMode]=useState<"new"|"update"|"copy"|null>(null);
   const [saveNotice,setSaveNotice]=useState("");
   const [incoming,setIncoming]=useState<{kind:"guest"|"saved";snapshot:PlanSnapshot;plan?:SavedPlan}|null>(null);
@@ -127,7 +129,7 @@ export default function LessonsPage() {
       const lesson={id:"tray:"+tray.map(c=>c.id).join("|"),name:topic?.title??"Current Lesson Tray",cards:tray};
       setDraft(current=>{
         if(current.stages.length) return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
-          pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{},examples:undefined} : undefined}};
+          pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,reviewed:false} : undefined}};
         return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson};
       });
       if(returning){url.searchParams.delete("from");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}
@@ -253,6 +255,7 @@ export default function LessonsPage() {
         game: id => Boolean(user && billing.canAccessGame(id)),
         worksheet: id => Boolean(user && billing.canAccessWorksheetType(id as Parameters<typeof billing.canAccessWorksheetType>[0])),
         printable: Boolean(billing.access),
+        planning: true,
       });
     } catch (error) {
       const message=error instanceof Error ? error.message : "";
@@ -282,9 +285,9 @@ export default function LessonsPage() {
     setDraft(current=>{
       if(!current.stages.length) return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson,
         pendingLessonId:undefined,pendingSourceSnapshot:undefined,
-        preferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{},examples:undefined} : undefined},pendingPreferences:undefined};
+        preferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,reviewed:false} : undefined},pendingPreferences:undefined};
       return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
-        pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{},examples:undefined} : undefined}};
+        pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,reviewed:false} : undefined}};
     });
     setPickerOpen(false);
   }
@@ -306,6 +309,7 @@ export default function LessonsPage() {
     setDraft(current => {
       const nextPreferences = { ...(current.pendingPreferences ?? current.preferences), [key]: value,
         ...(key === "selectedCardIds" || key === "preferredActivityId" ? { stressContrastConfirmed: false } : {}),
+        ...(key === "selectedCardIds" && (current.pendingPreferences??current.preferences).grammarInput ? { grammarInput:{...(current.pendingPreferences??current.preferences).grammarInput!,reviewed:false} } : {}),
         ...(key === "targetLanguage" || key === "confirmedExample" || key === "phonicsSound" || key === "substitutionModel" ? { confirmedWords: [] } : {})
       };
       if (!current.stages.length && !current.pendingPreferences) return { ...current, preferences: nextPreferences };
@@ -379,6 +383,18 @@ export default function LessonsPage() {
     router.push("/flashcards/classroom?from=lessons");
   }
 
+  const launchAccess={signedIn:Boolean(user),premium:Boolean(billing.access?.isPremium),
+    game:(id:string)=>billing.canAccessGame(id),
+    worksheet:(id:string)=>billing.canAccessWorksheetType(id as Parameters<typeof billing.canAccessWorksheetType>[0])};
+  function withPdfGuidance(plan:LessonPlanDraft):LessonPlanDraft {
+    const annotate=(tool:LessonToolRecommendation)=>{
+      const guidance=resourceGuidance(tool,launchAccess);
+      return guidance ? {...tool,settings:{...tool.settings,accessGuidance:guidance.requirement,alternative:guidance.alternative}} : tool;
+    };
+    return {...plan,recommendedTools:plan.recommendedTools.map(annotate),
+      stages:plan.stages.map(stage=>stage.tool ? {...stage,tool:annotate(stage.tool)} : stage)};
+  }
+
   function openResource(tool: LessonToolRecommendation) {
     if (!selectedLesson) return;
     if ((tool.kind==="game" && !Object.hasOwn(GAME_NAMES,tool.id)) ||
@@ -389,7 +405,8 @@ export default function LessonsPage() {
     }
     if (tool.kind === "game" && (!user || !billing.canAccessGame(tool.id)) ||
         tool.kind === "worksheet" && (!user || !billing.canAccessWorksheetType(tool.id as Parameters<typeof billing.canAccessWorksheetType>[0]))) {
-      setGenerationError("This resource is not available with your current access. Review your account options or generate a plan with available resources.");
+      if(!user) setResourcePrompt(true);
+      else setActionError("Premium is required to launch this resource. The teacher-led alternative is available in the lesson.");
       setAlternativeDurations([]);
       return;
     }
@@ -416,7 +433,7 @@ export default function LessonsPage() {
         },
         body: JSON.stringify({
           lesson: selectedLesson,
-          draft,
+          draft:withPdfGuidance(draft),
         }),
       });
 
@@ -486,7 +503,7 @@ export default function LessonsPage() {
         </div>}
         <PlanWorkspace startPlan={generatePlan} chooseVocabulary={()=>setPickerOpen(true)} draft={draft} lesson={selectedLesson} guest={isGuest} update={updateDraft}
           saveActivity={saveActivity} replaceActivity={id=>void replaceActivity(id)}
-          guestActivity={()=>setGuestPrompt(true)} premium={Boolean(billing.access?.isPremium)}
+          launchAccess={launchAccess} guestActivity={()=>setGuestPrompt(true)} premium={Boolean(billing.access?.isPremium)}
           savePlan={()=>{setSaveNotice("");setSaveMode(draft.savedPlan?"update":"new");}} summary={planSummary(draft.preferences,draft.level)}
           exportPdf={exportLessonPlanPdf} exporting={isPdfExporting} pdfError={pdfError}
           undo={undoDraft ? () => {setDraft(undoDraft);setUndoDraft(null);setGenerationError("");} : undefined}
@@ -498,6 +515,7 @@ export default function LessonsPage() {
         {draft.savedPlan&&billing.access?.isPremium&&selectedLesson&&<button className="btn btn-secondary" onClick={()=>setSaveMode("copy")}>Save a copy</button>}
       </section>
     </main>
+    {resourcePrompt&&<GuestActivityPrompt resource lesson={selectedLesson} draft={draft} onClose={()=>setResourcePrompt(false)}/>}
     {guestPrompt&&<GuestActivityPrompt lesson={selectedLesson} draft={draft} onClose={()=>setGuestPrompt(false)}/>}
     {saveMode&&selectedLesson&&(billing.access?.isPremium?
       <PlanSaveDialog mode={saveMode==="update"&&draft.savedPlan?"update":saveMode==="copy"?"copy":"new"} lesson={selectedLesson} draft={draft}

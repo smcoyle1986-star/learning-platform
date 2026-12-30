@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { BookOpen, ChevronDown, Clock, GraduationCap, Settings2, Users } from "lucide-react";
 import type { LessonRecord } from "@/lib/lessons/types";
 import type { LessonLevel, LessonPlanPreferences } from "@/lib/lesson-plans/types";
-import { grammarPreview, readGrammarInput } from "@/lib/lesson-plans/grammar-input";
+import { grammarPreview, readGrammarInput, grammarReviewed } from "@/lib/lesson-plans/grammar-input";
 import { ResponsiveStorageImage } from "@/components/images/ResponsiveStorageImage";
 import { resolveLessonImageUrl } from "@/lib/lessons/image";
 import { validatePlanFields } from "@/lib/lesson-plans/field-validation";
@@ -74,13 +74,13 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
     if(value==="grammar") {
       if(p.skillFocus==="phonics") update("skillFocus","balanced");
       update("targetLanguage",p.targetLanguage??"");
-      if(p.targetLanguage===undefined) update("grammarInput",{question:"",answer:"",decisions:{}});
+      if(p.targetLanguage===undefined) update("grammarInput",p.grammarInput??{question:"",answer:"",decisions:{}});
     } else if(value==="phonics") {
-      update("grammarInput",undefined);update("confirmedExample",undefined);update("substitutionModel",undefined);
+      update("confirmedExample",undefined);update("substitutionModel",undefined);
       update("targetLanguage",undefined);
       update("skillFocus","phonics");
     } else {
-      update("grammarInput",undefined);update("confirmedExample",undefined);update("substitutionModel",undefined);
+      update("confirmedExample",undefined);update("substitutionModel",undefined);
       update("targetLanguage",undefined);
       if(p.skillFocus==="phonics") update("skillFocus","balanced");
     }
@@ -126,7 +126,7 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
       <label className={label}>Class format<select className={field} value={p.classFormat} onChange={e=>update("classFormat",e.target.value as typeof p.classFormat)}>{Object.entries(formatNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label className={label}>Skill focus<select className={field} value={p.skillFocus} onChange={e=>{
         const skill=e.target.value as typeof p.skillFocus;
-        if(skill==="phonics") {update("targetLanguage",undefined);update("grammarInput",undefined);update("confirmedExample",undefined);update("substitutionModel",undefined);}
+        if(skill==="phonics") {update("targetLanguage",undefined);update("confirmedExample",undefined);update("substitutionModel",undefined);}
         update("skillFocus",skill);
       }}>{Object.entries(skillNames).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label className={label}>Student count<input type="number" min={1} className={field} value={p.studentCount??""} onChange={e=>update("studentCount",e.target.value?Math.max(1,Math.floor(Number(e.target.value))):undefined)}/></label>
@@ -134,26 +134,26 @@ export default function PlanSettings({lessons,lessonId,onLesson,settings:p,level
     </>)}
     {section("Games & worksheets",p.gameCount+" games · "+p.worksheetCount+" worksheets",<>
       {(["gameCount","worksheetCount"] as const).map(k=><label key={k} className={label}>{k==="gameCount"?"Games":"Worksheets"}<select className={field} value={p[k]} onChange={e=>update(k,Number(e.target.value) as 0|1|2)}>{[0,1,2].map(n=><option key={n} value={n}>{n===0?"None":n}</option>)}</select></label>)}
-      {guest&&<p className="text-xs text-[#52634b]">Games and worksheets with your cards require eligible account access.</p>}
+      {(p.gameCount>0 || p.worksheetCount>0)&&<p className="text-xs text-[#52634b]">Plans can include games and worksheets. Launching them depends on your account access. A teacher-led alternative is included.</p>}
     </>)}
     {section("Grammar & phonics",p.targetLanguage?"Grammar: "+p.targetLanguage:p.skillFocus==="phonics"?"Phonics selected":"Optional targets",<>
       {mode==="grammar"&&<>
-        <label className={label}>Target question (optional)<input {...fieldProps("question")} placeholder="Can you ___?" value={input.question} onChange={e=>update("grammarInput",{...input,question:e.target.value,modelCardId:undefined,decisions:{},examples:undefined})}/>{fieldError("question")}</label>
-        <label className={label}>Target answer or sentence<input {...fieldProps("answer")} placeholder="Yes, I can. / I can run." value={input.answer} onChange={e=>update("grammarInput",{...input,answer:e.target.value,modelCardId:undefined,decisions:{},examples:undefined})}/>{fieldError("answer")}</label>
+        <label className={label}>Target question (optional)<input {...fieldProps("question")} placeholder="Can you ___?" value={input.question} onChange={e=>update("grammarInput",{...input,question:e.target.value,modelCardId:undefined,reviewed:false})}/>{fieldError("question")}</label>
+        <label className={label}>Target answer or sentence<input {...fieldProps("answer")} placeholder="Yes, I can. / I can run." value={input.answer} onChange={e=>update("grammarInput",{...input,answer:e.target.value,modelCardId:undefined,reviewed:false})}/>{fieldError("answer")}</label>
         <p className="text-xs text-[#52634b]">Use ___ or ... for a missing word. Separate alternative answers with /.</p>
         {lesson && input.answer.trim() && <>
           {!preview.model && !preview.models.length && !errors.answer && !errors.question && <p className="text-xs text-[#52634b]">Add a card word or use a blank such as ___.</p>}
-          {preview.models.length>1 && <fieldset {...fieldProps("grammarModel","rounded-lg")} tabIndex={-1}><legend className={label}>Choose the example card</legend>{preview.models.map(c=><label key={c.id} className="flex items-center gap-2 text-sm"><input type="radio" name="grammar-model" checked={preview.model?.id===c.id} onChange={()=>update("grammarInput",{...input,modelCardId:c.id,decisions:{}})}/>{c.word}</label>)}{fieldError("grammarModel")}</fieldset>}
+          {preview.models.length>1 && <fieldset {...fieldProps("grammarModel","rounded-lg")} tabIndex={-1}><legend className={label}>Choose the example card</legend>{preview.models.map(c=><label key={c.id} className="flex items-center gap-2 text-sm"><input type="radio" name="grammar-model" checked={preview.model?.id===c.id} onChange={()=>update("grammarInput",{...input,modelCardId:c.id,reviewed:false})}/>{c.word}</label>)}{fieldError("grammarModel")}</fieldset>}
           {preview.model && <fieldset className="space-y-2"><legend className={label}>Check each sentence</legend>
-            <p className="text-xs text-[#52634b]">Edit each example to use natural English, then include or leave it out.</p>
+            <p className="text-xs text-[#52634b]">Check the examples. Edit the language or leave out unsuitable cards.</p>
             {preview.examples.map(({card,text})=><div key={card.id} {...fieldProps("grammar-"+card.id,"rounded-xl border border-[#d4dfce] bg-white p-2")} tabIndex={-1}>
               <div className="flex items-center gap-2"><ResponsiveStorageImage src={resolveLessonImageUrl(card.image??card.back??card.image_id)||"/placeholder.png"} alt={card.word} sizes="44px" widths={[160]} className="h-11 w-11 rounded-lg object-contain"/><span className="text-sm font-semibold">{card.word}</span></div>
-              <label className={label}>Example sentence<input className={field} value={text} onChange={e=>{
-                const decisions={...input.decisions}; delete decisions[card.id];
-                update("grammarInput",{...input,examples:{...input.examples,[card.id]:e.target.value},decisions});
+              <label className={label}>Example sentence<textarea rows={2} className={field} value={text} onChange={e=>{
+                update("grammarInput",{...input,examples:{...input.examples,[card.id]:e.target.value},reviewed:false});
               }}/></label>
-              <div className="mt-2 flex flex-wrap gap-3 text-xs">{(["include","exclude"] as const).map(choice=><label key={choice} className="flex items-center gap-1"><input type="radio" name={"grammar-"+card.id} checked={input.decisions[card.id]===choice} onChange={()=>update("grammarInput",{...input,decisions:{...input.decisions,[card.id]:choice}})}/>{choice==="include"?"Include":"Leave out"}</label>)}</div>{fieldError("grammar-"+card.id)}
+              <div className="mt-2 flex flex-wrap gap-3 text-xs">{(["include","exclude"] as const).map(choice=><label key={choice} className="flex items-center gap-1"><input type="radio" name={"grammar-"+card.id} checked={choice==="include" ? input.decisions[card.id]!=="exclude" : input.decisions[card.id]==="exclude"} onChange={()=>update("grammarInput",{...input,decisions:{...input.decisions,[card.id]:choice},reviewed:false})}/>{choice==="include"?"Include":"Leave out"}</label>)}</div>{fieldError("grammar-"+card.id)}
             </div>)}
+            <label className="flex items-start gap-2 text-sm"><input {...fieldProps("grammarReview","")} type="checkbox" checked={grammarReviewed(input,grammarCards)} onChange={e=>update("grammarInput",{...input,reviewed:e.target.checked})}/>I have checked the included examples.</label>{fieldError("grammarReview")}
           </fieldset>}
         </>}
       </>}

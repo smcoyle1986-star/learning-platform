@@ -4,6 +4,7 @@ import { DEFAULT_LESSON_PLAN_PREFERENCES } from "./types";
 import { activityDisplayName } from "./display";
 import { GAME_NAMES } from "../games/topics";
 import { WORKSHEET_TYPES } from "../worksheets/types";
+import { resourceGuidance } from "./resource-guidance";
 import { lessonMaterials } from "./materials";
 
 const escape = (value:unknown) => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
@@ -53,7 +54,7 @@ export function buildTeachingGuide(lesson:LessonRecord,draft:LessonPlanDraft,ima
     if(p.grammarInput) {
       target.push(item("Target question",p.grammarInput.question),item("Target answer or sentence",p.grammarInput.answer));
       if(p.grammarInput.examples) {
-        for(const card of lesson.cards) if(p.grammarInput.decisions[card.id]==="include" &&
+        for(const card of lesson.cards) if(p.grammarInput.decisions[card.id]!=="exclude" &&
           (!p.selectedCardIds || p.selectedCardIds.includes(card.id))) {
           const example=p.grammarInput.examples[card.id] ?? p.substitutionModel?.replaceAll("{word}",()=>card.word);
           if(example && !example.includes("{word}") && !language.includes(example)) language.push(example);
@@ -76,12 +77,17 @@ export function buildTeachingGuide(lesson:LessonRecord,draft:LessonPlanDraft,ima
   }).join("")+'</div>' : "";
   const activities=stages.map((s,i)=>{
     const tool=s.tool && resource(s.tool);
+    const guidance=s.tool && resourceGuidance(s.tool);
+    const accessText=s.tool?.settings?.accessGuidance;
+    const alternative=s.tool?.settings?.alternative;
     const roleLabels=new Set(["model","recognise","read","write","speak","listen","decode","segment","grammar","apply","assess","Orientation","Rest","Project"]);
     return '<article class="activity"><header><span class="number">'+String(i+1).padStart(2,"0")+'</span><h3>'+escape(activityDisplayName(s))+'</h3><time>'+escape(s.time)+'</time></header>'+
       (s.purpose && !roleLabels.has(s.purpose) ? paragraph(s.purpose) : "")+
       item("Teacher",s.teacherAction)+item("Students",s.studentAction)+item("Assessment",s.checkForUnderstanding)+
       item("Support",s.support)+item("Challenge",s.challenge)+
-      (tool ? '<div class="instruction"><b>Resource</b><span><a href="'+escape(tool.url)+'">'+escape(tool.name)+'</a></span></div>' : "")+'</article>';
+      (tool ? '<div class="instruction"><b>Resource</b><span><a href="'+escape(tool.url)+'">'+escape(tool.name)+'</a></span></div>' : "")+
+      (guidance ? item("Access",typeof accessText==="string" ? accessText : guidance.requirement)+
+       item("Alternative",typeof alternative==="string" ? alternative : guidance.alternative) : "")+'</article>';
   });
   const closing=section("Assessment",draft.assessment?paragraph(draft.assessment):"")+
     section("Teacher notes",draft.notes?paragraph(draft.notes):"");

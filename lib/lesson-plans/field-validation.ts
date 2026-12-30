@@ -1,6 +1,6 @@
 import type { LessonCard } from "../lessons/types";
 import type { LessonPlanPreferences } from "./types";
-import { grammarPreview, readGrammarInput } from "./grammar-input";
+import { grammarPreview, readGrammarInput, grammarReviewed } from "./grammar-input";
 import { activityRegistry } from "./activity-registry";
 
 export type PlanFieldErrors = Record<string,string>;
@@ -22,8 +22,9 @@ export function validatePlanFields(p:LessonPlanPreferences, cards:LessonCard[] |
     if(preview.models.length) errors.grammarModel="Choose the example card.";
     else errors[input.question.trim() ? "question" : "answer"]="Add a card word or a blank (___) to the question or answer.";
    } else {
-    if(input.decisions[preview.model.id]!=="include") errors["grammar-"+preview.model.id]="Include the example card, or choose another example.";
-    for(const c of selected) if(!input.decisions[c.id]) errors["grammar-"+c.id]="Choose Include or Leave out.";
+    if(input.decisions[preview.model.id]==="exclude") errors["grammar-"+preview.model.id]="Include the example card, or choose another example.";
+    if(!grammarReviewed(input,selected)) errors.grammarReview="Check the examples and confirm they are correct.";
+    for(const c of selected) if(input.decisions[c.id]!=="exclude" && input.examples?.[c.id]!==undefined && !input.examples[c.id].trim()) errors["grammar-"+c.id]="Enter an example or leave this card out.";
    }
   }
   if(!p.grammarInput && input.answer.trim() && (!p.confirmedExample?.trim() || !p.confirmedWords?.length))
