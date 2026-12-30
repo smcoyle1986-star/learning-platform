@@ -9,16 +9,16 @@ export function lessonMaterials(lesson:LessonRecord,p:LessonPlanPreferences,stag
  if(definitions.some(d=>d.requirements.includes("print") || d.resourceKind==="offline"))
   lines.push("Print and prepare the selected cards before class.");
  if(stages.some(s=>s.teacherAction.includes("printed cards")))
-  lines.push("Prepare a set of printed cards for each pair, or one set for individual teaching.");
- if(stages.some(s=>s.tool?.kind==="worksheet")) lines.push("Prepare the requested worksheets and writing materials.");
- if(stages.some(s=>s.tool?.kind==="offline")) lines.push("Prepare the printed cards required by the selected activity.");
+  lines.push(p.classFormat==="individual" ? "Prepare one set of printed cards for the teacher and learner." : "Prepare a set of printed cards for each pair.");
+ const worksheets=[...new Set(stages.filter(s=>s.tool?.kind==="worksheet").map(s=>s.tool!.label))];
+ if(worksheets.length) lines.push("Prepare the "+worksheets.join(", ")+" worksheet"+(worksheets.length===1?"":"s")+" and writing materials.");
  if(["writing","reading","phonics"].includes(p.skillFocus) || ids.has("C18")) lines.push("Provide paper and pencils.");
  if(p.project) lines.push("Project materials: "+(p.project.kind==="visit" ? "Board with the supplied visitor constraint and venue facts." : p.project.kind==="sound" ? "Paper and confirmed word cards." : "Classroom cards and the confirmed model."));
  if(p.selectedCardIds || p.targetLanguage || p.skillFocus==="phonics") {
   const selected=lesson.cards.filter(c=>(!p.selectedCardIds || p.selectedCardIds.includes(c.id)) &&
    (!(p.targetLanguage || p.skillFocus==="phonics") || p.confirmedWords?.includes(c.word)));
   const excluded=lesson.cards.filter(c=>!selected.some(s=>s.id===c.id));
-  if(excluded.length) lines.push("Teaching subset excludes: "+excluded.map(c=>c.word).join(", ")+". Use the selected groups only.");
+  if(excluded.length) lines.push("Teaching subset excludes: "+excluded.map(c=>c.word.replaceAll("_"," ")).join(", ")+". Use the selected groups only.");
  }
  if(p.targetLanguage && p.confirmedExample) {
   lines.push("Language reference — "+p.targetLanguage,"Complete model: "+p.confirmedExample);

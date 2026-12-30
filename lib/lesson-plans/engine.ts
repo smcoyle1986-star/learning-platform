@@ -294,7 +294,7 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
    for(const [j,s] of project.steps.entries()) add({id:"project-"+j,title:project.name+" · "+(j+1),purpose:"Project",teacherAction:s.action,studentAction:s.response,checkForUnderstanding:s.check},s.minutes);
   }
   const rendered=renderActivity(t.d,t.cards,p,level);
-  const groups=Array.from({length:Math.ceil(cards.length/4)},(_,n)=>cards.slice(n*4,n*4+4).map(c=>c.word).join(", "));
+  const groups=Array.from({length:Math.ceil(cards.length/4)},(_,n)=>cards.slice(n*4,n*4+4).map(c=>c.word.replaceAll("_"," ")).join(", "));
   let action=rendered.teacherAction;
   if(p.ageGroup==="early-years" && groups.length>1 && t.role!=="assess")
    action+=" Allow about "+Math.floor(t.minutes/groups.length)+" minutes per picture group.";
@@ -304,9 +304,9 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
   if(i===0) action+=" Use these groups for each task: "+groups.join(" / ")+".";
 
   if(grammar && !t.d.requirements.includes("target") && !["C13","C21"].includes(t.d.id) && ["grammar","speak","assess","apply","recognise","listen"].includes(t.role))
-   action+=" Use the confirmed language reference in Materials"+(t.role==="assess" ? " with the model hidden." : ".");
+   action+=" Use the confirmed language reference in Target language"+(t.role==="assess" ? " with the model hidden." : ".");
   if(phonics && t.role!=="assess") {
-   const phonicsAction=t.role==="decode" ? "Point to the confirmed spelling in Materials. Say each sound, then blend."
+   const phonicsAction=t.role==="decode" ? "Point to the confirmed spelling in Target language. Say each sound, then blend."
     : t.role==="segment" ? "Say the word with the label hidden. Learners segment it, write the spelling, then reveal to check."
     : t.role==="read" ? "Ask learners to decode the written word before revealing the picture."
     : "";
@@ -370,8 +370,10 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
   if(t.role==="assess" && skill==="speaking" && level==="beginner" && p.ageGroup==="adult")
    rendered.challenge="Request a different card without the model.";
   if(informationGap && t.role==="speak") {
-   action="Model an exchange by describing a card without naming it. Give each pair a set of printed cards. The speaker privately selects one. The listener chooses from the other cards and asks for clarification if needed. Swap roles. "+
-    (p.classFormat==="individual" ? "The teacher takes one role." : p.classFormat==="whole-class" ? "Demonstrate for the class, then circulate among pairs." : "Circulate among pairs.");
+   action=p.classFormat==="individual"
+    ? "Model an exchange by describing a card without naming it. Share a set of printed cards with the learner. Take turns privately selecting and describing a card. The other person chooses from the remaining cards and asks for clarification if needed."
+    : "Model an exchange by describing a card without naming it. Give each pair a set of printed cards. The speaker privately selects one. The listener chooses from the other cards and asks for clarification if needed. Swap roles. "+
+      (p.classFormat==="whole-class" ? "Demonstrate for the class, then circulate among pairs." : "Circulate among pairs.");
    if(i===0) action+=" Use these groups for each task: "+groups.join(" / ")+".";
    rendered.studentAction="Describe the hidden card, identify it from the description, then swap roles.";
    rendered.checkForUnderstanding="Check whether the listener selects the intended card and uses the clarification.";

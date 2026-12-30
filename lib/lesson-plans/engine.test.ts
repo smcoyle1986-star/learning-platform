@@ -12,6 +12,28 @@ const access={game:()=>true,worksheet:()=>true,printable:true};
 const lesson:LessonRecord={id:"fixture",name:"Actions",cards:["read","write","draw","sing"].map((word,i)=>({id:String(i),word,type:"verb",image:"/fixture/"+i+".png"}))};
 const inputs={question:"What can you see?",categories:"Teacher confirms categories A and B",contrast:"Teacher confirms the contrast",descriptions:"Two teacher descriptions",statements:"Two teacher statements",context:"Teacher supplied text",labels:"Separate word labels",sequence:"Teacher supplied order",clues:"Teacher supplied clues"};
 const grammar={...defaults,targetLanguage:"Can you ...?",confirmedExample:"Can you read? Yes, I can.",substitutionModel:"Can you {word}? Yes, I can.",confirmedWords:lesson.cards.map(c=>c.word)};
+test("generated lessons and visit projects give each teaching format a complete procedure",()=>{
+ const places:LessonRecord={id:"places",name:"Places",cards:["park","museum","library","school","hospital","bank","zoo","cafe"].map((word,i)=>({id:String(i),word,type:"noun",image:"/fixture/"+i+".png"}))};
+ for(const classFormat of ["individual","small-group","whole-class"] as const) {
+  const prefs={...defaults,ageGroup:"adult" as const,classFormat,skillFocus:"speaking" as const,durationMinutes:40 as const};
+  const stages=assembleStages(places,"middle",0,prefs,access);
+  assert(stages.every(s=>s.teacherAction && s.studentAction && s.checkForUnderstanding));
+  if(classFormat==="individual") assert(!stages.some(s=>/give each pair|circulate among pairs|ask groups|each group/i.test(s.teacherAction)));
+ }
+ for(const classFormat of ["individual","small-group"] as const) {
+  const p={...defaults,ageGroup:"adult" as const,classFormat,skillFocus:"speaking" as const,project:{kind:"visit" as const,scenario:"An indoor visit",facts:"Park: outdoors. Museum: indoors.",confirmed:true}};
+  const project=buildProject(p,places.cards)!;
+  const text=project.steps.map(s=>s.action+" "+s.response).join(" ");
+  if(classFormat==="individual") {
+   assert(!/ask groups|each group|each learner contributes/i.test(text));
+   assert.match(text,/teacher|learner/i);
+  } else assert.match(text,/groups|group/);
+ }
+ for(const id of ["C14","G06","G09","G10","G14","P04","P13","W12"]) {
+  const result=renderActivity(activityRegistry.get(id)!,lesson.cards,{...defaults,classFormat:"individual",activityInputs:inputs},"middle");
+  assert(!/ask the team|after the team|alternate teams|team discussion|team rehearsal|rotate groups|each partner|both partners/i.test(Object.values(result).join(" ")),id);
+ }
+});
 test("all 63 procedures survive rendering and retain their checks",()=>{
  assert.equal(activityRegistry.size,63);
  for(const d of activityRegistry.values()) {

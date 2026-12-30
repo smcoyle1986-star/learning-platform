@@ -119,10 +119,20 @@ export function renderActivity(d:ActivityDefinition,cards:LessonCard[],p:LessonP
    : d.id==="C19" && ["writing","listening"].includes(p.skillFocus)
    ? "Use a small sample one card at a time. Keep the labels hidden, say the word and record each learner's response before revealing."
    : d.catalogue.steps;
- const procedure=["C13","C21"].includes(d.id) && !inputs.question && !p.targetLanguage
+ const individualProcedures:Record<string,string>={
+  C14:"Privately select a card and describe it without showing it. Ask the learner to identify it, then swap roles and confirm on screen.",
+  G06:"Spin and follow the landed Act, Read, Spell or Scramble task. For Spell enter letters; for Scramble place tiles. Ask and answer the teacher-supplied question together, then swap roles.",
+  G09:"Take turns with the learner. Choose a column to open its flashcard. Answer, reveal the word if needed, and mark the response using the game controls. A correct response drops the token; an incorrect response misses the turn.",
+  G10:"Take turns with the learner. Choose a column to open a flashcard. After the response, mark it using the game controls. Correct drops the token and incorrect misses the turn. Note missed cards for final recall.",
+  G14:"Take turns with the learner. Start a board and follow the displayed game rules. Require an answer before each move.",
+  P04:"Print two matching sets. Give the learner one subset and keep the other. Take turns describing and identifying missing items.",
+  P13:"Print small sets at stations. Demonstrate a short naming task, then guide the learner between stations on a timer.",
+  W12:"Give the learner and teacher a board each and demonstrate a coordinate. Take turns calling a coordinate and identifying the vocabulary at the corresponding square, then follow the worksheet's ship or empty-board setup. Pause to correct a confused coordinate and replay it."
+ };
+ const procedure=p.classFormat==="individual" && individualProcedures[d.id] ? individualProcedures[d.id] : ["C13","C21"].includes(d.id) && !inputs.question && !p.targetLanguage
   ? rawProcedure.replace("the teacher's supplied question","the prompt below")
   : rawProcedure;
- const question = (p.ageGroup==="early-years" ? "What is it? Show the picture and accept a spoken word." : "") || inputs.question || (p.targetLanguage && p.confirmedExample ? "Use the question in the language reference in Materials." : "") || (p.ageGroup==="adult" && level==="beginner" ? "Which card do you need? Ask the learner to point and say ‘This one, please.’" : level==="beginner"
+ const question = (p.ageGroup==="early-years" ? "What is it? Show the picture and accept a spoken word." : "") || inputs.question || (p.targetLanguage && p.confirmedExample ? "Use the question in the language reference in Target language." : "") || (p.ageGroup==="adult" && level==="beginner" ? "Which card do you need? Ask the learner to point and say ‘This one, please.’" : level==="beginner"
    ? "What word is on the card?"
    : level==="middle" ? "Can you describe the word so your partner can identify it?"
    : "How can you explain the word without naming it, and what detail helped you identify it?");
@@ -141,12 +151,12 @@ export function renderActivity(d:ActivityDefinition,cards:LessonCard[],p:LessonP
    : "";
  const age=p.ageGroup==="early-years" ? "Keep responses oral, by pointing or by gesture." : "";
  const check=d.id==="C02" ? "Check that learners hear and say the intended word." : d.catalogue.assessment;
- const support=d.id==="C02" ? "Say the word slowly once, then naturally." : d.catalogue.support;
+ const support=p.classFormat==="individual" && ["G09","G14"].includes(d.id) ? "Rehearse the answer together before the turn." : d.id==="C02" ? "Say the word slowly once, then naturally." : d.catalogue.support;
  const challenge=d.id==="C02" ? "Hide the label and ask learners to repeat the word after a pause."
    : d.id==="C13" || d.id==="C21" ? (p.ageGroup==="adult" && level==="beginner" ? "Swap roles and request a different card." : "Swap questioner and respondent; check that the reply answers the question.")
    : d.catalogue.challenge;
  return {
-  teacherAction:procedure+(d.id==="G15" ? " Use Vocabulary mode." : "")+(demand ? " "+demand : "")+(["C13","C21"].includes(d.id) ? (p.targetLanguage ? " Use the question in Materials." : " Use this prompt: "+question) : "")+(supplied ? " Teacher-provided context: "+supplied+"." : "")+(d.requirements.includes("target") ? " Use the language reference in Materials." : ""),
+  teacherAction:procedure+(d.id==="G15" ? " Use Vocabulary mode." : "")+(demand ? " "+demand : "")+(["C13","C21"].includes(d.id) ? (p.targetLanguage ? " Use the question in Target language." : " Use this prompt: "+question) : "")+(supplied ? " Teacher-provided context: "+supplied+"." : "")+(d.requirements.includes("target") ? " Use the language reference in Target language." : ""),
   studentAction:(d.catalogue.participation+" "+format).trim(),
   checkForUnderstanding:check,
   support:support+(p.supportLevel==="high" && d.mode!=="write" ? " Demonstrate the first turn together." : "")+(age ? " "+age : ""),
