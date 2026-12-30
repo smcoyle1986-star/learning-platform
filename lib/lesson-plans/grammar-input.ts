@@ -6,6 +6,8 @@ export type GrammarInput = {
   answer: string;
   modelCardId?: string;
   decisions: Record<string, "include" | "exclude">;
+  /** Teacher-entered complete examples, keyed by card ID. */
+  examples?: Record<string, string>;
 };
 
 function occurrences(text: string, word: string) {
@@ -40,7 +42,7 @@ export function grammarPreview(input:GrammarInput,cards:LessonCard[]) {
   if(pattern.blanks) {
     const model=cards.find(c=>input.decisions[c.id]==="include") ?? cards[0];
     return {models:[] as LessonCard[],model,slot:model?pattern.text:undefined,
-      examples:model?cards.map(card=>({card,text:pattern.text.replaceAll("{word}",()=>card.word)})):[]};
+      examples:model?cards.map(card=>({card,text:input.examples?.[card.id] ?? pattern.text.replaceAll("{word}",()=>card.word)})):[]};
   }
   const models=grammarModelCards(input,cards);
   const model=models.find(c=>c.id===input.modelCardId) ?? (models.length===1?models[0]:undefined);
@@ -48,7 +50,7 @@ export function grammarPreview(input:GrammarInput,cards:LessonCard[]) {
   if(!model) return {models,model:undefined,slot:undefined,examples:[] as {card:LessonCard;text:string}[]};
   const at=occurrences(text,model.word)[0];
   const slot=text.slice(0,at)+"{word}"+text.slice(at+model.word.length);
-  return {models,model,slot,examples:cards.map(card=>({card,text:slot.replaceAll("{word}",()=>card.word)}))};
+  return {models,model,slot,examples:cards.map(card=>({card,text:input.examples?.[card.id] ?? slot.replaceAll("{word}",()=>card.word)}))};
 }
 
 /** Existing drafts keep their original engine contract until a teacher edits the new fields. */
@@ -71,8 +73,13 @@ export function prepareGrammarPreferences(p:LessonPlanPreferences,cards:LessonCa
   if(input.decisions[preview.model.id]!=="include") throw new Error("Include the example card, or choose another example card.");
   const included=selected.filter(c=>input.decisions[c.id]==="include");
   if(!included.length) throw new Error("Confirm at least one card for grammar practice.");
-  const reference=patternText(input.question.trim() ? {...input,answer:""} : {...input,question:""}).text
-    .replaceAll("{word}",()=>preview.model!.word);
+  if(included.some(c=>!preview.examples.find(e=>e.card.id===c.id)?.text.trim()))
+    throw new Error("Enter a complete example for each included card.");
+  const complete=preview.examples.find(e=>e.card.id===preview.model!.id)!.text;
+  const reference=input.examples?.[preview.model.id] && input.question.trim()
+    ? complete.slice(0,complete.indexOf("?")+1) || complete
+    : patternText(input.question.trim() ? {...input,answer:""} : {...input,question:""}).text
+      .replaceAll("{word}",()=>preview.model!.word);
   return {...p,targetLanguage:reference,
     confirmedExample:preview.examples.find(e=>e.card.id===preview.model!.id)!.text,
     substitutionModel:preview.slot,confirmedWords:included.map(c=>c.word)};

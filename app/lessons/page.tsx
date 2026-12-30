@@ -127,7 +127,7 @@ export default function LessonsPage() {
       const lesson={id:"tray:"+tray.map(c=>c.id).join("|"),name:topic?.title??"Current Lesson Tray",cards:tray};
       setDraft(current=>{
         if(current.stages.length) return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
-          pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{}} : undefined}};
+          pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{},examples:undefined} : undefined}};
         return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson};
       });
       if(returning){url.searchParams.delete("from");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}
@@ -282,9 +282,9 @@ export default function LessonsPage() {
     setDraft(current=>{
       if(!current.stages.length) return {...current,selectedLessonId:lesson.id,sourceSnapshot:lesson,
         pendingLessonId:undefined,pendingSourceSnapshot:undefined,
-        preferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{}} : undefined},pendingPreferences:undefined};
+        preferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{},examples:undefined} : undefined},pendingPreferences:undefined};
       return {...current,pendingLessonId:lesson.id,pendingSourceSnapshot:lesson,
-        pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{}} : undefined}};
+        pendingPreferences:{...(current.pendingPreferences??current.preferences),selectedCardIds:undefined,confirmedWords:[],stressContrastConfirmed:false,grammarInput:(current.pendingPreferences??current.preferences).grammarInput ? {...(current.pendingPreferences??current.preferences).grammarInput!,modelCardId:undefined,decisions:{},examples:undefined} : undefined}};
     });
     setPickerOpen(false);
   }

@@ -84,7 +84,9 @@ export function assembleStages(lesson:LessonRecord,level:LessonLevel,variant:num
    grammarPreview(p.grammarInput,lesson.cards.filter(c=>!p.selectedCardIds || p.selectedCardIds.includes(c.id))).slot===p.substitutionModel);
  if (grammar && p.substitutionModel && ((p.substitutionModel.split("{word}").length!==2 && !repeatedApproved) || !p.substitutionModel.replaceAll("{word}", "").trim()))
   throw new LessonSelectionError("Use one explicit {word} slot in the confirmed model.");
- if (grammar && p.substitutionModel && !confirmed.some(c=>literalModel(p,c.word)===p.confirmedExample))
+ if (grammar && p.substitutionModel && !confirmed.some(c=>(
+   p.grammarInput?.examples?.[c.id] ?? literalModel(p,c.word)
+ )===p.confirmedExample))
   throw new LessonSelectionError("The literal slot model must reproduce the complete confirmed example with one approved word.");
  if (grammar && phonics) throw new LessonSelectionError("Choose phonics or grammar as the primary task.");
  if (p.ageGroup==="early-years" && ["writing","reading"].includes(p.skillFocus))

@@ -39,3 +39,13 @@ test("literal matching supports punctuation and Unicode safely",()=>{
  const preview=grammarPreview({question:"Is it café?",answer:"Yes.",decisions:{},modelCardId:"x"},special);
  assert.equal(preview.examples[1].text,"Is it a+b? Yes.");
 });
+test("teacher-confirmed natural sentences survive generation without inflection guesses",()=>{
+ const food=["apple","banana"].map((word,i)=>({id:String(i),word,image:"/image.png"}));
+ const grammarInput:GrammarInput={question:"Do you like ___?",answer:"Yes, I do. / No, I don't.",
+  decisions:{"0":"include","1":"include"},
+  examples:{"0":"Do you like apples? Yes, I do. / No, I don't.","1":"Do you like bananas? Yes, I do. / No, I don't."}};
+ const p=prepareGrammarPreferences({...defaults,targetLanguage:"",grammarInput},food);
+ assert.equal(p.confirmedExample,grammarInput.examples!["0"]);
+ assert.equal(grammarPreview(grammarInput,food).examples[1].text,grammarInput.examples!["1"]);
+ assert(assembleStages({id:"food",name:"Food",cards:food},"beginner",0,p,{game:()=>true,worksheet:()=>true,printable:true}).length);
+});

@@ -24,7 +24,7 @@ export function lessonMaterials(lesson:LessonRecord,p:LessonPlanPreferences,stag
   lines.push("Language reference — "+p.targetLanguage,"Complete model: "+p.confirmedExample);
   if(p.substitutionModel) {
    lines.push("Confirmed slot model: "+p.substitutionModel);
-   const examples=[...new Set(lesson.cards.filter(c=>(p.confirmedWords ?? []).includes(c.word) && (!p.selectedCardIds || p.selectedCardIds.includes(c.id))).map(c=>p.substitutionModel!.replaceAll("{word}",()=>c.word)))].filter(x=>x!==p.confirmedExample);
+   const examples=[...new Set(lesson.cards.filter(c=>(p.confirmedWords ?? []).includes(c.word) && (!p.selectedCardIds || p.selectedCardIds.includes(c.id))).map(c=>p.grammarInput?.examples?.[c.id] ?? p.substitutionModel!.replaceAll("{word}",()=>c.word)))].filter(x=>x!==p.confirmedExample);
    if(examples.length) lines.push("Approved examples: "+examples.join(" / "));
   }
  }
