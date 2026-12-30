@@ -50,7 +50,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Lesson plans support up to 30 stages." }, { status: 400 });
     }
 
-    const pdf = await createLessonPlanPdfBuffer(lesson, draft);
+    const user = lesson.cards.some(card=>card.creator_image_id) ? await getRequestUser(request) : null;
+    const pdf = await createLessonPlanPdfBuffer(lesson, draft, user?.id);
     const fileName = buildLessonPlanPdfFileName(draft.title || `${lesson.name} Lesson Plan`);
     const eventKey=pdfObservationKey(body.analyticsConsent,body.analyticsEventId)?.replace("worksheet-pdf:","lesson-plan-pdf:");
     if(eventKey) after(async()=>{
